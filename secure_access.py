@@ -10,17 +10,8 @@ from contacts_module import email_value
 
 
 def send_security_mail(email,subject,text):
-    if not (os.environ.get('SMTP_HOST') and os.environ.get('MAIL_FROM') and os.environ.get('SMTP_SEND_ENABLED')=='1'):
-        raise RuntimeError('Sicherheits-E-Mail ist nicht eingerichtet.')
-    message=EmailMessage();message['To']=email;message['From']=os.environ['MAIL_FROM'];message['Subject']=subject;message.set_content(text)
-    host=os.environ['SMTP_HOST'];port=int(os.environ.get('SMTP_PORT','587'));ctx=ssl.create_default_context()
-    if port==465:
-        connection=smtplib.SMTP_SSL(host,port,timeout=15,context=ctx)
-    else:
-        connection=smtplib.SMTP(host,port,timeout=15);connection.starttls(context=ctx)
-    with connection as smtp:
-        if os.environ.get('SMTP_USER'):smtp.login(os.environ['SMTP_USER'],os.environ['SMTP_PASSWORD'])
-        smtp.send_message(message)
+    from mail_transport import send_text
+    send_text(email,subject,text)
 
 
 def install_secure_access(app,db,auth,audit,now,preview):

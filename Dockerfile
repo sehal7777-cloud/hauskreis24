@@ -2,12 +2,16 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && useradd -m -u 10001 hauskreis && mkdir -p /data && chown hauskreis:hauskreis /data
-COPY --chown=hauskreis:hauskreis app.py document_control.py offline_access.py property_module.py general_module.py housing_module.py comparison_module.py plan_archive.py cost_catalog.py contacts_module.py secure_access.py evidence_module.py legal_module.py mail_worker.py preview_session.py manage.py deploy_check.py ./
+RUN pip install --no-cache-dir -r requirements.txt && groupadd -g 10001 hauskreis && useradd -m -u 10001 -g 10001 hauskreis && mkdir -p /data && chown hauskreis:hauskreis /data
+COPY --chown=hauskreis:hauskreis app.py mail_transport.py document_control.py offline_access.py property_module.py general_module.py housing_module.py comparison_module.py plan_archive.py cost_catalog.py contacts_module.py secure_access.py evidence_module.py legal_module.py mail_worker.py preview_session.py manage.py deploy_check.py ./
+COPY container_start.py ./
+RUN chown root:root /app/container_start.py && chmod 644 /app/container_start.py
 COPY --chown=hauskreis:hauskreis templates ./templates
 COPY --chown=hauskreis:hauskreis static ./static
 COPY --chown=hauskreis:hauskreis freigegebene_daten/hausstruktur.json ./freigegebene_daten/hausstruktur.json
-USER hauskreis
+# Nur der Entrypoint beginnt als root. Vor App-Import wechselt er fest zu UID/GID 10001.
+USER root
 ENV DATA_DIR=/data APP_PREVIEW=0
 EXPOSE 3000
-CMD ["gunicorn","--bind","0.0.0.0:3000","--workers","1","--threads","4","--timeout","60","app:app"]
+ENTRYPOINT ["python","/app/container_start.py"]
+CMD ["gunicorn","--bind","0.0.0.0:3000","--workers","1","--threads","4","--timeout","60","--no-control-socket","app:app"]

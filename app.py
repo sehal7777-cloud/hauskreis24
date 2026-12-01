@@ -12,6 +12,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from xml.sax.saxutils import escape
+from mail_transport import mail_ready
 
 ROOT=Path(__file__).parent
 DATA=Path(os.environ.get('DATA_DIR', str(ROOT/'data'))); DATA.mkdir(parents=True,exist_ok=True)
@@ -160,7 +161,7 @@ def get_session():
         elif app.extensions.get('access_check'):
             with db() as c:
                 if not app.extensions['access_check'](c,user):user=None
-    return jsonify(csrf=session['csrf'],user=user,preview=PREVIEW,settings=settings if user or PREVIEW else {'name':'Hauskreis 24 · Eigentümerportal'},secure_auth=not PREVIEW,smtp=bool(os.environ.get('SMTP_HOST') and os.environ.get('SMTP_SEND_ENABLED')=='1'))
+    return jsonify(csrf=session['csrf'],user=user,preview=PREVIEW,settings=settings if user or PREVIEW else {'name':'Hauskreis 24 · Eigentümerportal'},secure_auth=not PREVIEW,smtp=mail_ready())
 
 @app.post('/api/demo')
 def demo_login():

@@ -30,7 +30,9 @@ def normalize_rows(data):
     return out
 
 def smtp_ready():
-    return bool(os.environ.get('SMTP_HOST') and os.environ.get('MAIL_FROM') and os.environ.get('SMTP_SEND_ENABLED')=='1')
+    # Kompatibler Funktionsname fuer bestehende Oberflaeche; unterstuetzt auch HTTPS.
+    from mail_transport import mail_ready
+    return mail_ready()
 
 def install_contacts(app,db,auth,audit,now,preview):
     with db() as c:
@@ -148,7 +150,7 @@ CREATE TABLE IF NOT EXISTS mail_items(id INTEGER PRIMARY KEY,batch_id TEXT NOT N
     @auth(True)
     def mail_send(bid):
         if preview:abort(403,description='Kein E-Mail-Versand aus der öffentlichen Testvorschau.')
-        if not smtp_ready():return jsonify(error='Versand nicht eingerichtet: SMTP und freigegebenen Mail-Worker konfigurieren.'),503
+        if not smtp_ready():return jsonify(error='Versand nicht eingerichtet: Maildienst und Freigabe konfigurieren. Sammelversand benoetigt zusaetzlich den Mail-Worker.'),503
         j=request.get_json(silent=True) or {}
         if j.get('confirm') is not True:abort(400,description='Versand bitte ausdrücklich bestätigen.')
         with db() as c:

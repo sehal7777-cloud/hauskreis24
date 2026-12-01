@@ -2,6 +2,7 @@
 import os,sys,sqlite3,json
 from pathlib import Path
 from urllib.parse import urlsplit
+from mail_transport import mail_ready,provider
 
 def checks():
     result=[]
@@ -10,8 +11,8 @@ def checks():
     key=os.environ.get('SECRET_KEY','');check(len(key)>=48 and not any(x in key.lower() for x in ['example','test-only','hier-eintragen']),'Eigener langer SECRET_KEY (mindestens 48 Zeichen)')
     u=urlsplit(os.environ.get('PUBLIC_URL',''));check(u.scheme=='https' and bool(u.hostname) and not any(x in (u.hostname or '') for x in ['localhost','example','eigene-domain']) and not u.query and not u.fragment,'Eigene HTTPS-Domain in PUBLIC_URL')
     check(os.environ.get('TRUST_PROXY')=='1','Vertrauenswürdiger Reverse Proxy konfiguriert; App-Port ausschließlich intern/Loopback')
-    check(bool(os.environ.get('SMTP_HOST')) and bool(os.environ.get('MAIL_FROM')) and os.environ.get('SMTP_SEND_ENABLED')=='1','SMTP/Absender eingerichtet und Versand bewusst freigegeben')
-    check(os.environ.get('SMTP_PORT','587') in ['465','587'],'Verschlüsselter SMTP-Port 465 oder 587')
+    check(mail_ready(),'Maildienst/Absender eingerichtet und Versand bewusst freigegeben (Konfigurationscheck, kein Zustelltest)')
+    check(provider()=='resend' or (provider()=='smtp' and os.environ.get('SMTP_PORT','587') in ['465','587']),'HTTPS-Maildienst oder SMTP mit TLS-Port konfiguriert')
     check(os.environ.get('LEGAL_READY')=='1','Rechtstexte nach Prüfung freigegeben')
     for name in ['LEGAL_OPERATOR','LEGAL_ADDRESS','LEGAL_CONTACT','LEGAL_PROCESSORS','LEGAL_RETENTION','LEGAL_AUTHORITY']:check(bool(os.environ.get(name,'').strip()) and '[' not in os.environ.get(name,''),name+' individuell ausgefüllt')
     p=Path(os.environ.get('DATA_DIR','data'));check((p/'hauskreis.sqlite').is_file(),'Private Datenbank vorhanden')

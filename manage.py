@@ -9,6 +9,7 @@ parser=argparse.ArgumentParser(description='Hauskreis Serververwaltung')
 sub=parser.add_subparsers(dest='command',required=True)
 a=sub.add_parser('create-admin');a.add_argument('--email',required=True);a.add_argument('--name',required=True);a.add_argument('--address',required=True)
 m=sub.add_parser('create-management');m.add_argument('--email',required=True);m.add_argument('--name',required=True);m.add_argument('--address',default='Hausverwaltung')
+t=sub.add_parser('test-mail');t.add_argument('--to',required=True)
 b=sub.add_parser('backup');b.add_argument('--output',required=True)
 sub.add_parser('security-cleanup')
 args=parser.parse_args()
@@ -24,6 +25,14 @@ if args.command in ['create-admin','create-management']:
         role='admin' if args.command=='create-admin' else 'management'
         c.execute("INSERT INTO users(name,email,address,password,role,approved,created) VALUES(?,?,?,?,?,1,?)",(args.name,email,args.address,generate_password_hash(password),role,now()))
     print(role+'-Konto angelegt. E-Mail-OTP für jede produktive Anmeldung erforderlich.  Noch kein Stimmrecht: nach Anmeldung eine geprüfte Einheit zuordnen.')
+elif args.command=='test-mail':
+    if PREVIEW:raise SystemExit('Testversand im Vorschaumodus gesperrt.')
+    from mail_transport import send_text
+    try:
+        send_text(args.to,'Hauskreis 24 · Versandtest','Dies ist die von der Administration angeforderte Testnachricht. Sie enthaelt keinen Anmeldecode und keine Eigentuemerdaten. Wenn Sie diesen Test nicht angefordert haben, informieren Sie die Portal-Administration.')
+    except Exception:
+        raise SystemExit('Versand nicht bestaetigt. Konfiguration und privaten Maildienst-Status pruefen; keine API-Schluessel oder Anmeldecodes veroeffentlichen.')
+    print('Maildienst hat die Testnachricht angenommen. Jetzt Posteingang und Spam pruefen; Annahme ist noch kein Zustellnachweis.')
 elif args.command=='backup':
     output=Path(args.output).resolve()
     if output==DATA or DATA in output.parents: raise SystemExit('Sicherung außerhalb von DATA_DIR ablegen.')
