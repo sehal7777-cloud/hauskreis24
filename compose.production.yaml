@@ -1,0 +1,40 @@
+# Aus dem Repository-Hauptverzeichnis starten. Private Daten lokal unter private-data/, niemals committen.
+services:
+  portal:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./private-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    command: ["gunicorn", "--bind", "0.0.0.0:3000", "--workers", "1", "--threads", "4", "--timeout", "60", "--worker-tmp-dir", "/tmp", "--no-control-socket", "app:app"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:3000/healthz',timeout=5)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  mail-worker:
+    profiles: ["mail"]
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command: ["python", "mail_worker.py", "--watch"]
+    volumes:
+      - ./private-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

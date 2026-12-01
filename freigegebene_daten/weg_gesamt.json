@@ -1,0 +1,1615 @@
+{
+  "schema_version": 1,
+  "title": "Allgemeiner WEG-Finanzspiegel",
+  "privacy": "Freigegebene echte Gesamtbeträge. Personen-, Wohnungs-, Adress-, Bank- und Originalbelegdaten entfernt. Keine Einzelanteile. Kontext kann trotz Entfernung direkter Identifikatoren eine Wiedererkennung ermöglichen.",
+  "data_kind": "real_approved_aggregate",
+  "review_date": "2026-12-01",
+  "unit_count": 72,
+  "sources": [
+    {
+      "id": "A",
+      "label": "Hausgeldabrechnung 2025 – nur Gesamtspalte",
+      "pages": "1–2",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "R",
+      "label": "Kontoauszug 47500 Reparaturen 2025 – bereinigte Buchungsübersicht",
+      "pages": "1–2",
+      "date": null
+    },
+    {
+      "id": "P",
+      "label": "Wirtschaftsplan 2027 – nur Gesamtspalte",
+      "pages": "1–2",
+      "date": "2026-10-28"
+    }
+  ],
+  "annual": {
+    "year": 2025,
+    "costs_cents": 36383724,
+    "non_recoverable_cents": 8537473,
+    "recoverable_cents": 27846251,
+    "reserve_contribution_cents": 5000016,
+    "reserve_withdrawal_cents": 4210614,
+    "reserve_net_cents": 789402,
+    "statement_total_cents": 37173126,
+    "heat_water_cents": 18144311,
+    "entries": [
+      {
+        "label": "Austausch Haustüren",
+        "cents": 255194,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Reparaturen aus Rücklage",
+        "cents": 1146169,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Sanierung SAT-Anlage",
+        "cents": 97830,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Fenster- und Wohnungstürtausch",
+        "cents": 2711421,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Reparaturen – Konto 47500",
+        "cents": 1413366,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Selbstbeteiligungen",
+        "cents": 450000,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Rechts- und Beratungskosten",
+        "cents": 320374,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Mahngebühren / Inkasso Versorger",
+        "cents": 53044,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Nebenkosten Geldverkehr",
+        "cents": 10800,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Rauchwarnmeldermiete",
+        "cents": 110517,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Verwaltervergütung",
+        "cents": 1765260,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Rücklastschriftgebühren – Gesamtsumme",
+        "cents": 3502,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Nichtteilnahme Lastschrift – Gesamtsumme",
+        "cents": 70329,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Mahngebühren – Gesamtsumme",
+        "cents": 9044,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Auslagen – Gesamtsumme",
+        "cents": 117767,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Lohnkostenausweis – Gesamtsumme",
+        "cents": 2856,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Hausmeister- und Gartenpflege",
+        "cents": 5191057,
+        "group": "recoverable"
+      },
+      {
+        "label": "Hausreinigung",
+        "cents": 1513956,
+        "group": "recoverable"
+      },
+      {
+        "label": "Glasreinigung",
+        "cents": 190709,
+        "group": "recoverable"
+      },
+      {
+        "label": "Winterdienst",
+        "cents": 40722,
+        "group": "recoverable"
+      },
+      {
+        "label": "Heiz- und Wasserkosten",
+        "cents": 18144311,
+        "group": "recoverable"
+      },
+      {
+        "label": "Niederschlagswasser",
+        "cents": 225420,
+        "group": "recoverable"
+      },
+      {
+        "label": "Beleuchtung",
+        "cents": 359698,
+        "group": "recoverable"
+      },
+      {
+        "label": "Müllgebühr Hausmeistertonne",
+        "cents": 44640,
+        "group": "recoverable"
+      },
+      {
+        "label": "Gebäudeversicherung",
+        "cents": 2086261,
+        "group": "recoverable"
+      },
+      {
+        "label": "Haftpflichtversicherung",
+        "cents": 31273,
+        "group": "recoverable"
+      },
+      {
+        "label": "Geräteversicherung",
+        "cents": 9639,
+        "group": "recoverable"
+      },
+      {
+        "label": "Deichgebühr",
+        "cents": 8565,
+        "group": "recoverable"
+      }
+    ],
+    "reserve_paid_entries": [
+      {
+        "label": "Anfangsstand – Spalte Bezahlt",
+        "cents": 1934190
+      },
+      {
+        "label": "Nachschüsse aus Vorjahren",
+        "cents": 21284
+      },
+      {
+        "label": "Beitragsverpflichtung – Spalte Bezahlt",
+        "cents": 5005812
+      },
+      {
+        "label": "Rechnungsabgrenzung",
+        "cents": -136726
+      },
+      {
+        "label": "Entnahmen",
+        "cents": -4210614
+      },
+      {
+        "label": "Zinsen",
+        "cents": 195
+      },
+      {
+        "label": "Solidaritätszuschlag",
+        "cents": -2
+      },
+      {
+        "label": "Kapitalertragsteuer",
+        "cents": -49
+      }
+    ],
+    "reserve_paid_closing_cents": 2614090,
+    "reserve_note": "Buchmäßige Entwicklung laut Spalte Bezahlt; kein Nachweis eines separat verfügbaren Bankguthabens."
+  },
+  "repairs": {
+    "year": 2025,
+    "total_cents": 1413366,
+    "count": 48,
+    "included_in_annual": true,
+    "entries": [
+      {
+        "id": 1,
+        "reference": "R-2025-001",
+        "date": "2025-01-20",
+        "title": "Absperrungen im Keller überprüfen",
+        "category": "water",
+        "cents": 16422,
+        "source_page": 1
+      },
+      {
+        "id": 2,
+        "reference": "R-2025-002",
+        "date": "2025-01-22",
+        "title": "Kaltwasserzähler-Absperrung montieren",
+        "category": "water",
+        "cents": 6664,
+        "source_page": 1
+      },
+      {
+        "id": 3,
+        "reference": "R-2025-003",
+        "date": "2025-01-23",
+        "title": "Absperrventile im Keller montieren",
+        "category": "water",
+        "cents": 138141,
+        "source_page": 1
+      },
+      {
+        "id": 4,
+        "reference": "R-2025-004",
+        "date": "2025-01-27",
+        "title": "Leckortung und Trocknung – Schlussbuchung",
+        "category": "water",
+        "cents": 115093,
+        "source_page": 1
+      },
+      {
+        "id": 5,
+        "reference": "R-2025-005",
+        "date": "2025-02-04",
+        "title": "Heizungsleitung im Keller reparieren",
+        "category": "heating",
+        "cents": 35555,
+        "source_page": 1
+      },
+      {
+        "id": 6,
+        "reference": "R-2025-006",
+        "date": "2025-02-11",
+        "title": "Regiekosten zur Schadenabwicklung",
+        "category": "administration",
+        "cents": 70743,
+        "source_page": 1
+      },
+      {
+        "id": 7,
+        "reference": "R-2025-007",
+        "date": "2025-02-11",
+        "title": "Regiekosten zum Austausch eines Warmwasserspeichers",
+        "category": "administration",
+        "cents": 68994,
+        "source_page": 1
+      },
+      {
+        "id": 8,
+        "reference": "R-2025-008",
+        "date": "2025-02-11",
+        "title": "Regiekosten zur Betreuung einer Baumschnittmaßnahme",
+        "category": "administration",
+        "cents": 61886,
+        "source_page": 1
+      },
+      {
+        "id": 9,
+        "reference": "R-2025-009",
+        "date": "2025-02-11",
+        "title": "Außenlicht auf LED umbauen",
+        "category": "electrical",
+        "cents": 20474,
+        "source_page": 1
+      },
+      {
+        "id": 10,
+        "reference": "R-2025-010",
+        "date": "2025-02-11",
+        "title": "Regiekosten zur Schadenabwicklung",
+        "category": "administration",
+        "cents": 8423,
+        "source_page": 1
+      },
+      {
+        "id": 11,
+        "reference": "R-2025-011",
+        "date": "2025-02-11",
+        "title": "Klingel- und Briefkastenschild austauschen",
+        "category": "doors",
+        "cents": 2975,
+        "source_page": 1
+      },
+      {
+        "id": 12,
+        "reference": "R-2025-012",
+        "date": "2025-02-11",
+        "title": "Regiekosten zur Schadenabwicklung",
+        "category": "administration",
+        "cents": 2711,
+        "source_page": 1
+      },
+      {
+        "id": 13,
+        "reference": "R-2025-013",
+        "date": "2025-03-05",
+        "title": "Heizkörper überprüfen",
+        "category": "heating",
+        "cents": 7378,
+        "source_page": 1
+      },
+      {
+        "id": 14,
+        "reference": "R-2025-014",
+        "date": "2025-03-07",
+        "title": "Leitung / Rohrbelüfter reparieren",
+        "category": "water",
+        "cents": 21177,
+        "source_page": 1
+      },
+      {
+        "id": 15,
+        "reference": "R-2025-015",
+        "date": "2025-04-16",
+        "title": "Kette und Haken für Parkplatz liefern",
+        "category": "grounds",
+        "cents": 5367,
+        "source_page": 1
+      },
+      {
+        "id": 16,
+        "reference": "R-2025-016",
+        "date": "2025-04-23",
+        "title": "Verstopfung eines Keller-Bodenablaufs überprüfen",
+        "category": "water",
+        "cents": 21361,
+        "source_page": 1
+      },
+      {
+        "id": 17,
+        "reference": "R-2025-017",
+        "date": "2025-04-23",
+        "title": "Internetkabel im Keller überprüfen",
+        "category": "electrical",
+        "cents": 9651,
+        "source_page": 1
+      },
+      {
+        "id": 18,
+        "reference": "R-2025-018",
+        "date": "2025-04-23",
+        "title": "Klingelanlage überprüfen",
+        "category": "electrical",
+        "cents": 5563,
+        "source_page": 1
+      },
+      {
+        "id": 19,
+        "reference": "R-2025-019",
+        "date": "2025-05-07",
+        "title": "Elektrischen Türöffner montieren",
+        "category": "doors",
+        "cents": 18564,
+        "source_page": 1
+      },
+      {
+        "id": 20,
+        "reference": "R-2025-020",
+        "date": "2025-05-15",
+        "title": "Tastenmodule der Klingelanlage erneuern",
+        "category": "electrical",
+        "cents": 75648,
+        "source_page": 1
+      },
+      {
+        "id": 21,
+        "reference": "R-2025-021",
+        "date": "2025-05-23",
+        "title": "Restarbeiten am Austausch der Klingelanlage",
+        "category": "electrical",
+        "cents": 47994,
+        "source_page": 1
+      },
+      {
+        "id": 22,
+        "reference": "R-2025-022",
+        "date": "2025-05-30",
+        "title": "Außenklingel überprüfen",
+        "category": "electrical",
+        "cents": 11436,
+        "source_page": 1
+      },
+      {
+        "id": 23,
+        "reference": "R-2025-023",
+        "date": "2025-06-18",
+        "title": "Defektes Internetkabel erneuern",
+        "category": "electrical",
+        "cents": 58059,
+        "source_page": 1
+      },
+      {
+        "id": 24,
+        "reference": "R-2025-024",
+        "date": "2025-06-18",
+        "title": "Fernwärmestation reparieren",
+        "category": "heating",
+        "cents": 14875,
+        "source_page": 1
+      },
+      {
+        "id": 25,
+        "reference": "R-2025-025",
+        "date": "2025-06-18",
+        "title": "Defekten Klingeltaster austauschen",
+        "category": "electrical",
+        "cents": 9823,
+        "source_page": 1
+      },
+      {
+        "id": 26,
+        "reference": "R-2025-026",
+        "date": "2025-06-18",
+        "title": "Profilzylinder der Haustür erneuern",
+        "category": "doors",
+        "cents": 18802,
+        "source_page": 1
+      },
+      {
+        "id": 27,
+        "reference": "R-2025-027",
+        "date": "2025-06-18",
+        "title": "Sprechanlage überprüfen",
+        "category": "electrical",
+        "cents": 9651,
+        "source_page": 1
+      },
+      {
+        "id": 28,
+        "reference": "R-2025-028",
+        "date": "2025-06-22",
+        "title": "Regiekosten zum Fensteraustausch",
+        "category": "administration",
+        "cents": 62665,
+        "source_page": 1
+      },
+      {
+        "id": 29,
+        "reference": "R-2025-029",
+        "date": "2025-07-11",
+        "title": "Vogelnetze für Hausmeister liefern",
+        "category": "grounds",
+        "cents": 3702,
+        "source_page": 1
+      },
+      {
+        "id": 30,
+        "reference": "R-2025-030",
+        "date": "2025-08-13",
+        "title": "Türsprechmodul erneuern",
+        "category": "electrical",
+        "cents": 37854,
+        "source_page": 1
+      },
+      {
+        "id": 31,
+        "reference": "R-2025-031",
+        "date": "2025-08-18",
+        "title": "Schlüssel für Müllraum abholen",
+        "category": "doors",
+        "cents": 3570,
+        "source_page": 1
+      },
+      {
+        "id": 32,
+        "reference": "R-2025-032",
+        "date": "2025-09-03",
+        "title": "Absperrungen erneuern",
+        "category": "water",
+        "cents": 7973,
+        "source_page": 2
+      },
+      {
+        "id": 33,
+        "reference": "R-2025-033",
+        "date": "2025-09-03",
+        "title": "Zählerabsperrung reparieren",
+        "category": "water",
+        "cents": 18237,
+        "source_page": 2
+      },
+      {
+        "id": 34,
+        "reference": "R-2025-034",
+        "date": "2025-09-03",
+        "title": "Klingel überprüfen",
+        "category": "electrical",
+        "cents": 14173,
+        "source_page": 2
+      },
+      {
+        "id": 35,
+        "reference": "R-2025-035",
+        "date": "2025-09-03",
+        "title": "Rasenmäher zur Werkstatt transportieren",
+        "category": "grounds",
+        "cents": 24127,
+        "source_page": 2
+      },
+      {
+        "id": 36,
+        "reference": "R-2025-036",
+        "date": "2025-09-03",
+        "title": "Absperrventil reparieren",
+        "category": "water",
+        "cents": 15530,
+        "source_page": 2
+      },
+      {
+        "id": 37,
+        "reference": "R-2025-037",
+        "date": "2025-09-03",
+        "title": "Klingel überprüfen",
+        "category": "electrical",
+        "cents": 14173,
+        "source_page": 2
+      },
+      {
+        "id": 38,
+        "reference": "R-2025-038",
+        "date": "2025-10-14",
+        "title": "Verstopfung im Bad beheben",
+        "category": "water",
+        "cents": 16418,
+        "source_page": 2
+      },
+      {
+        "id": 39,
+        "reference": "R-2025-039",
+        "date": "2025-10-27",
+        "title": "SAT-Antennenkabel erneuern",
+        "category": "electrical",
+        "cents": 10900,
+        "source_page": 2
+      },
+      {
+        "id": 40,
+        "reference": "R-2025-040",
+        "date": "2025-10-27",
+        "title": "Warm- / Kaltwasserzähler erneuern",
+        "category": "water",
+        "cents": 41543,
+        "source_page": 2
+      },
+      {
+        "id": 41,
+        "reference": "R-2025-041",
+        "date": "2025-10-27",
+        "title": "Rohröffnung im Keller mit Kamera überprüfen",
+        "category": "water",
+        "cents": 27311,
+        "source_page": 2
+      },
+      {
+        "id": 42,
+        "reference": "R-2025-042",
+        "date": "2025-11-05",
+        "title": "Regiekosten zur Schadenabwicklung",
+        "category": "administration",
+        "cents": 62687,
+        "source_page": 2
+      },
+      {
+        "id": 43,
+        "reference": "R-2025-043",
+        "date": "2025-11-20",
+        "title": "Verstopfung im Küchenkanal beheben",
+        "category": "water",
+        "cents": 16407,
+        "source_page": 2
+      },
+      {
+        "id": 44,
+        "reference": "R-2025-044",
+        "date": "2025-11-20",
+        "title": "Klingelanlage überprüfen",
+        "category": "electrical",
+        "cents": 9651,
+        "source_page": 2
+      },
+      {
+        "id": 45,
+        "reference": "R-2025-045",
+        "date": "2025-12-01",
+        "title": "Fenster reparieren und weitere Fenster überprüfen",
+        "category": "windows",
+        "cents": 22491,
+        "source_page": 2
+      },
+      {
+        "id": 46,
+        "reference": "R-2025-046",
+        "date": "2025-12-18",
+        "title": "Fassade nach Fenstertausch verputzen",
+        "category": "windows",
+        "cents": 16077,
+        "source_page": 2
+      },
+      {
+        "id": 47,
+        "reference": "R-2025-047",
+        "date": "2025-12-22",
+        "title": "Zähler zur Montage liefern",
+        "category": "water",
+        "cents": 31916,
+        "source_page": 2
+      },
+      {
+        "id": 48,
+        "reference": "R-2025-048",
+        "date": "2025-12-29",
+        "title": "Treppenhaus streichen / Tapezierarbeiten",
+        "category": "painting",
+        "cents": 72531,
+        "source_page": 2
+      }
+    ],
+    "note": "Nur Konto 47500; nicht sämtliche Investitionen der WEG. Buchungstexte wurden verallgemeinert. Orte, Namen, Auftragnehmer, Rechnungs- und Belegnummern entfernt. Ein Kontoeintrag ist kein unabhängig geprüfter Leistungs- oder Zahlungsnachweis."
+  },
+  "plan": {
+    "year": 2027,
+    "expenses_cents": 34629320,
+    "non_recoverable_cents": 4793680,
+    "recoverable_cents": 29835640,
+    "reserve_contribution_cents": 5000000,
+    "total_cents": 39629320,
+    "entries": [
+      {
+        "label": "Reparaturen",
+        "cents": 2000000,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Selbstbeteiligungen",
+        "cents": 500000,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Rechts- und Beratungskosten",
+        "cents": 300000,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Nebenkosten Geldverkehr",
+        "cents": 11000,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Rauchwarnmeldermiete",
+        "cents": 115000,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Verwaltervergütung",
+        "cents": 1867680,
+        "group": "non_recoverable"
+      },
+      {
+        "label": "Hausmeister- und Gartenpflege",
+        "cents": 5200000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Hausreinigung",
+        "cents": 1600000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Glasreinigung",
+        "cents": 200000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Winterdienst",
+        "cents": 50000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Heiz- und Wasserkosten",
+        "cents": 19910000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Niederschlagswasser",
+        "cents": 230000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Beleuchtung",
+        "cents": 400000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Müllgebühr Hausmeistertonne",
+        "cents": 44640,
+        "group": "recoverable"
+      },
+      {
+        "label": "Gebäudeversicherung",
+        "cents": 2150000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Haftpflichtversicherung",
+        "cents": 32000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Geräteversicherung",
+        "cents": 10000,
+        "group": "recoverable"
+      },
+      {
+        "label": "Deichgebühr",
+        "cents": 9000,
+        "group": "recoverable"
+      }
+    ],
+    "note": "Planbeträge, keine Ist-Kosten und kein Nachweis eines wirksamen Beschlusses. Vergleich mit dem Wirtschaftsplan 2026 möglich; keine persönlichen Vorschüsse oder Einzelanteile in dieser Gesamtübersicht."
+  },
+  "rules": [
+    "Heiz-/Wasserkosten und Reparaturkonto sind bereits in den Jahreskosten enthalten.",
+    "Kosten, Netto-Rücklagenbewegung und Abrechnungssumme getrennt betrachten.",
+    "Rücklagenentnahmen sind Finanzierung, kein zweiter Ausgabenblock.",
+    "Plan 2027 ist nicht die Abrechnung 2025.",
+    "Keine persönliche Schuld, Forderung oder Stimmrechtsverteilung aus Gesamtbeträgen ableiten."
+  ],
+  "annual_archive": [
+    {
+      "annual": {
+        "year": 2024,
+        "costs_cents": 45559258,
+        "non_recoverable_cents": 22484977,
+        "recoverable_cents": 23074281,
+        "reserve_contribution_cents": 5000016,
+        "reserve_withdrawal_cents": 16475854,
+        "reserve_net_cents": -11475838,
+        "statement_total_cents": 34083420,
+        "heat_water_cents": 16461641,
+        "entries": [
+          {
+            "label": "Austausch Haustüren",
+            "cents": 4736230,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Reparaturen aus Rücklage",
+            "cents": 5715508,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Sanierung SAT-Anlage",
+            "cents": 1430254,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Fenster+Whg.türtausch",
+            "cents": 4617746,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Reparaturen",
+            "cents": 2834410,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Selbstbeteilung",
+            "cents": 1050000,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rechts-u.Beratungskosten",
+            "cents": 137969,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Nebenkosten Geldverkehr",
+            "cents": 14717,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rauchwarnmeldermiete",
+            "cents": 106424,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Verwaltervergütung",
+            "cents": 1716180,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rücklastschriftgebühren",
+            "cents": 2728,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Nichtteilnahme Lastschrift",
+            "cents": 31535,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Mahngebühren",
+            "cents": 10353,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Auslagen Eigentümer",
+            "cents": 76639,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Lohnkostenausweis",
+            "cents": 4284,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Hausmeister-/Gartenpflege",
+            "cents": 2697064,
+            "group": "recoverable"
+          },
+          {
+            "label": "Hausreinigung",
+            "cents": 1414908,
+            "group": "recoverable"
+          },
+          {
+            "label": "Glasreinigung",
+            "cents": 88106,
+            "group": "recoverable"
+          },
+          {
+            "label": "Heiz- und Wasserkosten",
+            "cents": 16461641,
+            "group": "recoverable"
+          },
+          {
+            "label": "Niederschlagswasser",
+            "cents": 225420,
+            "group": "recoverable"
+          },
+          {
+            "label": "Kosten der Beleuchtung",
+            "cents": 359022,
+            "group": "recoverable"
+          },
+          {
+            "label": "Müllgebühr Hausmeistertonne",
+            "cents": 44640,
+            "group": "recoverable"
+          },
+          {
+            "label": "Versicherung Gebäude",
+            "cents": 1734003,
+            "group": "recoverable"
+          },
+          {
+            "label": "Haftpflichtversicherung",
+            "cents": 31273,
+            "group": "recoverable"
+          },
+          {
+            "label": "Geräteversicherung",
+            "cents": 9639,
+            "group": "recoverable"
+          },
+          {
+            "label": "Deichgebühr",
+            "cents": 8565,
+            "group": "recoverable"
+          }
+        ],
+        "reserve_paid_entries": [
+          {
+            "label": "Anfangsstand",
+            "cents": 13397924
+          },
+          {
+            "label": "Nachschüsse aus Vorjahren",
+            "cents": 28388
+          },
+          {
+            "label": "Beitragsverpflichtung laut Wirtschaftsplan · Spalte Bezahlt",
+            "cents": 5005016
+          },
+          {
+            "label": "Rechnungsabgrenzung",
+            "cents": -21284
+          },
+          {
+            "label": "Entnahme",
+            "cents": -16475854
+          }
+        ],
+        "reserve_paid_closing_cents": 1934190,
+        "reserve_note": "Buchmäßige Entwicklung laut Spalte „Bezahlt“, kein unabhängiger Banknachweis. Zuführung in der Abrechnungsbrücke 50.000,16 EUR, Beitrag in dieser Spalte 50.050,16 EUR; Werte nicht gleichsetzen. Die separate Liste Konto 30104 deckt nur 57.155,08 EUR der gesamten Entnahmen von 164.758,54 EUR ab."
+      },
+      "repairs": {
+        "count": 46,
+        "total_cents": 2834410,
+        "entries": [
+          {
+            "id": 1,
+            "reference": "R24-001",
+            "date": "2024-01-31",
+            "title": "Zusätzliche Dachdämmung im Eckbereich",
+            "category": "windows",
+            "cents": 71602,
+            "source_page": 1
+          },
+          {
+            "id": 2,
+            "reference": "R24-002",
+            "date": "2024-02-01",
+            "title": "Dämmerungsschalter der Außenleuchte erneuert",
+            "category": "electrical",
+            "cents": 23676,
+            "source_page": 1
+          },
+          {
+            "id": 3,
+            "reference": "R24-003",
+            "date": "2024-02-01",
+            "title": "Heizkörper entlüftet",
+            "category": "heating",
+            "cents": 10829,
+            "source_page": 1
+          },
+          {
+            "id": 4,
+            "reference": "R24-004",
+            "date": "2024-02-01",
+            "title": "Treppenhauslichtautomat erneuert",
+            "category": "electrical",
+            "cents": 16556,
+            "source_page": 1
+          },
+          {
+            "id": 5,
+            "reference": "R24-005",
+            "date": "2024-02-07",
+            "title": "Verstopfung im WC-Kanal außerhalb einer Wohnung beseitigt",
+            "category": "water",
+            "cents": 33394,
+            "source_page": 1
+          },
+          {
+            "id": 6,
+            "reference": "R24-006",
+            "date": "2024-02-16",
+            "title": "Zähler zum Einbau geliefert",
+            "category": "water",
+            "cents": 13922,
+            "source_page": 1
+          },
+          {
+            "id": 7,
+            "reference": "R24-007",
+            "date": "2024-02-20",
+            "title": "Aufsitzmäher und Heckenschere repariert · Leistungsbezug 2023",
+            "category": "grounds",
+            "cents": 68910,
+            "source_page": 1
+          },
+          {
+            "id": 8,
+            "reference": "R24-008",
+            "date": "2024-02-27",
+            "title": "Verstopfung im Keller-Müllraum kontrolliert",
+            "category": "water",
+            "cents": 19873,
+            "source_page": 1
+          },
+          {
+            "id": 9,
+            "reference": "R24-009",
+            "date": "2024-03-20",
+            "title": "Treppenlichtschalter und Taster erneuert",
+            "category": "electrical",
+            "cents": 19501,
+            "source_page": 1
+          },
+          {
+            "id": 10,
+            "reference": "R24-010",
+            "date": "2024-04-15",
+            "title": "Fassung einer Kellerleuchte erneuert",
+            "category": "electrical",
+            "cents": 13856,
+            "source_page": 1
+          },
+          {
+            "id": 11,
+            "reference": "R24-011",
+            "date": "2024-04-16",
+            "title": "Verstopfung im Küchenkanal beseitigt",
+            "category": "water",
+            "cents": 24332,
+            "source_page": 1
+          },
+          {
+            "id": 12,
+            "reference": "R24-012",
+            "date": "2024-05-08",
+            "title": "Rohrbruchschaden bearbeitet",
+            "category": "water",
+            "cents": 58410,
+            "source_page": 1
+          },
+          {
+            "id": 13,
+            "reference": "R24-013",
+            "date": "2024-05-08",
+            "title": "Rücklaufventil der Fernwärme erneuert",
+            "category": "heating",
+            "cents": 41614,
+            "source_page": 1
+          },
+          {
+            "id": 14,
+            "reference": "R24-014",
+            "date": "2024-05-16",
+            "title": "Treppenhauslichtschalter erneuert",
+            "category": "electrical",
+            "cents": 18288,
+            "source_page": 1
+          },
+          {
+            "id": 15,
+            "reference": "R24-015",
+            "date": "2024-05-21",
+            "title": "Verstopfung in Küchenleitung und Fallrohr beseitigt",
+            "category": "water",
+            "cents": 15792,
+            "source_page": 1
+          },
+          {
+            "id": 16,
+            "reference": "R24-016",
+            "date": "2024-05-30",
+            "title": "Probeentnahmeventile erneuert",
+            "category": "water",
+            "cents": 57403,
+            "source_page": 1
+          },
+          {
+            "id": 17,
+            "reference": "R24-017",
+            "date": "2024-06-17",
+            "title": "Heizkörper überprüft",
+            "category": "heating",
+            "cents": 9163,
+            "source_page": 1
+          },
+          {
+            "id": 18,
+            "reference": "R24-018",
+            "date": "2024-06-18",
+            "title": "Warmwasser-Absperrventil erneuert",
+            "category": "water",
+            "cents": 15480,
+            "source_page": 1
+          },
+          {
+            "id": 19,
+            "reference": "R24-019",
+            "date": "2024-06-19",
+            "title": "Badsockel wegen Verstopfung geöffnet",
+            "category": "water",
+            "cents": 12376,
+            "source_page": 1
+          },
+          {
+            "id": 20,
+            "reference": "R24-020",
+            "date": "2024-06-20",
+            "title": "Kaltwasser-Absperrung überprüft",
+            "category": "water",
+            "cents": 7378,
+            "source_page": 1
+          },
+          {
+            "id": 21,
+            "reference": "R24-021",
+            "date": "2024-06-28",
+            "title": "Verstopfung im WC-Kanal beseitigt",
+            "category": "water",
+            "cents": 29206,
+            "source_page": 1
+          },
+          {
+            "id": 22,
+            "reference": "R24-022",
+            "date": "2024-07-03",
+            "title": "Regiekosten zur Schadenabwicklung",
+            "category": "administration",
+            "cents": 52268,
+            "source_page": 1
+          },
+          {
+            "id": 23,
+            "reference": "R24-023",
+            "date": "2024-07-22",
+            "title": "Totholz entfernt und Bäume am Gehweg gekürzt",
+            "category": "grounds",
+            "cents": 471240,
+            "source_page": 1
+          },
+          {
+            "id": 24,
+            "reference": "R24-024",
+            "date": "2024-07-23",
+            "title": "Baumkontrolle und Gutachten",
+            "category": "grounds",
+            "cents": 190400,
+            "source_page": 1
+          },
+          {
+            "id": 25,
+            "reference": "R24-025",
+            "date": "2024-07-24",
+            "title": "Druckminderer / Wasserstation erneuert",
+            "category": "water",
+            "cents": 101456,
+            "source_page": 1
+          },
+          {
+            "id": 26,
+            "reference": "R24-026",
+            "date": "2024-07-24",
+            "title": "Druckminderer / Wasserstation erneuert",
+            "category": "water",
+            "cents": 101456,
+            "source_page": 1
+          },
+          {
+            "id": 27,
+            "reference": "R24-027",
+            "date": "2024-07-25",
+            "title": "Hauptabsperrhahn im Keller repariert",
+            "category": "water",
+            "cents": 27430,
+            "source_page": 1
+          },
+          {
+            "id": 28,
+            "reference": "R24-028",
+            "date": "2024-07-31",
+            "title": "Kalt- und Warmwasserzähler zum Selbsteinbau geliefert",
+            "category": "water",
+            "cents": 17766,
+            "source_page": 1
+          },
+          {
+            "id": 29,
+            "reference": "R24-029",
+            "date": "2024-08-07",
+            "title": "Warmwasserleitung im Keller repariert",
+            "category": "water",
+            "cents": 39156,
+            "source_page": 1
+          },
+          {
+            "id": 30,
+            "reference": "R24-030",
+            "date": "2024-08-09",
+            "title": "Rohrbruch im Keller repariert",
+            "category": "water",
+            "cents": 28537,
+            "source_page": 1
+          },
+          {
+            "id": 31,
+            "reference": "R24-031",
+            "date": "2024-08-12",
+            "title": "Wasserzähler und Absperrventil erneuert",
+            "category": "water",
+            "cents": 30286,
+            "source_page": 1
+          },
+          {
+            "id": 32,
+            "reference": "R24-032",
+            "date": "2024-08-12",
+            "title": "Gehweg nach herabgefallenen Ästen gesichert",
+            "category": "grounds",
+            "cents": 13483,
+            "source_page": 2
+          },
+          {
+            "id": 33,
+            "reference": "R24-033",
+            "date": "2024-09-02",
+            "title": "Küchenfenster repariert",
+            "category": "windows",
+            "cents": 8092,
+            "source_page": 2
+          },
+          {
+            "id": 34,
+            "reference": "R24-034",
+            "date": "2024-09-04",
+            "title": "Warmwasserspeicher überprüft",
+            "category": "heating",
+            "cents": 10710,
+            "source_page": 2
+          },
+          {
+            "id": 35,
+            "reference": "R24-035",
+            "date": "2024-10-01",
+            "title": "Rohrbruch im Mieterkeller repariert",
+            "category": "water",
+            "cents": 44615,
+            "source_page": 2
+          },
+          {
+            "id": 36,
+            "reference": "R24-036",
+            "date": "2024-10-09",
+            "title": "Türsprechmodul erneuert",
+            "category": "electrical",
+            "cents": 41725,
+            "source_page": 2
+          },
+          {
+            "id": 37,
+            "reference": "R24-037",
+            "date": "2024-10-09",
+            "title": "Außenbeleuchtung repariert",
+            "category": "electrical",
+            "cents": 18311,
+            "source_page": 2
+          },
+          {
+            "id": 38,
+            "reference": "R24-038",
+            "date": "2024-11-04",
+            "title": "Digitale Komponente der Satellitenanlage erneuert",
+            "category": "electrical",
+            "cents": 48950,
+            "source_page": 2
+          },
+          {
+            "id": 39,
+            "reference": "R24-039",
+            "date": "2024-11-04",
+            "title": "Klingelanlage überprüft",
+            "category": "electrical",
+            "cents": 7483,
+            "source_page": 2
+          },
+          {
+            "id": 40,
+            "reference": "R24-040",
+            "date": "2024-11-04",
+            "title": "Erste Abschlagsbuchung zur Reservierung eines Warmwasserspeichers",
+            "category": "heating",
+            "cents": 674230,
+            "source_page": 2
+          },
+          {
+            "id": 41,
+            "reference": "R24-041",
+            "date": "2024-11-04",
+            "title": "Warmwasserspeicher erneuert",
+            "category": "heating",
+            "cents": 150232,
+            "source_page": 2
+          },
+          {
+            "id": 42,
+            "reference": "R24-042",
+            "date": "2024-12-03",
+            "title": "Verstopfung im Küchenkanal außerhalb einer Wohnung beseitigt",
+            "category": "water",
+            "cents": 15569,
+            "source_page": 2
+          },
+          {
+            "id": 43,
+            "reference": "R24-043",
+            "date": "2024-12-12",
+            "title": "Regiekosten zur Schadenabwicklung",
+            "category": "administration",
+            "cents": 56592,
+            "source_page": 2
+          },
+          {
+            "id": 44,
+            "reference": "R24-044",
+            "date": "2024-12-12",
+            "title": "Regiekosten zur Schadenabwicklung",
+            "category": "administration",
+            "cents": 55442,
+            "source_page": 2
+          },
+          {
+            "id": 45,
+            "reference": "R24-045",
+            "date": "2024-12-12",
+            "title": "Regiekosten zur Schadenabwicklung",
+            "category": "administration",
+            "cents": 45218,
+            "source_page": 2
+          },
+          {
+            "id": 46,
+            "reference": "R24-046",
+            "date": "2024-12-12",
+            "title": "Kellerschlüssel für die Verwaltung bestellt",
+            "category": "doors",
+            "cents": 2202,
+            "source_page": 2
+          }
+        ],
+        "note": "46 Kontobuchungen im Jahr 2024; bereits in den Kostenblöcken enthalten. W-Datum und Betrag aus Vorlage, Bezeichnungen bereinigt. Kein Ausführungs- oder Zahlungsnachweis."
+      },
+      "reserve_repairs": {
+        "count": 13,
+        "total_cents": 5715508,
+        "entries": [
+          {
+            "id": 1,
+            "reference": "RL24-001",
+            "date": "2024-02-08",
+            "title": "Pflasterwege ausgebessert und Hofabläufe repariert",
+            "category": "grounds",
+            "cents": 991199,
+            "source_page": 1
+          },
+          {
+            "id": 2,
+            "reference": "RL24-002",
+            "date": "2024-02-27",
+            "title": "Strangsanierung · erste Abschlagsbuchung",
+            "category": "water",
+            "cents": 1190000,
+            "source_page": 1
+          },
+          {
+            "id": 3,
+            "reference": "RL24-003",
+            "date": "2024-03-05",
+            "title": "Fliesen entfernt · erste Abschlagsbuchung",
+            "category": "water",
+            "cents": 452200,
+            "source_page": 1
+          },
+          {
+            "id": 4,
+            "reference": "RL24-004",
+            "date": "2024-03-20",
+            "title": "Mauerarbeiten · zweite Abschlagsbuchung",
+            "category": "water",
+            "cents": 297500,
+            "source_page": 1
+          },
+          {
+            "id": 5,
+            "reference": "RL24-005",
+            "date": "2024-03-21",
+            "title": "Strangsanierung · zweite Abschlagsbuchung",
+            "category": "water",
+            "cents": 1190000,
+            "source_page": 1
+          },
+          {
+            "id": 6,
+            "reference": "RL24-006",
+            "date": "2024-04-18",
+            "title": "Fliesenkauf im Zuge der Strangsanierung erstattet",
+            "category": "water",
+            "cents": 11980,
+            "source_page": 1
+          },
+          {
+            "id": 7,
+            "reference": "RL24-007",
+            "date": "2024-05-08",
+            "title": "Türblätter und Zargen lackiert · Abschlagsbuchung",
+            "category": "painting",
+            "cents": 650000,
+            "source_page": 1
+          },
+          {
+            "id": 8,
+            "reference": "RL24-008",
+            "date": "2024-06-27",
+            "title": "Fliesenarbeiten zur Strangsanierung · Schlussbuchung",
+            "category": "water",
+            "cents": 740511,
+            "source_page": 1
+          },
+          {
+            "id": 9,
+            "reference": "RL24-009",
+            "date": "2024-06-28",
+            "title": "Fliesenauslagen zur Strangsanierung erstattet",
+            "category": "water",
+            "cents": 11904,
+            "source_page": 1
+          },
+          {
+            "id": 10,
+            "reference": "RL24-010",
+            "date": "2024-08-20",
+            "title": "Malerarbeiten nach Strangsanierung",
+            "category": "painting",
+            "cents": 34343,
+            "source_page": 1
+          },
+          {
+            "id": 11,
+            "reference": "RL24-011",
+            "date": "2024-09-02",
+            "title": "Waschtisch wegen Mängelbehebung zur Strangsanierung erstattet",
+            "category": "water",
+            "cents": 19900,
+            "source_page": 1
+          },
+          {
+            "id": 12,
+            "reference": "RL24-012",
+            "date": "2024-09-12",
+            "title": "Waschtischarmatur zur Strangsanierung erneuert",
+            "category": "water",
+            "cents": 59460,
+            "source_page": 1
+          },
+          {
+            "id": 13,
+            "reference": "RL24-013",
+            "date": "2024-10-07",
+            "title": "Waschtischunterschrank im Zuge der Strangsanierung aufgebaut",
+            "category": "water",
+            "cents": 66511,
+            "source_page": 1
+          }
+        ],
+        "note": "Konto 30104 ist nur ein Teil der gesamten Rücklagenentnahmen. Die 57.155,08 EUR sind als Kostenposition bereits in den Kostenblöcken erfasst. Nicht erneut addieren."
+      },
+      "sources": [
+        {
+          "id": "A24",
+          "label": "Hausgeldabrechnung 2024 – ausschließlich Gesamtspalte",
+          "pages": "1–2",
+          "date": "2025-08-14"
+        },
+        {
+          "id": "R24",
+          "label": "Konto 47500 Reparaturen 2024 – bereinigte Buchungen",
+          "pages": "1–2",
+          "date": null
+        },
+        {
+          "id": "RL24",
+          "label": "Konto 30104 Reparaturen aus Rücklage 2024 – bereinigte Buchungen",
+          "pages": "1",
+          "date": null
+        }
+      ]
+    }
+  ],
+  "plan_archive": [
+    {
+      "plan": {
+        "year": 2026,
+        "expenses_cents": 30706384,
+        "non_recoverable_cents": 5190744,
+        "recoverable_cents": 25515640,
+        "reserve_contribution_cents": 5000000,
+        "total_cents": 35706384,
+        "entries": [
+          {
+            "label": "Reparaturen · Konto 47500",
+            "cents": 2000000,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Selbstbeteiligungen",
+            "cents": 1000000,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rechts- und Beratungskosten",
+            "cents": 250000,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Nebenkosten Geldverkehr",
+            "cents": 15000,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rauchwarnmeldermiete",
+            "cents": 110000,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Verwaltervergütung",
+            "cents": 1815744,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Hausmeister / Gartenpflege",
+            "cents": 3000000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Hausreinigung",
+            "cents": 1500000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Glasreinigung",
+            "cents": 90000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Heiz- und Wasserkosten",
+            "cents": 18000000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Niederschlagswasser",
+            "cents": 230000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Beleuchtung / Allgemeinstrom",
+            "cents": 400000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Müllgebühr Hausmeistertonne",
+            "cents": 44640,
+            "group": "recoverable"
+          },
+          {
+            "label": "Dachrinnenreinigung",
+            "cents": 350000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Gebäudeversicherung",
+            "cents": 1850000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Haftpflichtversicherung",
+            "cents": 32000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Geräteversicherung",
+            "cents": 10000,
+            "group": "recoverable"
+          },
+          {
+            "label": "Deichgebühr",
+            "cents": 9000,
+            "group": "recoverable"
+          }
+        ],
+        "note": "Planbeträge laut Wirtschaftsplan 2026 vom 14.08.2025. Keine Ist-Kosten, kein Zahlungsnachweis und kein Nachweis eines wirksamen Beschlusses. Keine persönlichen Vorschüsse oder Einzelanteile in dieser Gesamtübersicht."
+      },
+      "sources": [
+        {
+          "id": "P26",
+          "label": "Wirtschaftsplan 2026 – nur Gesamtspalte",
+          "pages": "1–2",
+          "date": "2025-08-14"
+        }
+      ]
+    }
+  ]
+}

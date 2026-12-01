@@ -1,0 +1,8 @@
+# Eigene echte Domain setzen, DNS auf Server richten, Ports 80/443 freigeben.
+# Caddy auf dem Host betreiben. Die Anwendung bindet per Compose nur an Loopback.
+eure-eigene-domain.de {
+    request_body {
+        max_size 15MB
+    }
+    reverse_proxy 127.0.0.1:3000
+}

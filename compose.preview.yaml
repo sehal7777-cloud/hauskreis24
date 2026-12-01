@@ -1,0 +1,15 @@
+# Ausschließlich lokale Testvorschau. Niemals private Originale in dieses Volume kopieren.
+services:
+  preview:
+    build: .
+    environment:
+      APP_PREVIEW: '1'
+      DATA_DIR: /data
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - preview-data:/data
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+volumes:
+  preview-data:

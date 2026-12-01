@@ -1,0 +1,27 @@
+services:
+  hauskreis:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - hauskreis-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  mail-worker:
+    profiles: ["mail"]
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command: ["python", "mail_worker.py", "--watch"]
+    volumes:
+      - hauskreis-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  hauskreis-data:

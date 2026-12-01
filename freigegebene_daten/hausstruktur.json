@@ -1,0 +1,551 @@
+[
+  {
+    "address": "Dresdener Straße 2",
+    "units": [
+      {
+        "label": "Wohnung 25",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 25
+      },
+      {
+        "label": "Wohnung 26",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 26
+      },
+      {
+        "label": "Wohnung 27",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 27
+      },
+      {
+        "label": "Wohnung 28",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 28
+      },
+      {
+        "label": "Wohnung 29",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 29
+      },
+      {
+        "label": "Wohnung 30",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 30
+      },
+      {
+        "label": "Wohnung 31",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 31
+      },
+      {
+        "label": "Wohnung 32",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 32
+      }
+    ]
+  },
+  {
+    "address": "Dresdener Straße 4",
+    "units": [
+      {
+        "label": "Wohnung 33",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 33
+      },
+      {
+        "label": "Wohnung 34",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 34
+      },
+      {
+        "label": "Wohnung 35",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 35
+      },
+      {
+        "label": "Wohnung 36",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 36
+      },
+      {
+        "label": "Wohnung 37",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 37
+      },
+      {
+        "label": "Wohnung 38",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 38
+      },
+      {
+        "label": "Wohnung 39",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 39
+      },
+      {
+        "label": "Wohnung 40",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 40
+      }
+    ]
+  },
+  {
+    "address": "Dresdener Straße 6",
+    "units": [
+      {
+        "label": "Wohnung 41",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 41
+      },
+      {
+        "label": "Wohnung 42",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 42
+      },
+      {
+        "label": "Wohnung 43",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 43
+      },
+      {
+        "label": "Wohnung 44",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 44
+      },
+      {
+        "label": "Wohnung 45",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 45
+      },
+      {
+        "label": "Wohnung 46",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 46
+      },
+      {
+        "label": "Wohnung 47",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 47
+      },
+      {
+        "label": "Wohnung 48",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 48
+      }
+    ]
+  },
+  {
+    "address": "Dresdener Straße 8",
+    "units": [
+      {
+        "label": "Wohnung 49",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 49
+      },
+      {
+        "label": "Wohnung 50",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 50
+      },
+      {
+        "label": "Wohnung 51",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 51
+      },
+      {
+        "label": "Wohnung 52",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 52
+      },
+      {
+        "label": "Wohnung 53",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 53
+      },
+      {
+        "label": "Wohnung 54",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 54
+      },
+      {
+        "label": "Wohnung 55",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 55
+      },
+      {
+        "label": "Wohnung 56",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 56
+      }
+    ]
+  },
+  {
+    "address": "Dresdener Straße 10",
+    "units": [
+      {
+        "label": "Wohnung 57",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 57
+      },
+      {
+        "label": "Wohnung 58",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 58
+      },
+      {
+        "label": "Wohnung 59",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 59
+      },
+      {
+        "label": "Wohnung 60",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 60
+      },
+      {
+        "label": "Wohnung 61",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 61
+      },
+      {
+        "label": "Wohnung 62",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 62
+      },
+      {
+        "label": "Wohnung 63",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 63
+      },
+      {
+        "label": "Wohnung 64",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 64
+      }
+    ]
+  },
+  {
+    "address": "Dresdener Straße 12",
+    "units": [
+      {
+        "label": "Wohnung 65",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 65
+      },
+      {
+        "label": "Wohnung 66",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 66
+      },
+      {
+        "label": "Wohnung 67",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 67
+      },
+      {
+        "label": "Wohnung 68",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 68
+      },
+      {
+        "label": "Wohnung 69",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 69
+      },
+      {
+        "label": "Wohnung 70",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 70
+      },
+      {
+        "label": "Wohnung 71",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 71
+      },
+      {
+        "label": "Wohnung 72",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 72
+      }
+    ]
+  },
+  {
+    "address": "Friedrichstraße 20",
+    "units": [
+      {
+        "label": "Wohnung 1",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 1
+      },
+      {
+        "label": "Wohnung 2",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 2
+      },
+      {
+        "label": "Wohnung 3",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 3
+      },
+      {
+        "label": "Wohnung 4",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 4
+      },
+      {
+        "label": "Wohnung 5",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 5
+      },
+      {
+        "label": "Wohnung 6",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 6
+      },
+      {
+        "label": "Wohnung 7",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 7
+      },
+      {
+        "label": "Wohnung 8",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 8
+      }
+    ]
+  },
+  {
+    "address": "Friedrichstraße 22",
+    "units": [
+      {
+        "label": "Wohnung 9",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 9
+      },
+      {
+        "label": "Wohnung 10",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 10
+      },
+      {
+        "label": "Wohnung 11",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 11
+      },
+      {
+        "label": "Wohnung 12",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 12
+      },
+      {
+        "label": "Wohnung 13",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 13
+      },
+      {
+        "label": "Wohnung 14",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 14
+      },
+      {
+        "label": "Wohnung 15",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 15
+      },
+      {
+        "label": "Wohnung 16",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 16
+      }
+    ]
+  },
+  {
+    "address": "Friedrichstraße 24",
+    "units": [
+      {
+        "label": "Wohnung 17",
+        "floor": "Erdgeschoss",
+        "position": "links",
+        "local_number": 1,
+        "unit_number": 17
+      },
+      {
+        "label": "Wohnung 18",
+        "floor": "Erdgeschoss",
+        "position": "rechts",
+        "local_number": 2,
+        "unit_number": 18
+      },
+      {
+        "label": "Wohnung 19",
+        "floor": "1. Obergeschoss",
+        "position": "links",
+        "local_number": 3,
+        "unit_number": 19
+      },
+      {
+        "label": "Wohnung 20",
+        "floor": "1. Obergeschoss",
+        "position": "rechts",
+        "local_number": 4,
+        "unit_number": 20
+      },
+      {
+        "label": "Wohnung 21",
+        "floor": "2. Obergeschoss",
+        "position": "links",
+        "local_number": 5,
+        "unit_number": 21
+      },
+      {
+        "label": "Wohnung 22",
+        "floor": "2. Obergeschoss",
+        "position": "rechts",
+        "local_number": 6,
+        "unit_number": 22
+      },
+      {
+        "label": "Wohnung 23",
+        "floor": "3. Obergeschoss",
+        "position": "links",
+        "local_number": 7,
+        "unit_number": 23
+      },
+      {
+        "label": "Wohnung 24",
+        "floor": "3. Obergeschoss",
+        "position": "rechts",
+        "local_number": 8,
+        "unit_number": 24
+      }
+    ]
+  }
+]

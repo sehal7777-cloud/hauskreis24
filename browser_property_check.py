@@ -1,0 +1,22 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(args=['--no-sandbox']);page=b.new_page(viewport={'width':1440,'height':1000},accept_downloads=True);errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
+ page.goto('http://127.0.0.1:3000');page.wait_for_selector('.welcome');page.locator('[data-page="units"]').first.click();page.get_by_role('tab',name='Maßnahmen & Kosten').click()
+ page.get_by_role('button',name='Maßnahme erfassen',exact=True).click();page.locator('#property-record-form [name="title"]').fill('Browserprüfung Wohnung – temporär');page.locator('[name="contractor"]').fill('Browsertestfirma');page.locator('[name="invoice_number"]').fill('BROWSER-TEST-ONLY');page.locator('[name="planned"]').fill('150');page.locator('[name="ordered"]').fill('140');page.locator('[name="invoiced"]').fill('123.45');page.locator('[name="paid"]').fill('100');page.get_by_role('button',name='Maßnahme speichern',exact=True).click();page.wait_for_selector('.record-title:has-text("Browserprüfung Wohnung")')
+ page.locator('.record-title:has-text("Browserprüfung Wohnung")').click();print('Record dialog payment:',page.locator('.record-facts').inner_text())
+ page.get_by_role('button',name='Vorgang bearbeiten',exact=True).click();page.locator('[name="paid"]').fill('123.45');page.get_by_role('button',name='Maßnahme speichern',exact=True).click();page.wait_for_selector('.record-title:has-text("Browserprüfung Wohnung")')
+ page.get_by_role('tab',name='Jahresabrechnungen').click();page.get_by_role('button',name='Jahreswerte erfassen',exact=True).click();page.locator('#property-statement-form [name="year"]').fill('2024');page.locator('[name="costs"]').fill('1200');page.locator('[name="advances"]').fill('1000');page.get_by_role('button',name='Jahreswerte speichern',exact=True).click();page.wait_for_selector('.statement-card:has-text("Abrechnungsjahr 2024")');print('Statement 2024 saved')
+ page.get_by_role('tab',name='Maßnahmen & Kosten').click();page.get_by_role('button',name='Kostenanteil zuordnen',exact=True).click();page.locator('#property-allocation-form [name="record_id"]').select_option(index=1);page.locator('[name="amount"]').fill('264');page.locator('[name="basis"]').fill('FIKTIVER DEMOSCHLÜSSEL. Kein tatsächlicher Verteilungsschlüssel eurer WEG.');page.locator('[name="reviewed"]').check();page.get_by_role('button',name='Geprüften Anteil speichern').click();page.wait_for_selector('.allocation-preview');print('Allocation UI saved')
+ page.get_by_role('tab',name='Dokumentenakte').click();page.get_by_role('button',name='Dokument zuordnen',exact=True).click();page.locator('input[name="file"]').set_input_files({'name':'Browser-Wohnung.txt','mimeType':'text/plain','buffer':b'Nur Testdaten'});page.locator('[name="category"]').select_option('invoice');page.get_by_role('button',name='Dokument zuordnen & speichern',exact=True).click();page.wait_for_selector('.unit-doc:has-text("Browser-Wohnung.txt")');print('Document remained in unit view')
+ page.locator('.topbar [data-act="account"]').click();page.get_by_role('button',name='Eigentümeransicht',exact=True).click();page.wait_for_selector('.welcome');page.locator('[data-page="units"]').first.click();page.wait_for_selector('.mirror-main');print('Member unit choices:',page.locator('.unit-options .unit-option strong').all_inner_texts());print('Other unit file hidden:',page.locator('text=Browser-Wohnung.txt').count()==0)
+ page.locator('.topbar [data-act="account"]').click();page.get_by_role('button',name='Adminansicht',exact=True).click();page.wait_for_selector('.welcome');page.locator('[data-page="units"]').first.click()
+ with page.expect_download() as dl:page.get_by_role('link',name='Wohnungsspiegel als A4-PDF').click()
+ dl.value.save_as('/home/user/Hauskreis-Wohnungsspiegel-Beispiel.pdf')
+ print('Browser errors:',errs)
+ b.close()
+# Clean explicitly temporary browser test rows.
+import sqlite3
+from pathlib import Path
+c=sqlite3.connect('data/hauskreis.sqlite')
+for r in c.execute("SELECT stored FROM documents WHERE name='Browser-Wohnung.txt'"):(Path('data/uploads')/r[0]).unlink(missing_ok=True)
+c.execute("DELETE FROM documents WHERE name='Browser-Wohnung.txt'");c.execute("DELETE FROM property_records WHERE title='Browserprüfung Wohnung – temporär'");c.execute('DELETE FROM property_statements WHERE unit_id=1 AND year=2024');c.execute('DELETE FROM audit');c.commit();c.close()

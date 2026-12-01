@@ -1,0 +1,2088 @@
+{
+  "entries": [
+    {
+      "id": 1,
+      "reference": "R-2025-001",
+      "date": "2025-01-20",
+      "title": "Absperrungen im Keller überprüfen",
+      "category": "water",
+      "cents": 16422,
+      "source_page": 1,
+      "key": "2025-47500-001",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        52
+      ],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 2,
+      "reference": "R-2025-002",
+      "date": "2025-01-22",
+      "title": "Kaltwasserzähler-Absperrung montieren",
+      "category": "water",
+      "cents": 6664,
+      "source_page": 1,
+      "key": "2025-47500-002",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        54
+      ],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 3,
+      "reference": "R-2025-003",
+      "date": "2025-01-23",
+      "title": "Absperrventile im Keller montieren",
+      "category": "water",
+      "cents": 138141,
+      "source_page": 1,
+      "key": "2025-47500-003",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 4,
+      "reference": "R-2025-004",
+      "date": "2025-01-27",
+      "title": "Leckortung und Trocknung – Schlussbuchung",
+      "category": "water",
+      "cents": 115093,
+      "source_page": 1,
+      "key": "2025-47500-004",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        12
+      ],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 5,
+      "reference": "R-2025-005",
+      "date": "2025-02-04",
+      "title": "Heizungsleitung im Keller reparieren",
+      "category": "heating",
+      "cents": 35555,
+      "source_page": 1,
+      "key": "2025-47500-005",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        66
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 6,
+      "reference": "R-2025-006",
+      "date": "2025-02-11",
+      "title": "Regiekosten zur Schadenabwicklung",
+      "category": "administration",
+      "cents": 70743,
+      "source_page": 1,
+      "key": "2025-47500-006",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        57
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 7,
+      "reference": "R-2025-007",
+      "date": "2025-02-11",
+      "title": "Regiekosten zum Austausch eines Warmwasserspeichers",
+      "category": "administration",
+      "cents": 68994,
+      "source_page": 1,
+      "key": "2025-47500-007",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 8,
+      "reference": "R-2025-008",
+      "date": "2025-02-11",
+      "title": "Regiekosten zur Betreuung einer Baumschnittmaßnahme",
+      "category": "administration",
+      "cents": 61886,
+      "source_page": 1,
+      "key": "2025-47500-008",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 9,
+      "reference": "R-2025-009",
+      "date": "2025-02-11",
+      "title": "Außenlicht auf LED umbauen",
+      "category": "electrical",
+      "cents": 20474,
+      "source_page": 1,
+      "key": "2025-47500-009",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 6"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 10,
+      "reference": "R-2025-010",
+      "date": "2025-02-11",
+      "title": "Regiekosten zur Schadenabwicklung",
+      "category": "administration",
+      "cents": 8423,
+      "source_page": 1,
+      "key": "2025-47500-010",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        59
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 11,
+      "reference": "R-2025-011",
+      "date": "2025-02-11",
+      "title": "Klingel- und Briefkastenschild austauschen",
+      "category": "doors",
+      "cents": 2975,
+      "source_page": 1,
+      "key": "2025-47500-011",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        40
+      ],
+      "buildings": [
+        "Dresdener Straße 4"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 12,
+      "reference": "R-2025-012",
+      "date": "2025-02-11",
+      "title": "Regiekosten zur Schadenabwicklung",
+      "category": "administration",
+      "cents": 2711,
+      "source_page": 1,
+      "key": "2025-47500-012",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        49,
+        53,
+        55
+      ],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 13,
+      "reference": "R-2025-013",
+      "date": "2025-03-05",
+      "title": "Heizkörper überprüfen",
+      "category": "heating",
+      "cents": 7378,
+      "source_page": 1,
+      "key": "2025-47500-013",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        64
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 14,
+      "reference": "R-2025-014",
+      "date": "2025-03-07",
+      "title": "Leitung / Rohrbelüfter reparieren",
+      "category": "water",
+      "cents": 21177,
+      "source_page": 1,
+      "key": "2025-47500-014",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 15,
+      "reference": "R-2025-015",
+      "date": "2025-04-16",
+      "title": "Kette und Haken für Parkplatz liefern",
+      "category": "grounds",
+      "cents": 5367,
+      "source_page": 1,
+      "key": "2025-47500-015",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 16,
+      "reference": "R-2025-016",
+      "date": "2025-04-23",
+      "title": "Verstopfung eines Keller-Bodenablaufs überprüfen",
+      "category": "water",
+      "cents": 21361,
+      "source_page": 1,
+      "key": "2025-47500-016",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 17,
+      "reference": "R-2025-017",
+      "date": "2025-04-23",
+      "title": "Internetkabel im Keller überprüfen",
+      "category": "electrical",
+      "cents": 9651,
+      "source_page": 1,
+      "key": "2025-47500-017",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 2"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 18,
+      "reference": "R-2025-018",
+      "date": "2025-04-23",
+      "title": "Klingelanlage überprüfen",
+      "category": "electrical",
+      "cents": 5563,
+      "source_page": 1,
+      "key": "2025-47500-018",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 19,
+      "reference": "R-2025-019",
+      "date": "2025-05-07",
+      "title": "Elektrischen Türöffner montieren",
+      "category": "doors",
+      "cents": 18564,
+      "source_page": 1,
+      "key": "2025-47500-019",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 20,
+      "reference": "R-2025-020",
+      "date": "2025-05-15",
+      "title": "Tastenmodule der Klingelanlage erneuern",
+      "category": "electrical",
+      "cents": 75648,
+      "source_page": 1,
+      "key": "2025-47500-020",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 21,
+      "reference": "R-2025-021",
+      "date": "2025-05-23",
+      "title": "Restarbeiten am Austausch der Klingelanlage",
+      "category": "electrical",
+      "cents": 47994,
+      "source_page": 1,
+      "key": "2025-47500-021",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 22,
+      "reference": "R-2025-022",
+      "date": "2025-05-30",
+      "title": "Außenklingel überprüfen",
+      "category": "electrical",
+      "cents": 11436,
+      "source_page": 1,
+      "key": "2025-47500-022",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 20"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 23,
+      "reference": "R-2025-023",
+      "date": "2025-06-18",
+      "title": "Defektes Internetkabel erneuern",
+      "category": "electrical",
+      "cents": 58059,
+      "source_page": 1,
+      "key": "2025-47500-023",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 2"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 24,
+      "reference": "R-2025-024",
+      "date": "2025-06-18",
+      "title": "Fernwärmestation reparieren",
+      "category": "heating",
+      "cents": 14875,
+      "source_page": 1,
+      "key": "2025-47500-024",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 20",
+        "Friedrichstraße 22",
+        "Friedrichstraße 24"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 25,
+      "reference": "R-2025-025",
+      "date": "2025-06-18",
+      "title": "Defekten Klingeltaster austauschen",
+      "category": "electrical",
+      "cents": 9823,
+      "source_page": 1,
+      "key": "2025-47500-025",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        17
+      ],
+      "buildings": [
+        "Friedrichstraße 24"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 26,
+      "reference": "R-2025-026",
+      "date": "2025-06-18",
+      "title": "Profilzylinder der Haustür erneuern",
+      "category": "doors",
+      "cents": 18802,
+      "source_page": 1,
+      "key": "2025-47500-026",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 27,
+      "reference": "R-2025-027",
+      "date": "2025-06-18",
+      "title": "Sprechanlage überprüfen",
+      "category": "electrical",
+      "cents": 9651,
+      "source_page": 1,
+      "key": "2025-47500-027",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 6"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 28,
+      "reference": "R-2025-028",
+      "date": "2025-06-22",
+      "title": "Regiekosten zum Fensteraustausch",
+      "category": "administration",
+      "cents": 62665,
+      "source_page": 1,
+      "key": "2025-47500-028",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 29,
+      "reference": "R-2025-029",
+      "date": "2025-07-11",
+      "title": "Vogelnetze für Hausmeister liefern",
+      "category": "grounds",
+      "cents": 3702,
+      "source_page": 1,
+      "key": "2025-47500-029",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 30,
+      "reference": "R-2025-030",
+      "date": "2025-08-13",
+      "title": "Türsprechmodul erneuern",
+      "category": "electrical",
+      "cents": 37854,
+      "source_page": 1,
+      "key": "2025-47500-030",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 31,
+      "reference": "R-2025-031",
+      "date": "2025-08-18",
+      "title": "Schlüssel für Müllraum abholen",
+      "category": "doors",
+      "cents": 3570,
+      "source_page": 1,
+      "key": "2025-47500-031",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 32,
+      "reference": "R-2025-032",
+      "date": "2025-09-03",
+      "title": "Absperrungen erneuern",
+      "category": "water",
+      "cents": 7973,
+      "source_page": 2,
+      "key": "2025-47500-032",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        52
+      ],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 33,
+      "reference": "R-2025-033",
+      "date": "2025-09-03",
+      "title": "Zählerabsperrung reparieren",
+      "category": "water",
+      "cents": 18237,
+      "source_page": 2,
+      "key": "2025-47500-033",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        67
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 34,
+      "reference": "R-2025-034",
+      "date": "2025-09-03",
+      "title": "Klingel überprüfen",
+      "category": "electrical",
+      "cents": 14173,
+      "source_page": 2,
+      "key": "2025-47500-034",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        33
+      ],
+      "buildings": [
+        "Dresdener Straße 4"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 35,
+      "reference": "R-2025-035",
+      "date": "2025-09-03",
+      "title": "Rasenmäher zur Werkstatt transportieren",
+      "category": "grounds",
+      "cents": 24127,
+      "source_page": 2,
+      "key": "2025-47500-035",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 36,
+      "reference": "R-2025-036",
+      "date": "2025-09-03",
+      "title": "Absperrventil reparieren",
+      "category": "water",
+      "cents": 15530,
+      "source_page": 2,
+      "key": "2025-47500-036",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        16
+      ],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 37,
+      "reference": "R-2025-037",
+      "date": "2025-09-03",
+      "title": "Klingel überprüfen",
+      "category": "electrical",
+      "cents": 14173,
+      "source_page": 2,
+      "key": "2025-47500-037",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        43
+      ],
+      "buildings": [
+        "Dresdener Straße 6"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 38,
+      "reference": "R-2025-038",
+      "date": "2025-10-14",
+      "title": "Verstopfung im Bad beheben",
+      "category": "water",
+      "cents": 16418,
+      "source_page": 2,
+      "key": "2025-47500-038",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        34
+      ],
+      "buildings": [
+        "Dresdener Straße 4"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 39,
+      "reference": "R-2025-039",
+      "date": "2025-10-27",
+      "title": "SAT-Antennenkabel erneuern",
+      "category": "electrical",
+      "cents": 10900,
+      "source_page": 2,
+      "key": "2025-47500-039",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 40,
+      "reference": "R-2025-040",
+      "date": "2025-10-27",
+      "title": "Warm- / Kaltwasserzähler erneuern",
+      "category": "water",
+      "cents": 41543,
+      "source_page": 2,
+      "key": "2025-47500-040",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        59
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 41,
+      "reference": "R-2025-041",
+      "date": "2025-10-27",
+      "title": "Rohröffnung im Keller mit Kamera überprüfen",
+      "category": "water",
+      "cents": 27311,
+      "source_page": 2,
+      "key": "2025-47500-041",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 4"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 42,
+      "reference": "R-2025-042",
+      "date": "2025-11-05",
+      "title": "Regiekosten zur Schadenabwicklung",
+      "category": "administration",
+      "cents": 62687,
+      "source_page": 2,
+      "key": "2025-47500-042",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        22,
+        24
+      ],
+      "buildings": [
+        "Friedrichstraße 24"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 43,
+      "reference": "R-2025-043",
+      "date": "2025-11-20",
+      "title": "Verstopfung im Küchenkanal beheben",
+      "category": "water",
+      "cents": 16407,
+      "source_page": 2,
+      "key": "2025-47500-043",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        51
+      ],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 44,
+      "reference": "R-2025-044",
+      "date": "2025-11-20",
+      "title": "Klingelanlage überprüfen",
+      "category": "electrical",
+      "cents": 9651,
+      "source_page": 2,
+      "key": "2025-47500-044",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 45,
+      "reference": "R-2025-045",
+      "date": "2025-12-01",
+      "title": "Fenster reparieren und weitere Fenster überprüfen",
+      "category": "windows",
+      "cents": 22491,
+      "source_page": 2,
+      "key": "2025-47500-045",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        65
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 46,
+      "reference": "R-2025-046",
+      "date": "2025-12-18",
+      "title": "Fassade nach Fenstertausch verputzen",
+      "category": "windows",
+      "cents": 16077,
+      "source_page": 2,
+      "key": "2025-47500-046",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 47,
+      "reference": "R-2025-047",
+      "date": "2025-12-22",
+      "title": "Zähler zur Montage liefern",
+      "category": "water",
+      "cents": 31916,
+      "source_page": 2,
+      "key": "2025-47500-047",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [
+        59
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 48,
+      "reference": "R-2025-048",
+      "date": "2025-12-29",
+      "title": "Treppenhaus streichen / Tapezierarbeiten",
+      "category": "painting",
+      "cents": 72531,
+      "source_page": 2,
+      "key": "2025-47500-048",
+      "year": 2025,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2025 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 1,
+      "reference": "R24-001",
+      "date": "2024-01-31",
+      "title": "Zusätzliche Dachdämmung im Eckbereich",
+      "category": "windows",
+      "cents": 71602,
+      "source_page": 1,
+      "key": "2024-47500-001",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        71
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 2,
+      "reference": "R24-002",
+      "date": "2024-02-01",
+      "title": "Dämmerungsschalter der Außenleuchte erneuert",
+      "category": "electrical",
+      "cents": 23676,
+      "source_page": 1,
+      "key": "2024-47500-002",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 3,
+      "reference": "R24-003",
+      "date": "2024-02-01",
+      "title": "Heizkörper entlüftet",
+      "category": "heating",
+      "cents": 10829,
+      "source_page": 1,
+      "key": "2024-47500-003",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        64
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 4,
+      "reference": "R24-004",
+      "date": "2024-02-01",
+      "title": "Treppenhauslichtautomat erneuert",
+      "category": "electrical",
+      "cents": 16556,
+      "source_page": 1,
+      "key": "2024-47500-004",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 5,
+      "reference": "R24-005",
+      "date": "2024-02-07",
+      "title": "Verstopfung im WC-Kanal außerhalb einer Wohnung beseitigt",
+      "category": "water",
+      "cents": 33394,
+      "source_page": 1,
+      "key": "2024-47500-005",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        9
+      ],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 6,
+      "reference": "R24-006",
+      "date": "2024-02-16",
+      "title": "Zähler zum Einbau geliefert",
+      "category": "water",
+      "cents": 13922,
+      "source_page": 1,
+      "key": "2024-47500-006",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        13
+      ],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 7,
+      "reference": "R24-007",
+      "date": "2024-02-20",
+      "title": "Aufsitzmäher und Heckenschere repariert · Leistungsbezug 2023",
+      "category": "grounds",
+      "cents": 68910,
+      "source_page": 1,
+      "key": "2024-47500-007",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 8,
+      "reference": "R24-008",
+      "date": "2024-02-27",
+      "title": "Verstopfung im Keller-Müllraum kontrolliert",
+      "category": "water",
+      "cents": 19873,
+      "source_page": 1,
+      "key": "2024-47500-008",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 9,
+      "reference": "R24-009",
+      "date": "2024-03-20",
+      "title": "Treppenlichtschalter und Taster erneuert",
+      "category": "electrical",
+      "cents": 19501,
+      "source_page": 1,
+      "key": "2024-47500-009",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 10,
+      "reference": "R24-010",
+      "date": "2024-04-15",
+      "title": "Fassung einer Kellerleuchte erneuert",
+      "category": "electrical",
+      "cents": 13856,
+      "source_page": 1,
+      "key": "2024-47500-010",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 11,
+      "reference": "R24-011",
+      "date": "2024-04-16",
+      "title": "Verstopfung im Küchenkanal beseitigt",
+      "category": "water",
+      "cents": 24332,
+      "source_page": 1,
+      "key": "2024-47500-011",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        9
+      ],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 12,
+      "reference": "R24-012",
+      "date": "2024-05-08",
+      "title": "Rohrbruchschaden bearbeitet",
+      "category": "water",
+      "cents": 58410,
+      "source_page": 1,
+      "key": "2024-47500-012",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        71
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 13,
+      "reference": "R24-013",
+      "date": "2024-05-08",
+      "title": "Rücklaufventil der Fernwärme erneuert",
+      "category": "heating",
+      "cents": 41614,
+      "source_page": 1,
+      "key": "2024-47500-013",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        30
+      ],
+      "buildings": [
+        "Dresdener Straße 2"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 14,
+      "reference": "R24-014",
+      "date": "2024-05-16",
+      "title": "Treppenhauslichtschalter erneuert",
+      "category": "electrical",
+      "cents": 18288,
+      "source_page": 1,
+      "key": "2024-47500-014",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 20"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 15,
+      "reference": "R24-015",
+      "date": "2024-05-21",
+      "title": "Verstopfung in Küchenleitung und Fallrohr beseitigt",
+      "category": "water",
+      "cents": 15792,
+      "source_page": 1,
+      "key": "2024-47500-015",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        48
+      ],
+      "buildings": [
+        "Dresdener Straße 6"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 16,
+      "reference": "R24-016",
+      "date": "2024-05-30",
+      "title": "Probeentnahmeventile erneuert",
+      "category": "water",
+      "cents": 57403,
+      "source_page": 1,
+      "key": "2024-47500-016",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 17,
+      "reference": "R24-017",
+      "date": "2024-06-17",
+      "title": "Heizkörper überprüft",
+      "category": "heating",
+      "cents": 9163,
+      "source_page": 1,
+      "key": "2024-47500-017",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        43
+      ],
+      "buildings": [
+        "Dresdener Straße 6"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 18,
+      "reference": "R24-018",
+      "date": "2024-06-18",
+      "title": "Warmwasser-Absperrventil erneuert",
+      "category": "water",
+      "cents": 15480,
+      "source_page": 1,
+      "key": "2024-47500-018",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        12
+      ],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 19,
+      "reference": "R24-019",
+      "date": "2024-06-19",
+      "title": "Badsockel wegen Verstopfung geöffnet",
+      "category": "water",
+      "cents": 12376,
+      "source_page": 1,
+      "key": "2024-47500-019",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        62
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 20,
+      "reference": "R24-020",
+      "date": "2024-06-20",
+      "title": "Kaltwasser-Absperrung überprüft",
+      "category": "water",
+      "cents": 7378,
+      "source_page": 1,
+      "key": "2024-47500-020",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        20
+      ],
+      "buildings": [
+        "Friedrichstraße 24"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 21,
+      "reference": "R24-021",
+      "date": "2024-06-28",
+      "title": "Verstopfung im WC-Kanal beseitigt",
+      "category": "water",
+      "cents": 29206,
+      "source_page": 1,
+      "key": "2024-47500-021",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        64
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 22,
+      "reference": "R24-022",
+      "date": "2024-07-03",
+      "title": "Regiekosten zur Schadenabwicklung",
+      "category": "administration",
+      "cents": 52268,
+      "source_page": 1,
+      "key": "2024-47500-022",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        59
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 23,
+      "reference": "R24-023",
+      "date": "2024-07-22",
+      "title": "Totholz entfernt und Bäume am Gehweg gekürzt",
+      "category": "grounds",
+      "cents": 471240,
+      "source_page": 1,
+      "key": "2024-47500-023",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 24,
+      "reference": "R24-024",
+      "date": "2024-07-23",
+      "title": "Baumkontrolle und Gutachten",
+      "category": "grounds",
+      "cents": 190400,
+      "source_page": 1,
+      "key": "2024-47500-024",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 25,
+      "reference": "R24-025",
+      "date": "2024-07-24",
+      "title": "Druckminderer / Wasserstation erneuert",
+      "category": "water",
+      "cents": 101456,
+      "source_page": 1,
+      "key": "2024-47500-025",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 26,
+      "reference": "R24-026",
+      "date": "2024-07-24",
+      "title": "Druckminderer / Wasserstation erneuert",
+      "category": "water",
+      "cents": 101456,
+      "source_page": 1,
+      "key": "2024-47500-026",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 4"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 27,
+      "reference": "R24-027",
+      "date": "2024-07-25",
+      "title": "Hauptabsperrhahn im Keller repariert",
+      "category": "water",
+      "cents": 27430,
+      "source_page": 1,
+      "key": "2024-47500-027",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 4"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 28,
+      "reference": "R24-028",
+      "date": "2024-07-31",
+      "title": "Kalt- und Warmwasserzähler zum Selbsteinbau geliefert",
+      "category": "water",
+      "cents": 17766,
+      "source_page": 1,
+      "key": "2024-47500-028",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        20
+      ],
+      "buildings": [
+        "Friedrichstraße 24"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 29,
+      "reference": "R24-029",
+      "date": "2024-08-07",
+      "title": "Warmwasserleitung im Keller repariert",
+      "category": "water",
+      "cents": 39156,
+      "source_page": 1,
+      "key": "2024-47500-029",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 30,
+      "reference": "R24-030",
+      "date": "2024-08-09",
+      "title": "Rohrbruch im Keller repariert",
+      "category": "water",
+      "cents": 28537,
+      "source_page": 1,
+      "key": "2024-47500-030",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        3
+      ],
+      "buildings": [
+        "Friedrichstraße 20"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 31,
+      "reference": "R24-031",
+      "date": "2024-08-12",
+      "title": "Wasserzähler und Absperrventil erneuert",
+      "category": "water",
+      "cents": 30286,
+      "source_page": 1,
+      "key": "2024-47500-031",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        13
+      ],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 32,
+      "reference": "R24-032",
+      "date": "2024-08-12",
+      "title": "Gehweg nach herabgefallenen Ästen gesichert",
+      "category": "grounds",
+      "cents": 13483,
+      "source_page": 2,
+      "key": "2024-47500-032",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 33,
+      "reference": "R24-033",
+      "date": "2024-09-02",
+      "title": "Küchenfenster repariert",
+      "category": "windows",
+      "cents": 8092,
+      "source_page": 2,
+      "key": "2024-47500-033",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        38
+      ],
+      "buildings": [
+        "Dresdener Straße 4"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 34,
+      "reference": "R24-034",
+      "date": "2024-09-04",
+      "title": "Warmwasserspeicher überprüft",
+      "category": "heating",
+      "cents": 10710,
+      "source_page": 2,
+      "key": "2024-47500-034",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 35,
+      "reference": "R24-035",
+      "date": "2024-10-01",
+      "title": "Rohrbruch im Mieterkeller repariert",
+      "category": "water",
+      "cents": 44615,
+      "source_page": 2,
+      "key": "2024-47500-035",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        3
+      ],
+      "buildings": [
+        "Friedrichstraße 20"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 36,
+      "reference": "R24-036",
+      "date": "2024-10-09",
+      "title": "Türsprechmodul erneuert",
+      "category": "electrical",
+      "cents": 41725,
+      "source_page": 2,
+      "key": "2024-47500-036",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 6"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 37,
+      "reference": "R24-037",
+      "date": "2024-10-09",
+      "title": "Außenbeleuchtung repariert",
+      "category": "electrical",
+      "cents": 18311,
+      "source_page": 2,
+      "key": "2024-47500-037",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 38,
+      "reference": "R24-038",
+      "date": "2024-11-04",
+      "title": "Digitale Komponente der Satellitenanlage erneuert",
+      "category": "electrical",
+      "cents": 48950,
+      "source_page": 2,
+      "key": "2024-47500-038",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 39,
+      "reference": "R24-039",
+      "date": "2024-11-04",
+      "title": "Klingelanlage überprüft",
+      "category": "electrical",
+      "cents": 7483,
+      "source_page": 2,
+      "key": "2024-47500-039",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 20"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 40,
+      "reference": "R24-040",
+      "date": "2024-11-04",
+      "title": "Erste Abschlagsbuchung zur Reservierung eines Warmwasserspeichers",
+      "category": "heating",
+      "cents": 674230,
+      "source_page": 2,
+      "key": "2024-47500-040",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 41,
+      "reference": "R24-041",
+      "date": "2024-11-04",
+      "title": "Warmwasserspeicher erneuert",
+      "category": "heating",
+      "cents": 150232,
+      "source_page": 2,
+      "key": "2024-47500-041",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 42,
+      "reference": "R24-042",
+      "date": "2024-12-03",
+      "title": "Verstopfung im Küchenkanal außerhalb einer Wohnung beseitigt",
+      "category": "water",
+      "cents": 15569,
+      "source_page": 2,
+      "key": "2024-47500-042",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        36
+      ],
+      "buildings": [
+        "Dresdener Straße 4"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 43,
+      "reference": "R24-043",
+      "date": "2024-12-12",
+      "title": "Regiekosten zur Schadenabwicklung",
+      "category": "administration",
+      "cents": 56592,
+      "source_page": 2,
+      "key": "2024-47500-043",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        49,
+        53,
+        55
+      ],
+      "buildings": [
+        "Dresdener Straße 8"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 44,
+      "reference": "R24-044",
+      "date": "2024-12-12",
+      "title": "Regiekosten zur Schadenabwicklung",
+      "category": "administration",
+      "cents": 55442,
+      "source_page": 2,
+      "key": "2024-47500-044",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        58,
+        60,
+        62
+      ],
+      "buildings": [
+        "Dresdener Straße 10"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 45,
+      "reference": "R24-045",
+      "date": "2024-12-12",
+      "title": "Regiekosten zur Schadenabwicklung",
+      "category": "administration",
+      "cents": 45218,
+      "source_page": 2,
+      "key": "2024-47500-045",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [
+        14,
+        16
+      ],
+      "buildings": [
+        "Friedrichstraße 22"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 46,
+      "reference": "R24-046",
+      "date": "2024-12-12",
+      "title": "Kellerschlüssel für die Verwaltung bestellt",
+      "category": "doors",
+      "cents": 2202,
+      "source_page": 2,
+      "key": "2024-47500-046",
+      "year": 2024,
+      "account": "47500",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 47500 · 2024 · Seite 2",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 1,
+      "reference": "RL24-001",
+      "date": "2024-02-08",
+      "title": "Pflasterwege ausgebessert und Hofabläufe repariert",
+      "category": "grounds",
+      "cents": 991199,
+      "source_page": 1,
+      "key": "2024-30104-001",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 2,
+      "reference": "RL24-002",
+      "date": "2024-02-27",
+      "title": "Strangsanierung · erste Abschlagsbuchung",
+      "category": "water",
+      "cents": 1190000,
+      "source_page": 1,
+      "key": "2024-30104-002",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 3,
+      "reference": "RL24-003",
+      "date": "2024-03-05",
+      "title": "Fliesen entfernt · erste Abschlagsbuchung",
+      "category": "water",
+      "cents": 452200,
+      "source_page": 1,
+      "key": "2024-30104-003",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 4,
+      "reference": "RL24-004",
+      "date": "2024-03-20",
+      "title": "Mauerarbeiten · zweite Abschlagsbuchung",
+      "category": "water",
+      "cents": 297500,
+      "source_page": 1,
+      "key": "2024-30104-004",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 5,
+      "reference": "RL24-005",
+      "date": "2024-03-21",
+      "title": "Strangsanierung · zweite Abschlagsbuchung",
+      "category": "water",
+      "cents": 1190000,
+      "source_page": 1,
+      "key": "2024-30104-005",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 6,
+      "reference": "RL24-006",
+      "date": "2024-04-18",
+      "title": "Fliesenkauf im Zuge der Strangsanierung erstattet",
+      "category": "water",
+      "cents": 11980,
+      "source_page": 1,
+      "key": "2024-30104-006",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [
+        66
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 7,
+      "reference": "RL24-007",
+      "date": "2024-05-08",
+      "title": "Türblätter und Zargen lackiert · Abschlagsbuchung",
+      "category": "painting",
+      "cents": 650000,
+      "source_page": 1,
+      "key": "2024-30104-007",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 8,
+      "reference": "RL24-008",
+      "date": "2024-06-27",
+      "title": "Fliesenarbeiten zur Strangsanierung · Schlussbuchung",
+      "category": "water",
+      "cents": 740511,
+      "source_page": 1,
+      "key": "2024-30104-008",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Gebäude ausdrücklich im Buchungstext genannt.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 9,
+      "reference": "RL24-009",
+      "date": "2024-06-28",
+      "title": "Fliesenauslagen zur Strangsanierung erstattet",
+      "category": "water",
+      "cents": 11904,
+      "source_page": 1,
+      "key": "2024-30104-009",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 10,
+      "reference": "RL24-010",
+      "date": "2024-08-20",
+      "title": "Malerarbeiten nach Strangsanierung",
+      "category": "painting",
+      "cents": 34343,
+      "source_page": 1,
+      "key": "2024-30104-010",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [
+        68
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 11,
+      "reference": "RL24-011",
+      "date": "2024-09-02",
+      "title": "Waschtisch wegen Mängelbehebung zur Strangsanierung erstattet",
+      "category": "water",
+      "cents": 19900,
+      "source_page": 1,
+      "key": "2024-30104-011",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [],
+      "buildings": [],
+      "location_note": "Kein eindeutiger Ort im Buchungstext. Nicht nach Personenname zugeordnet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 12,
+      "reference": "RL24-012",
+      "date": "2024-09-12",
+      "title": "Waschtischarmatur zur Strangsanierung erneuert",
+      "category": "water",
+      "cents": 59460,
+      "source_page": 1,
+      "key": "2024-30104-012",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [
+        66
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    },
+    {
+      "id": 13,
+      "reference": "RL24-013",
+      "date": "2024-10-07",
+      "title": "Waschtischunterschrank im Zuge der Strangsanierung aufgebaut",
+      "category": "water",
+      "cents": 66511,
+      "source_page": 1,
+      "key": "2024-30104-013",
+      "year": 2024,
+      "account": "30104",
+      "unit_numbers": [
+        68
+      ],
+      "buildings": [
+        "Dresdener Straße 12"
+      ],
+      "location_note": "Ort ausdrücklich im Buchungstext genannt; Haus aus geprüfter Wohnungsstruktur abgeleitet.",
+      "source_label": "Konto 30104 · 2024 · Seite 1",
+      "amount_kind": "Kontobuchung laut Übersicht; keine Originalrechnung, Zahlung oder persönliche Kostenverteilung bestätigt."
+    }
+  ],
+  "note": "Bereinigte Kontobuchungen mit belegtem Ortsbezug. Orte sind keine persönlichen Kostenzuordnungen. Die Listen sind keine Originalrechnungen und werden nicht erneut zu den Abrechnungskosten addiert."
+}
