@@ -69,3 +69,10 @@ body.modal-is-open{overflow:hidden}
  #app .chat-shortcut{display:grid;place-items:center}.chat-thread{flex-wrap:wrap;gap:0;padding:0 12px}.chat-thread-open{width:100%}.chat-thread-date{display:none}.chat-thread-delete{margin:0 0 12px 52px}.chat-thread-copy small{max-width:220px}
  #modal-root .chat-modal{height:calc(100dvh - 16px)}.chat-message-log{padding:12px}.chat-message{margin-right:12px;gap:5px}.chat-message.own{margin-left:12px}.chat-bubble{max-width:90%;padding:9px 10px}.chat-message .chat-avatar{width:25px;height:25px;font-size:9px}.chat-room-bar{padding:8px 12px}.chat-room-label{font-size:11px}#chat-compose{padding:10px 12px}.chat-compose-row{gap:6px}.chat-compose-row .btn span{display:none}.chat-compose-row .btn{width:44px;padding:9px}#chat-compose>small{font-size:10px}
 }
+
+/* Simple owner poll: primary action stays outside the scrolling form body. */
+#modal-root .modal-footer.simple-poll-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:stretch;gap:10px;flex-shrink:0}
+#modal-root .modal-footer.simple-poll-footer .btn{width:100%;min-width:0;justify-content:center;transition:background-color .15s,color .15s}
+#modal-root .simple-poll-form textarea{min-height:90px;resize:vertical}
+#modal-root .simple-poll-form .info-box{margin-top:0}
+@media(max-width:480px){#modal-root .modal-footer.simple-poll-footer .btn{padding:11px 9px}}

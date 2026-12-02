@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS resets(id INTEGER PRIMARY KEY,user_id INTEGER NOT NUL
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,user_id INTEGER,action TEXT NOT NULL,detail TEXT NOT NULL,created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,until_ts REAL NOT NULL);
 ''')
+        if 'voting_mode' not in {r[1] for r in c.execute('PRAGMA table_info(polls)')}:c.execute("ALTER TABLE polls ADD COLUMN voting_mode TEXT NOT NULL DEFAULT 'verified'")
         if 'client_nonce' not in {r[1] for r in c.execute('PRAGMA table_info(comments)')}:c.execute('ALTER TABLE comments ADD COLUMN client_nonce TEXT')
         c.execute('CREATE UNIQUE INDEX IF NOT EXISTS comments_client_nonce ON comments(user_id,client_nonce) WHERE client_nonce IS NOT NULL')
         for k,v in {'name':'WEG · Dresdener Straße / Friedrichstraße','address':'Dresdener Straße / Friedrichstraße','units':'72','expected_owners':'67'}.items(): c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
@@ -243,7 +244,10 @@ def poll_data(c,p,u):
     p['counts']={k:counts.get(k,0) for k in ['yes','no','abstain']}; p['total']=sum(counts.values())
     p['expired']=p['deadline']<=now()
     v=c.execute('SELECT choice FROM votes WHERE poll_id=? AND owner_id=?',(p['id'],u['owner_id'])).fetchone(); p['my_vote']=v['choice'] if v else None
-    p['can_vote']=bool(u['can_vote'] and any(x['id']==u['owner_id'] for x in electorate) and p['status']=='open' and not p['expired'])
+    simple=p['kind']=='opinion' and p.get('voting_mode')=='owners'
+    eligible_account=(u['role'] in ['admin','member'] and u['approved'] and u['owner_id'] is not None) if simple else u['can_vote']
+    p['can_vote']=bool(eligible_account and any(x['id']==u['owner_id'] for x in electorate) and p['status']=='open' and not p['expired'])
+    p['can_close']=bool(p['status']=='open' and (u['role']=='admin' or (simple and p['created_by']==u['id'])))
     p.pop('electorate',None); return p
 
 @app.get('/api/state')
@@ -276,17 +280,34 @@ def state():
     return jsonify(polls=polls,topics=topics,documents=docs,members=members,owners=owners,audit=logs,verified=n,property=prop,general=general_state(),comparison=compare_context,evidence=evidence,finance_documents=finance_documents,housing_structure=housing_structure,invoice_hub=invoice_hub)
 
 @app.post('/api/polls')
-@auth(True)
+@auth()
 def create_poll():
-    j=fields('title','body','deadline','kind')
+    if request.user['role'] not in ['admin','member']:abort(403)
+    j=fields('title','deadline','kind')
+    if j['kind']=='formal' and request.user['role']!='admin':abort(403,description='Formelle Verfahren bleiben der Administration vorbehalten.')
+    if not isinstance(j.get('body',''),str):abort(400,description='Beschreibung bitte als Text eingeben.')
+    if j['kind']=='opinion' and not j.get('body','').strip():j['body']=j['title'].strip()
+    if not j.get('body','').strip():abort(400,description='Bitte vollständigen Antrag eingeben.')
+    limited('poll-create-'+str(request.user['id']),10,3600)
     if len(j['title'])>180 or len(j['body'])>20000: abort(400,description='Titel oder Antrag ist zu lang.')
     if j['kind'] not in ['opinion','formal']: abort(400,description='Ungültiger Verfahrenstyp.')
     try: deadline=datetime.fromisoformat(j['deadline']).astimezone(timezone.utc).isoformat(timespec='seconds')
-    except ValueError: abort(400,description='Ungültiges Datum.')
+    except (ValueError,TypeError,OverflowError): abort(400,description='Ungültiges Datum.')
     if deadline<=now(): abort(400,description='Die Frist muss in der Zukunft liegen.')
     with db() as c:
-        owners=rows(c,'SELECT * FROM owners WHERE verified=1 AND id NOT IN (SELECT owner_id FROM retired_owners) ORDER BY id')
-        if not owners: abort(400,description='Bitte zuerst geprüfte Stimmrechtseinheiten anlegen.')
+        c.execute('BEGIN IMMEDIATE')
+        if j['kind']=='opinion':
+            # One party, not one account. A contact entry alone is never an invitation.
+            owners=rows(c,"""SELECT o.* FROM owners o WHERE o.id NOT IN (SELECT owner_id FROM retired_owners)
+                AND EXISTS (SELECT 1 FROM users u WHERE u.owner_id=o.id AND u.approved=1
+                AND u.id NOT IN (SELECT user_id FROM account_deletions)
+                AND (u.role='admin' OR (u.role='member' AND (? OR
+                EXISTS(SELECT 1 FROM owner_access a WHERE a.owner_id=o.id AND lower(a.email)=lower(u.email) AND a.active=1) OR
+                EXISTS(SELECT 1 FROM offline_owners f WHERE f.user_id=u.id AND f.owner_id=o.id AND f.active=1))))) ORDER BY o.id""",(int(PREVIEW),))
+            if not owners:abort(400,description='Noch keine freigeschaltete Eigentümerpartei mit aktivem Konto vorhanden. Bitte Kontozuordnung prüfen; formelle Stimmrechte sind für Meinungsbilder nicht nötig.')
+        else:
+            owners=rows(c,'SELECT * FROM owners WHERE verified=1 AND id NOT IN (SELECT owner_id FROM retired_owners) ORDER BY id')
+            if not owners: abort(400,description='Bitte zuerst geprüfte Stimmrechtseinheiten anlegen.')
         if j['kind']=='formal':
             if PREVIEW: abort(400,description='Formelle Verfahren sind in der öffentlichen Vorschau gesperrt. Nutze ein Meinungsbild.')
             if not j.get('attest') or not j.get('register_note','').strip(): abort(400,description='Vollständiges Verzeichnis und geprüfte Rechtsgrundlage bitte bestätigen und dokumentieren.')
@@ -294,9 +315,9 @@ def create_poll():
             if len(owners)!=expected: abort(400,description='Geprüfte Stimmrechtseinheiten stimmen nicht mit der Sollzahl überein.')
             for o in owners:
                 if c.execute('SELECT COUNT(*) FROM users WHERE owner_id=? AND can_vote=1 AND approved=1',(o['id'],)).fetchone()[0]!=1: abort(400,description='Jede Einheit benötigt genau ein freigegebenes, dokumentiert berechtigtes Stimmkonto.')
-        cur=c.execute('INSERT INTO polls(title,body,kind,deadline,created,created_by,electorate,register_note) VALUES(?,?,?,?,?,?,?,?)',(j['title'].strip(),j['body'].strip(),j['kind'],deadline,now(),request.user['id'],json.dumps(owners,ensure_ascii=False),j.get('register_note','')))
+        cur=c.execute('INSERT INTO polls(title,body,kind,deadline,created,created_by,electorate,register_note,voting_mode) VALUES(?,?,?,?,?,?,?,?,?)',(j['title'].strip(),j['body'].strip(),j['kind'],deadline,now(),request.user['id'],json.dumps(owners,ensure_ascii=False),j.get('register_note','') if j['kind']=='formal' else '', 'owners' if j['kind']=='opinion' else 'verified'))
         audit(c,'poll_created',f'{cur.lastrowid}: {j["title"]}')
-    return jsonify(ok=True)
+    return jsonify(ok=True,id=cur.lastrowid)
 
 @app.post('/api/polls/<int:pid>/vote')
 @auth()
@@ -312,16 +333,18 @@ def vote(pid):
         if d['my_vote']: abort(400,description='Deine Stimme wurde bereits verbindlich gespeichert. Keine Änderung über die App; bitte Administration kontaktieren.')
         if not j.get('confirm'): abort(400,description='Bitte die Stimmerklärung bestätigen.')
         declaration=f'{u["name"]}, {u["address"]}: Ich erkläre zum unveränderten Antrag „{p["title"]}“ meine Stimme: '+{'yes':'Ja','no':'Nein','abstain':'Enthaltung'}[j['choice']]+'.'
+        if p['kind']=='opinion' and p['voting_mode']=='owners':declaration=f'{u["name"]}: Unverbindliche Antwort meiner Eigentümerpartei auf „{p["title"]}“: '+{'yes':'Ja','no':'Nein','abstain':'Enthaltung'}[j['choice']]+'. Kein WEG-Beschluss.'
         c.execute('INSERT INTO votes(poll_id,owner_id,user_id,choice,declaration,created) VALUES(?,?,?,?,?,?)',(pid,u['owner_id'],u['id'],j['choice'],declaration,now()))
         audit(c,'vote_cast',f'Verfahren {pid}, Stimmrechtseinheit {u["owner_id"]}')
     return jsonify(ok=True)
 
 @app.post('/api/polls/<int:pid>/close')
-@auth(True)
+@auth()
 def close_poll(pid):
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); p=c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone()
         if not p: abort(404)
+        if request.user['role']!='admin' and not (p['kind']=='opinion' and p['voting_mode']=='owners' and p['created_by']==request.user['id']):abort(403)
         if p['status']!='open': abort(400,description='Bereits abgeschlossen.')
         if p['kind']=='formal' and p['deadline']>now(): abort(400,description='Ein formelles Verfahren kann erst nach Fristende abgeschlossen werden.')
         c.execute("UPDATE polls SET status='closed',closed=? WHERE id=?",(now(),pid)); audit(c,'poll_closed',str(pid))
@@ -349,8 +372,8 @@ def report(pid):
     labels={'yes':'Ja','no':'Nein','abstain':'Enthaltung'}
     status='Abgeschlossen' if p['status']=='closed' else 'ZWISCHENSTAND – Verfahren noch nicht abgeschlossen'
     result='Unverbindliches Meinungsbild – kein WEG-Beschluss.' if p['kind']=='opinion' else ('Alle im eingefrorenen Verzeichnis geführten Stimmrechtseinheiten haben mit Ja gestimmt. Rechtsprüfung und ordnungsgemäße Feststellung/Bekanntgabe bleiben erforderlich.' if d['counts']['yes']==d['eligible'] else 'Allzustimmung nach dem hinterlegten Verzeichnis nicht erreicht. Kein positives Beschlussergebnis durch die App festgestellt.')
-    blocks=[('',('ÖFFENTLICHE VORSCHAU · FIKTIVE TESTDATEN\n' if PREVIEW else '')+settings['name']+'\n'+settings['address']),('Verfahrensdaten',f'Nr. HK-{pid:04d} · {status}\nExport: {now()} (UTC)\nFrist: {p["deadline"]} (UTC)\nVerfahren: '+('Meinungsbild' if p['kind']=='opinion' else 'Umlaufverfahren / Allzustimmung – rechtlich zu prüfen')),('Unveränderter Antrag',p['body']),('Zählung',f'Stimmrechtseinheiten: {d["eligible"]}\nAbgegeben: {d["total"]} · Offen: {d["eligible"]-d["total"]}\nJa: {d["counts"]["yes"]} · Nein: {d["counts"]["no"]} · Enthaltung: {d["counts"]["abstain"]}'),('Einordnung',result),('Prüfvermerk',p['register_note'] or 'Nicht hinterlegt. Für ein Meinungsbild nicht erforderlich.'),('Wichtiger Hinweis','Dieser Bericht ist keine Garantie eines wirksamen Beschlusses und kein Ersatz für eine ordnungsgemäße Niederschrift, Beschluss-Sammlung oder erforderliche Unterschriften. Teilungserklärung, Identität, Stimmrecht, Zugang/Textform, Vollmachten, Stimmverbote sowie Feststellung und Bekanntgabe sind gesondert zu prüfen. Abberufung und Verwaltervertrag sind getrennt zu behandeln. Vertraulich: enthält personenbezogene Daten.')]
-    blocks.append(('Eingefrorenes Stimmrechtsverzeichnis','\n'.join(f'{o["id"]}: {o["label"]} · {o["address"]} · {o["house"]} · Einheiten {o["units"]}' for o in json.loads(p['electorate']))))
+    blocks=[('',('ÖFFENTLICHE VORSCHAU · FIKTIVE TESTDATEN\n' if PREVIEW else '')+settings['name']+'\n'+settings['address']),('Verfahrensdaten',f'Nr. HK-{pid:04d} · {status}\nExport: {now()} (UTC)\nFrist: {p["deadline"]} (UTC)\nVerfahren: '+('Meinungsbild' if p['kind']=='opinion' else 'Umlaufverfahren / Allzustimmung – rechtlich zu prüfen')),('Unveränderter Antrag',p['body']),('Zählung',f'{"Eigentümerparteien" if p["voting_mode"]=="owners" else "Stimmrechtseinheiten"}: {d["eligible"]}\nAbgegeben: {d["total"]} · Offen: {d["eligible"]-d["total"]}\nJa: {d["counts"]["yes"]} · Nein: {d["counts"]["no"]} · Enthaltung: {d["counts"]["abstain"]}'),('Einordnung',result),('Prüfvermerk',p['register_note'] or 'Nicht hinterlegt. Für ein Meinungsbild nicht erforderlich.'),('Wichtiger Hinweis','Dieser Bericht ist keine Garantie eines wirksamen Beschlusses und kein Ersatz für eine ordnungsgemäße Niederschrift, Beschluss-Sammlung oder erforderliche Unterschriften. Teilungserklärung, Identität, Stimmrecht, Zugang/Textform, Vollmachten, Stimmverbote sowie Feststellung und Bekanntgabe sind gesondert zu prüfen. Abberufung und Verwaltervertrag sind getrennt zu behandeln. Vertraulich: enthält personenbezogene Daten.')]
+    blocks.append(('Teilnehmerkreis beim Start' if p['voting_mode']=='owners' else 'Eingefrorenes Stimmrechtsverzeichnis','\n'.join(f'{o["id"]}: {o["label"]} · {o["address"]} · {o["house"]} · Einheiten {o["units"]}' for o in json.loads(p['electorate']))))
     for v in vs: blocks.append((f'Stimme {v["id"]} · {labels[v["choice"]]}',v['declaration']+'\nZeitpunkt: '+v['created']+' (UTC)'))
     return send_file(pdf_doc('Ergebnisdokumentation · '+p['title'],blocks),mimetype='application/pdf',as_attachment=True,download_name=f'Hauskreis 24-Ergebnis-{pid}.pdf')
 

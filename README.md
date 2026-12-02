@@ -1,3 +1,7 @@
+## Einfache Abstimmungen durch alle Eigentümer
+
+Freigeschaltete Eigentümer können neue unverbindliche Meinungsbilder starten: Frage, freiwillige Beschreibung, Enddatum. Alle beim Start freigeschalteten Eigentümerparteien mit aktivem berechtigtem Konto können unabhängig von formellen Stimmrechten antworten; eine Antwort je Partei. Formelle Verfahren und bestehende Abstimmungen behalten ihre gesonderten Regeln. [Anleitung](EINFACHE-ABSTIMMUNGEN.md).
+
 ## Eigentümer: alle Straßen, Gebäude und Wohnungen sichtbar
 
 Freigeschaltete Eigentümer sehen die vollständige Gebäude-/Wohnungsstruktur wie die Administration – auch ohne eigene Wohnungszuordnung. Fremde persönliche Dateien, Kontowerte, Zuordnungen und private Vorgänge bleiben serverseitig geschützt. [Update-Anleitung](EIGENTUEMER-ALLE-GEBAEUDE.md).
