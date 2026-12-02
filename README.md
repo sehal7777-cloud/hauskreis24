@@ -1,6 +1,6 @@
 ## Aktuelle Menüanordnung der Informationen
 
-**Informationen** steht im Hauptmenü direkt unter **Belegprüfung**. Nur dort werden Einträge hinzugefügt oder berechtigt gelöscht. Das vordere Infofeld zeigt ausschließlich die veröffentlichten Informationen mit großem Text, ohne Hinzufügen-/Löschknöpfe. [Aktuelle Austausch-Anleitung](INFOFELD-MENUE.md).
+**Informationen** steht unten im Hauptmenü nach **Eigentümer** (beim Admin vor Zugangsschutz), nicht unter Belegprüfung. Dort werden Einträge hinzugefügt oder berechtigt gelöscht. Nur die Übersicht/Kostenstartseite zeigt das vordere Infofeld: ausschließlich veröffentlichter Text und freiwilliges Termindatum, ohne Überschrift, Erklärung, Verfasser oder Knöpfe. Auf Belegprüfung und anderen Arbeitsseiten kein Infofeld. [Aktuelle Austausch-Anleitung](INFOFELD-MENUE.md).
 
 ## Aktuell: gemeinsame Eigentümer-Inhaltsrechte und Infofeld
 
