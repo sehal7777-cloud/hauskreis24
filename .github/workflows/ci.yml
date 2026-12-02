@@ -1,0 +1,75 @@
+name: Tests und Repository-Schutz
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Abhängigkeiten
+        run: python -m pip install -r requirements-test.txt
+      - name: Keine privaten Daten im Repository
+        run: python scripts/check_repository.py
+      - name: Python-Syntax
+        run: python -m compileall -q -x '/(\.git|\.venv)/' .
+      - name: JavaScript-Syntax
+        run: for file in static/*.js; do node --check "$file"; done
+      - name: Isolierte Testsuiten
+        run: python scripts/run_tests.py
+      - name: Browser für synthetischen Berechtigungstest
+        if: matrix.python == '3.13'
+        run: python -m playwright install --with-deps chromium
+      - name: Admin-OTP, Offline-Code und Uploadrechte im Browser
+        if: matrix.python == '3.13'
+        run: |
+          python check_upload_access.py
+          python check_pdf_import.py
+          python check_ui_refinement.py
+          python check_contact_email_import.py
+          python check_mobile_comparison.py
+          python check_finance_home.py
+          python check_housing_restore.py
+          python check_interaction_polish.py
+          python check_premium_portals.py
+          python check_management_setup.py
+          python check_premium_refinement.py
+          python check_mailboxes.py
+          python check_header.py
+          python check_access_csv.py
+          python check_personal_plans.py
+          python check_owner_structure.py
+          python check_owner_polls.py
+          python check_owner_content.py
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker-Image ohne private Daten bauen
+        run: docker build --tag hauskreis-ci .
+      - name: Root-eigenes Volume und eingeschraenkten App-Start pruefen
+        shell: bash
+        run: |
+          volume_dir="$(mktemp -d)"
+          trap 'sudo rm -rf "$volume_dir"' EXIT
+          sudo chown 0:0 "$volume_dir"
+          sudo chmod 700 "$volume_dir"
+          docker run --rm -v "$volume_dir:/data" -e APP_PREVIEW=0 -e SECRET_KEY="$(openssl rand -hex 48)" hauskreis-ci python -c "import os; from pathlib import Path; import app; assert os.getuid()==10001; assert os.getgid()==10001; assert os.getgroups()==[]; Path('/data/uploads/probe.txt').write_text('synthetischer Test'); print('App-Import und Volume-Schreibzugriff als UID 10001 erfolgreich')"
