@@ -88,3 +88,30 @@ html{font-size:16px}body{font-size:16px;line-height:1.6}
  #app .contacts-table td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;letter-spacing:.3px;margin-bottom:6px;color:#4d5c52}
  #app .contacts-table details{max-width:none}
 }
+
+/* Mobilkorrektur: intrinsische Flexbreiten begrenzen, Aktionen wirklich umbrechen. */
+#app .comparison-chart-card,#app .comparison-section-head,#app .comparison-section-head>div,#app .xy-chart{min-width:0;max-width:100%}
+#app .xy-export-actions{min-width:0;max-width:100%;flex-shrink:1}
+#app .xy-export-actions .btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #app .comparison-chart-card{padding:20px 14px}
+ #app .comparison-section-head{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+ #app .xy-export-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:10px}
+ #app .xy-export-actions .btn{width:100%;justify-content:center;font-size:15px;padding:12px;line-height:1.4}
+ #app .xy-chart-scroll.xy-interactive{height:310px;min-height:260px}
+ #app .xy-tools{display:grid;grid-template-columns:46px minmax(60px,1fr) 46px;gap:8px;width:100%;align-items:center}
+ #app .xy-tools [data-xy-zoom=reset]{grid-column:1/-1;width:100%;justify-content:center}
+ #app .xy-size-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ #app .xy-size-tools label{min-width:0;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+ #app .xy-size-tools input{width:100%;min-width:0;max-width:none}
+ #app .xy-size-tools .btn{width:100%}
+ #app .xy-axis-description{gap:10px;padding:12px;font-size:13px}
+ #app .xy-axis-description>span{min-width:0;max-width:100%;flex-wrap:wrap}
+ #app .comparison-summary>.card{display:block}
+ #app .comparison-summary strong{margin:8px 0;text-align:left;font-size:22px;overflow-wrap:normal}
+ #app .comparison-summary small{font-size:13px}
+ #app .comparison-mode,#app .comparison-kind{min-width:0;max-width:100%;flex-wrap:wrap}
+ #app .comparison-mode button,#app .comparison-kind button{min-width:0;white-space:normal}
+ #app .comparison-filters .field,#app .comparison-filters .field:nth-child(2){min-width:0;width:100%;max-width:100%;flex-basis:100%}
+ #app .comparison-filters select,#app .comparison-filters input{width:100%;min-width:0;max-width:100%}
+}

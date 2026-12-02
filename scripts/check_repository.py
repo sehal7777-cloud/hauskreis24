@@ -34,13 +34,13 @@ for rel in candidates():
     if len(raw)>10*1024*1024:errors.append(f'{rel}: unerwartet große Datei')
     if p.suffix in {'.py','.js','.json','.md','.txt','.yaml','.yml','.html'} or rel.name in ALLOWED_ENV:
         text=raw.decode(errors='replace')
-        for pattern in [r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',r'\bgh[pousr]_[A-Za-z0-9]{30,}\b',r'\bgithub_pat_[A-Za-z0-9_]{30,}\b',r'\bDE\d{20}\b']:
+        for pattern in [r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',r'\bgh[pousr]_[A-Za-z0-9]{30,}\b',r'\bgithub_pat_[A-Za-z0-9_]{30,}\b',r'\bDE\d{20}\b',r'\bre_[A-Za-z0-9]{24,}\b']:
             if re.search(pattern,text):errors.append(f'{rel}: mögliches Geheimnis oder Bankdatum (Inhalt unterdrückt)')
     if rel.name in ALLOWED_ENV:
         for line in raw.decode(errors='replace').splitlines():
             if '=' not in line or line.lstrip().startswith('#'):continue
             key,value=line.split('=',1)
-            if key.strip() in {'SECRET_KEY','SMTP_PASSWORD','SMTP_USER','MAIL_FROM'} and value.strip():errors.append(f'{rel}: Geheimnis-/Kontofeld in Vorlage nicht leer')
+            if key.strip() in {'SECRET_KEY','SMTP_PASSWORD','SMTP_USER','MAIL_FROM','RESEND_API_KEY'} and value.strip():errors.append(f'{rel}: Geheimnis-/Kontofeld in Vorlage nicht leer')
 # Freigegebene Quellen dürfen keine Eigentümer-/Kontaktdaten oder Einzelwerte enthalten.
 def inspect_json(value,path):
     if isinstance(value,dict):

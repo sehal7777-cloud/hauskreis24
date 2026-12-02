@@ -35,3 +35,8 @@ stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointerca
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.005))},{passive:false});stage.addEventListener('keydown',e=>{if(e.target!==stage)return;if(e.key==='+'||e.key==='='){e.preventDefault();setZoom(zoom*1.3)}if(e.key==='-'){e.preventDefault();setZoom(zoom/1.3)}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();x+=(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)*original.w/zoom*.1;y+=(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)*original.h/zoom*.1;draw()}});draw();
 })}
 uiEnhanceShell();
+
+// Bei echter Breiten-/Orientierungsaenderung die Achsen fuer die neue Breite zeichnen.
+// Hoehenaenderungen durch mobile Browserleisten setzen den Zoom nicht zurueck.
+let uiLastChartWidth=window.innerWidth,uiChartResizeTimer;
+addEventListener('resize',()=>{if(window.innerWidth===uiLastChartWidth)return;uiLastChartWidth=window.innerWidth;clearTimeout(uiChartResizeTimer);if(page==='comparison'&&document.querySelector('.xy-chart'))uiChartResizeTimer=setTimeout(()=>{if(page==='comparison'){const keepMenu=!!document.querySelector('.sidebar.open');render();if(keepMenu)uiSetMenu(true)}},120)});
