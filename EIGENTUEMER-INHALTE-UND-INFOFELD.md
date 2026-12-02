@@ -43,14 +43,14 @@ Die gemeinsame Inhaltsansicht ist kein öffentlicher Zugang. Sie setzt einen fre
 
 ## Breites Infofeld unter der Kopfzeile
 
-Unter der oberen Symbol-/Kopfzeile erscheint auf den Eigentümerseiten das breite Feld **„Informationen für alle“**. Es ist auch im Rechnungseingang der Hausverwaltung sichtbar.
+Nur auf der Übersicht/Kostenstartseite erscheint unter der oberen Symbol-/Kopfzeile das breite reine Anzeigefeld mit Informationstext und freiwilligem Termindatum. Keine Überschrift, Erklärung, Verfasser-/Erstellzeile oder Knöpfe im vorderen Feld. Auf Belegprüfung und anderen Arbeitsseiten wird es nicht angezeigt. Im Rechnungseingang der Hausverwaltung ist die Information weiterhin lesbar.
 
-- **Eigentümer und Administration:** Im Hauptmenü direkt unter **Belegprüfung → Informationen → Info hinzufügen** öffnen, Information eingeben, bei Bedarf Veranstaltungsdatum wählen und veröffentlichen. Im vorderen Infofeld stehen nur die Informationen in großer Schrift; dort sind keine Hinzufügen-/Löschknöpfe. Löschen erfolgt auf der Informationsseite.
+- **Eigentümer und Administration:** Unten im Hauptmenü nach **Eigentümer → Informationen → Info hinzufügen** (beim Admin vor Zugangsschutz) öffnen, Information eingeben, bei Bedarf Veranstaltungsdatum wählen und veröffentlichen. Im vorderen Infofeld stehen nur die Informationen in großer Schrift; dort sind keine Hinzufügen-/Löschknöpfe. Löschen erfolgt auf der Informationsseite.
 - Bis zu 5000 Zeichen, Zeilenumbrüche werden erhalten. Nur Text, kein ausführbares HTML und keine Anhänge.
 - **Lesen:** alle freigeschalteten Eigentümer und die Hausverwaltung.
 - **Entfernen:** nur der Verfasser oder die Administration; vorher Bestätigung.
 - Die Hausverwaltung liest mit, kann aber nicht schreiben oder entfernen.
-- Verfasser und Erstellzeitpunkt sind sichtbar. Das freiwillige Termin-Datum wird zusätzlich hervorgehoben.
+- Verfasser und Erstellzeitpunkt sind auf der Informations-Verwaltungsseite sichtbar, nicht im vorderen Feld. Das freiwillige Termin-Datum steht auch im vorderen Feld.
 - Einträge bleiben beim Seitenwechsel und nach erneuter Anmeldung erhalten; sie liegen in der bestehenden Datenbank, nicht nur im Browser. Kein E-Mail-Versand.
 - Aktualisierung bei sichtbarer Seite ungefähr alle 25 Sekunden. Ältere Einträge lassen sich ab jeweils 50 Einträgen nachladen. Der Anzeigebereich scrollt, damit lange Informationen die restliche Seite nicht endlos verdrängen.
 
