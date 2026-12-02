@@ -26,7 +26,7 @@ class HousingTest(unittest.TestCase):
         p=self.c.get('/api/state',base_url='https://localhost').json['property'];row=next(x for x in p['financials'] if x['unit_id']==1);self.assertEqual(row['values']['annual_costs_cents'],123456);self.assertIsNone(row['values']['advance_ist_cents'])
     def test_02_private_acl_and_parent(self):
         self.save(2);self.login('member');p=self.c.get('/api/state',base_url='https://localhost').json['property']
-        self.assertEqual({u['id'] for u in p['units']},{1,100});self.assertTrue(all(f['unit_id']==1 for f in p['financials']));self.assertEqual(self.c.get('/api/property/units/2/report',base_url='https://localhost').status_code,403)
+        self.assertEqual({u['id'] for u in p['units']},{1,2,100});self.assertTrue(all(f['unit_id']==1 for f in p['financials']));self.assertEqual(self.c.get('/api/property/units/2/report',base_url='https://localhost').status_code,403)
         self.assertEqual(self.save(1).status_code,403)
     def test_03_no_financials_for_house(self):self.assertEqual(self.save(100).status_code,400)
     def test_04_precise_values_and_validation(self):

@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS property_financials(id INTEGER PRIMARY KEY,unit_id IN
 
     def state(c,prop,user=None):
         if user and user['role']=='management':return {'financials':[]}
-        ids=[u['id'] for u in prop['units'] if u['kind']!='house']
+        ids=[u['id'] for u in prop['units'] if u['kind']!='house' and (not user or user['role']=='admin' or (user['role']=='member' and user['owner_id'] is not None and u['owner_id']==user['owner_id']))]
         if not ids:return {'financials':[]}
         data=[]
         for row in c.execute('SELECT * FROM property_financials WHERE unit_id IN ('+','.join('?' for _ in ids)+') ORDER BY year DESC',ids):

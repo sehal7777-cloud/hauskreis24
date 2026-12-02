@@ -104,10 +104,24 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
 
     def state(c,user):
         isadmin=user['role']=='admin';manager=user['role']=='management';oid=user['owner_id']
-        units=rows(c,'SELECT p.*,o.label AS owner_label FROM property_units p LEFT JOIN owners o ON o.id=p.owner_id '+('' if isadmin or manager else "WHERE p.owner_id=? OR (p.kind='house' AND EXISTS(SELECT 1 FROM property_units child WHERE child.parent_id=p.id AND child.owner_id=?))")+" ORDER BY CASE WHEN p.house LIKE 'Dresd%' THEN 0 ELSE 1 END,length(p.house),p.house,p.code",() if isadmin or manager else (oid,oid))
-        if manager:
-            for u in units:u['owner_label']=None;u['owner_id']=None;u['note']=''
-        ids=[] if manager else [u['id'] for u in units]; qs=','.join('?' for _ in ids) or 'NULL'
+        # Structure navigation is common to approved owners, private data is not.
+        units=rows(c,"SELECT p.*,o.label AS owner_label FROM property_units p LEFT JOIN owners o ON o.id=p.owner_id ORDER BY CASE WHEN p.house LIKE 'Dresd%' THEN 0 ELSE 1 END,length(p.house),p.house,p.code")
+        private_ids=set()
+        if isadmin:private_ids={u['id'] for u in units}
+        elif not manager and oid is not None:
+            own=[u for u in units if u['owner_id']==oid]
+            private_ids={u['id'] for u in own}|{u['parent_id'] for u in own if u.get('parent_id')}
+        for index,u in enumerate(units):
+            structure_only=not isadmin and u['id'] not in private_ids
+            if structure_only and not manager:
+                # Allowlist: future private metadata must never leak through navigation.
+                clean={k:u.get(k) for k in ('id','code','house','kind','floor','position','parent_id','unit_number')}
+                clean.update(owner_id=None,owner_label=None,note='',area='',structure_only=True)
+                units[index]=clean
+            elif manager:
+                u['owner_label']=None;u['owner_id']=None;u['note']=''
+            else:u['structure_only']=False
+        ids=sorted(private_ids); qs=','.join('?' for _ in ids) or 'NULL'
         recs=rows(c,f'SELECT * FROM property_records WHERE unit_id IS NULL OR unit_id IN ({qs}) ORDER BY record_date DESC,id DESC',ids)
         allocations=rows(c,f'SELECT * FROM property_allocations WHERE unit_id IN ({qs})',ids)
         statements=rows(c,f'SELECT * FROM property_statements WHERE unit_id IN ({qs}) ORDER BY year DESC',ids)

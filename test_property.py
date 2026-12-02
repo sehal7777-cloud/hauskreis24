@@ -14,9 +14,9 @@ class PropertyTest(unittest.TestCase):
         return self.c.post('/api/documents',data=data,headers={'X-CSRF-Token':self.csrf},content_type='multipart/form-data')
     def base_record(self,**kw):
         j={'title':'Testmaßnahme','unit_id':1,'category':'repair','status':'completed','record_date':'2026-04-01','contractor':'Testbetrieb','invoiced':'100.25'};j.update(kw);return j
-    def test_01_member_only_own_units(self):
+    def test_01_member_all_structure_only_own_private_data(self):
         self.member();s=self.c.get('/api/state').json
-        self.assertEqual({u['id'] for u in s['property']['units']},{2,9})
+        self.assertEqual({u['id'] for u in s['property']['units']},set(range(1,10)))
         self.assertTrue(all(r['unit_id'] in [None,2,9] for r in s['property']['records']))
         self.assertTrue(all(a['unit_id'] in [2,9] for a in s['property']['allocations']))
         self.assertTrue(all(x['unit_id'] in [2,9] for x in s['property']['statements']))
@@ -76,6 +76,6 @@ class PropertyTest(unittest.TestCase):
             cur=c.execute('INSERT INTO users(name,email,address,password,approved,owner_id,created) VALUES(?,?,?,?,1,2,?)',('Neues Testkonto','new@example.invalid','Testadresse',generate_password_hash('EinSicheresPasswort123!'),now()));uid=cur.lastrowid
         new=app.test_client();token=new.get('/api/session').json['csrf'];new.post('/api/login',json={'email':'new@example.invalid','password':'EinSicheresPasswort123!'},headers={'X-CSRF-Token':token})
         self.assertEqual(new.get('/api/documents/'+str(did)+'/download').status_code,403)
-        self.assertEqual({u['id'] for u in new.get('/api/state').json['property']['units']},{2,9})
+        self.assertEqual({u['id'] for u in new.get('/api/state').json['property']['units']},set(range(1,10)))
 
 if __name__=='__main__':unittest.main(verbosity=2)

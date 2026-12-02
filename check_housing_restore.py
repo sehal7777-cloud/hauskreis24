@@ -27,6 +27,6 @@ with sync_playwright() as p:
         assert c.execute('SELECT count(*) FROM property_financials').fetchone()[0]==0
     pg.evaluate('refresh()');pg.locator('#housing-building-select').wait_for()
     with db() as c:assert before==[tuple(r) for r in c.execute('SELECT * FROM property_units ORDER BY id')]
-    fixture.login('member');state=fixture.get('/api/state').json;assert state['property']['units']==[];assert state['housing_structure'] is None
+    fixture.login('member');state=fixture.get('/api/state').json;assert len(state['property']['units'])==81;assert all(u.get('structure_only') for u in state['property']['units']);assert not state['property']['financials'];assert state['housing_structure'] is None
     assert not errors,errors;browser.close()
 print('Wohnungsspiegel-Browsercheck bestanden: leere Echtbetrieb-Struktur durch Admin sicher angelegt, 9 Gebaeude mit je 8 Wohnungen, Wohnung 16 korrekt, mobile Ansicht ohne Seitenueberlauf, wiederholtes Laden unveraendert, keine fremden Wohnungsrechte/Betraege erzeugt.')

@@ -1,3 +1,7 @@
+## Eigentümer: alle Straßen, Gebäude und Wohnungen sichtbar
+
+Freigeschaltete Eigentümer sehen die vollständige Gebäude-/Wohnungsstruktur wie die Administration – auch ohne eigene Wohnungszuordnung. Fremde persönliche Dateien, Kontowerte, Zuordnungen und private Vorgänge bleiben serverseitig geschützt. [Update-Anleitung](EIGENTUEMER-ALLE-GEBAEUDE.md).
+
 # hauskreis-24
 
 Deutschsprachiges Eigentümerportal mit geschütztem Zugang, Dokumentenverwaltung und quellenbasiertem Kostenvergleich.
