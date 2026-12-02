@@ -64,6 +64,9 @@ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,user_id INTEGER,action T
 CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,until_ts REAL NOT NULL);
 ''')
         if 'voting_mode' not in {r[1] for r in c.execute('PRAGMA table_info(polls)')}:c.execute("ALTER TABLE polls ADD COLUMN voting_mode TEXT NOT NULL DEFAULT 'verified'")
+        poll_columns={r[1] for r in c.execute('PRAGMA table_info(polls)')}
+        for name,definition in [('deleted_at','TEXT'),('deleted_by','INTEGER'),('delete_reason',"TEXT NOT NULL DEFAULT ''")]:
+            if name not in poll_columns:c.execute(f'ALTER TABLE polls ADD COLUMN {name} {definition}')
         if 'client_nonce' not in {r[1] for r in c.execute('PRAGMA table_info(comments)')}:c.execute('ALTER TABLE comments ADD COLUMN client_nonce TEXT')
         c.execute('CREATE UNIQUE INDEX IF NOT EXISTS comments_client_nonce ON comments(user_id,client_nonce) WHERE client_nonce IS NOT NULL')
         for k,v in {'name':'WEG · Dresdener Straße / Friedrichstraße','address':'Dresdener Straße / Friedrichstraße','units':'72','expected_owners':'67'}.items(): c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
@@ -246,8 +249,8 @@ def poll_data(c,p,u):
     v=c.execute('SELECT choice FROM votes WHERE poll_id=? AND owner_id=?',(p['id'],u['owner_id'])).fetchone(); p['my_vote']=v['choice'] if v else None
     simple=p['kind']=='opinion' and p.get('voting_mode')=='owners'
     eligible_account=(u['role'] in ['admin','member'] and u['approved'] and u['owner_id'] is not None) if simple else u['can_vote']
-    p['can_vote']=bool(eligible_account and any(x['id']==u['owner_id'] for x in electorate) and p['status']=='open' and not p['expired'])
-    p['can_close']=bool(p['status']=='open' and u['role'] in ['admin','member'] and (p['kind']!='formal' or p['expired']))
+    p['can_vote']=bool(eligible_account and any(x['id']==u['owner_id'] for x in electorate) and not p.get('deleted_at') and p['status']=='open' and not p['expired'])
+    p['can_close']=bool(not p.get('deleted_at') and p['status']=='open' and u['role'] in ['admin','member'] and (p['kind']!='formal' or p['expired']))
     p.pop('electorate',None); return p
 
 @app.get('/api/state')
@@ -263,7 +266,7 @@ def state():
     with db() as c:
         housing_structure=app.extensions['ensure_housing_layout'](c,u) if app.extensions.get('ensure_housing_layout') else None
         if app.extensions.get('promote_private_documents'):app.extensions['promote_private_documents'](c,u)
-        polls=[poll_data(c,p,u) for p in c.execute('SELECT * FROM polls ORDER BY id DESC')]
+        polls=[poll_data(c,p,u) for p in c.execute('SELECT * FROM polls WHERE deleted_at IS NULL ORDER BY id DESC')]
         topics=rows(c,'SELECT t.*,u.name,(SELECT COUNT(*) FROM comments WHERE topic_id=t.id) AS replies FROM topics t JOIN users u ON t.user_id=u.id ORDER BY t.id DESC')
         docs=[d for d in rows(c,'SELECT * FROM documents ORDER BY id DESC') if visible(d,u)]
         docs=app.extensions['personal_plan_filter'](c,docs)
@@ -326,7 +329,7 @@ def vote(pid):
     with db() as c:
         c.execute('BEGIN IMMEDIATE')
         p=c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone()
-        if not p: abort(404)
+        if not p or p['deleted_at']: abort(404)
         d=poll_data(c,p,u)
         if not d['can_vote']: abort(400,description='Derzeit keine Stimmberechtigung oder Frist abgelaufen.')
         if d['my_vote']: abort(400,description='Deine Stimme wurde bereits verbindlich gespeichert. Keine Änderung über die App; bitte Administration kontaktieren.')
@@ -342,12 +345,36 @@ def vote(pid):
 def close_poll(pid):
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); p=c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone()
-        if not p: abort(404)
+        if not p or p['deleted_at']: abort(404)
         if request.user['role'] not in ['admin','member']:abort(403)
         if p['status']!='open': abort(400,description='Bereits abgeschlossen.')
         if p['kind']=='formal' and p['deadline']>now(): abort(400,description='Ein formelles Verfahren kann erst nach Fristende abgeschlossen werden.')
         c.execute("UPDATE polls SET status='closed',closed=? WHERE id=?",(now(),pid)); audit(c,'poll_closed',str(pid))
     return jsonify(ok=True)
+
+@app.post('/api/polls/<int:pid>/delete')
+@auth(True)
+def delete_poll(pid):
+    j=request.get_json(silent=True)
+    if not isinstance(j,dict) or j.get('confirm') is not True:abort(400,description='Bitte das Löschen ausdrücklich bestätigen.')
+    reason=j.get('reason')
+    if not isinstance(reason,str) or not 5<=len(reason.strip())<=1000:abort(400,description='Bitte einen Löschgrund mit 5 bis 1000 Zeichen angeben.')
+    if PREVIEW:abort(403,description='Löschen ist in der öffentlichen Vorschau gesperrt.')
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        p=c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone()
+        if not p:abort(404)
+        if p['deleted_at']:return jsonify(ok=True,already_deleted=True)
+        c.execute('UPDATE polls SET deleted_at=?,deleted_by=?,delete_reason=? WHERE id=?',(now(),request.user['id'],reason.strip(),pid))
+        audit(c,'poll_deleted',f'Verfahren {pid}; bisheriger Status {p["status"]}; Daten und Stimmen im Adminarchiv erhalten')
+    return jsonify(ok=True)
+
+@app.get('/api/admin/polls/deleted')
+@auth(True)
+def deleted_polls():
+    with db() as c:
+        items=rows(c,'SELECT id,title,kind,status,deleted_at,deleted_by,delete_reason FROM polls WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC,id DESC')
+    return jsonify(polls=items)
 
 def pdf_doc(title,blocks):
     buf=io.BytesIO(); styles=getSampleStyleSheet(); styles['Title'].textColor=colors.HexColor('#153e37'); styles['BodyText'].leading=15
@@ -366,12 +393,16 @@ def report(pid):
     with db() as c:
         p=c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone()
         if not p: abort(404)
+        if p['deleted_at'] and request.user['role']!='admin':abort(404)
         d=poll_data(c,p,request.user); vs=rows(c,'SELECT v.*,u.name FROM votes v JOIN users u ON v.user_id=u.id WHERE poll_id=? ORDER BY v.created',(pid,)); settings={r['key']:r['value'] for r in c.execute('SELECT * FROM settings')}
         audit(c,'report_export',str(pid))
     labels={'yes':'Ja','no':'Nein','abstain':'Enthaltung'}
     status='Abgeschlossen' if p['status']=='closed' else 'ZWISCHENSTAND – Verfahren noch nicht abgeschlossen'
     result='Unverbindliches Meinungsbild – kein WEG-Beschluss.' if p['kind']=='opinion' else ('Alle im eingefrorenen Verzeichnis geführten Stimmrechtseinheiten haben mit Ja gestimmt. Rechtsprüfung und ordnungsgemäße Feststellung/Bekanntgabe bleiben erforderlich.' if d['counts']['yes']==d['eligible'] else 'Allzustimmung nach dem hinterlegten Verzeichnis nicht erreicht. Kein positives Beschlussergebnis durch die App festgestellt.')
     blocks=[('',('ÖFFENTLICHE VORSCHAU · FIKTIVE TESTDATEN\n' if PREVIEW else '')+settings['name']+'\n'+settings['address']),('Verfahrensdaten',f'Nr. HK-{pid:04d} · {status}\nExport: {now()} (UTC)\nFrist: {p["deadline"]} (UTC)\nVerfahren: '+('Meinungsbild' if p['kind']=='opinion' else 'Umlaufverfahren / Allzustimmung – rechtlich zu prüfen')),('Unveränderter Antrag',p['body']),('Zählung',f'{"Eigentümerparteien" if p["voting_mode"]=="owners" else "Stimmrechtseinheiten"}: {d["eligible"]}\nAbgegeben: {d["total"]} · Offen: {d["eligible"]-d["total"]}\nJa: {d["counts"]["yes"]} · Nein: {d["counts"]["no"]} · Enthaltung: {d["counts"]["abstain"]}'),('Einordnung',result),('Prüfvermerk',p['register_note'] or 'Nicht hinterlegt. Für ein Meinungsbild nicht erforderlich.'),('Wichtiger Hinweis','Dieser Bericht ist keine Garantie eines wirksamen Beschlusses und kein Ersatz für eine ordnungsgemäße Niederschrift, Beschluss-Sammlung oder erforderliche Unterschriften. Teilungserklärung, Identität, Stimmrecht, Zugang/Textform, Vollmachten, Stimmverbote sowie Feststellung und Bekanntgabe sind gesondert zu prüfen. Abberufung und Verwaltervertrag sind getrennt zu behandeln. Vertraulich: enthält personenbezogene Daten.')]
+    if p['deleted_at']:
+        blocks.insert(0,('GELÖSCHT / ZURÜCKGEZOGEN – ADMINARCHIV',f'Entfernt am {p["deleted_at"]} (UTC) durch Konto {p["deleted_by"]}. Grund: {p["delete_reason"]}. Historischer Nachweis, keine Freigabe oder Aufhebung eines Beschlusses.'))
+        blocks=[(heading,'Historischer Stimmenstand einer entfernten Abstimmung. Kein aktives Ergebnis durch die App festgestellt.' if heading=='Einordnung' else value) for heading,value in blocks]
     blocks.append(('Teilnehmerkreis beim Start' if p['voting_mode']=='owners' else 'Eingefrorenes Stimmrechtsverzeichnis','\n'.join(f'{o["id"]}: {o["label"]} · {o["address"]} · {o["house"]} · Einheiten {o["units"]}' for o in json.loads(p['electorate']))))
     for v in vs: blocks.append((f'Stimme {v["id"]} · {labels[v["choice"]]}',v['declaration']+'\nZeitpunkt: '+v['created']+' (UTC)'))
     return send_file(pdf_doc('Ergebnisdokumentation · '+p['title'],blocks),mimetype='application/pdf',as_attachment=True,download_name=f'Hauskreis 24-Ergebnis-{pid}.pdf')
@@ -524,7 +555,7 @@ def approve(uid):
         if oid and not c.execute('SELECT id FROM owners WHERE id=? AND id NOT IN (SELECT owner_id FROM retired_owners)',(oid,)).fetchone(): abort(400,description='Ungültige Stimmrechtseinheit.')
         if can and not oid: abort(400,description='Für Stimmabgabe ist eine Stimmrechtseinheit erforderlich.')
         if can and c.execute('SELECT id FROM users WHERE owner_id=? AND can_vote=1 AND id!=?',(oid,uid)).fetchone(): abort(400,description='Diese Einheit hat bereits ein Stimmkonto. Gemeinsames Eigentum darf nur einheitlich abstimmen.')
-        if c.execute("SELECT id FROM polls WHERE kind='formal' AND status='open'").fetchone(): abort(400,description='Stimmkonten während laufender formeller Verfahren gesperrt.')
+        if c.execute("SELECT id FROM polls WHERE kind='formal' AND status='open' AND deleted_at IS NULL").fetchone(): abort(400,description='Stimmkonten während laufender formeller Verfahren gesperrt.')
         c.execute('UPDATE users SET approved=1,owner_id=?,can_vote=? WHERE id=?',(oid,int(can),uid)); audit(c,'user_approved',f'Konto {uid}, Einheit {oid}, Stimmkonto {can}')
     return jsonify(ok=True)
 

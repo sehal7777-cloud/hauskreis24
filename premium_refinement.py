@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS retired_owners(owner_id INTEGER PRIMARY KEY,retired T
             c.execute('BEGIN IMMEDIATE')
             if not c.execute('SELECT id FROM owners WHERE id=?',(oid,)).fetchone():abort(404)
             if c.execute("SELECT id FROM users WHERE owner_id=? AND role='admin'",(oid,)).fetchone():abort(400,description='Eigentümerpartei eines Administrationskontos zuerst gesondert prüfen.')
-            if c.execute("SELECT id FROM polls WHERE kind='formal' AND status='open'").fetchone():abort(409,description='Während eines laufenden formellen Verfahrens keine Eigentümerpartei entfernen.')
+            if c.execute("SELECT id FROM polls WHERE kind='formal' AND status='open' AND deleted_at IS NULL").fetchone():abort(409,description='Während eines laufenden formellen Verfahrens keine Eigentümerpartei entfernen.')
             c.execute('INSERT OR IGNORE INTO retired_owners VALUES(?,?,?)',(oid,now(),request.user['id']))
             c.execute('UPDATE owners SET email=? WHERE id=?',('',oid));c.execute('UPDATE owner_access SET active=0 WHERE owner_id=?',(oid,));c.execute('UPDATE offline_owners SET active=0 WHERE owner_id=?',(oid,));c.execute('UPDATE offline_invites SET used=1 WHERE owner_id=?',(oid,))
             c.execute('DELETE FROM access_sessions WHERE user_id IN (SELECT id FROM users WHERE owner_id=?)',(oid,));c.execute('UPDATE access_otps SET used=1 WHERE user_id IN (SELECT id FROM users WHERE owner_id=?)',(oid,));c.execute('UPDATE users SET approved=0,can_vote=0 WHERE owner_id=?',(oid,))

@@ -1,3 +1,7 @@
+## Admin: Abstimmungen löschen
+
+Nur Admins können beliebige Abstimmungen mit Löschgrund und Bestätigung aus der normalen Ansicht entfernen. Frage und Stimmen bleiben im geschützten Adminarchiv erhalten; keine rechtliche Beschlussaufhebung. [Bedienung und Update](ADMIN-ABSTIMMUNGEN-LOESCHEN.md). Programmstand `admin-poll-delete-1`.
+
 ## Aktuelle Menüanordnung der Informationen
 
 **Informationen** steht unten im Hauptmenü nach **Eigentümer** (beim Admin vor Zugangsschutz), nicht unter Belegprüfung. Dort werden Einträge hinzugefügt oder berechtigt gelöscht. Nur die Übersicht/Kostenstartseite zeigt das vordere Infofeld: ausschließlich veröffentlichter Text und freiwilliges Termindatum, ohne Überschrift, Erklärung, Verfasser oder Knöpfe. Auf Belegprüfung und anderen Arbeitsseiten kein Infofeld. [Aktuelle Austausch-Anleitung](INFOFELD-MENUE.md).

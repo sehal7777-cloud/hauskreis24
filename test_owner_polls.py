@@ -58,4 +58,59 @@ class OwnerPollTest(unittest.TestCase):
     def test_13_admin_report_and_own_receipt_work_for_simple_mode(self):
         self.login('member@example.test');pid=self.create().json['id'];self.post(f'/api/polls/{pid}/vote',{'choice':'yes','confirm':True});r=self.get(f'/api/polls/{pid}/receipt');self.assertEqual(r.status_code,200);r.close();self.login();r=self.get(f'/api/polls/{pid}/report');self.assertEqual(r.status_code,200);self.assertTrue(r.data.startswith(b'%PDF'));r.close()
 
+class AdminPollDeleteTest(unittest.TestCase):
+    setUp=OwnerPollTest.setUp;get=OwnerPollTest.get;post=OwnerPollTest.post;start=OwnerPollTest.start;login=OwnerPollTest.login;create=OwnerPollTest.create
+    def remove(self,pid,**kw):return self.post(f'/api/polls/{pid}/delete',dict(confirm=True,reason='SYNTHETIC versehentlich erstellt',**kw))
+    def test_01_admin_removes_owner_poll_and_keeps_votes(self):
+        self.login('member@example.test');pid=self.create().json['id'];self.post(f'/api/polls/{pid}/vote',{'choice':'yes','confirm':True})
+        with db() as c:old=dict(c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone());votes=[dict(v) for v in c.execute('SELECT * FROM votes WHERE poll_id=?',(pid,))]
+        self.login();self.assertEqual(self.remove(pid).status_code,200);self.assertEqual(self.get('/api/state').json['polls'],[])
+        archive=self.get('/api/admin/polls/deleted').json['polls'];self.assertEqual(archive[0]['id'],pid)
+        with db() as c:
+            new=dict(c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone())
+            for k in old:
+                if k not in ['deleted_at','deleted_by','delete_reason']:self.assertEqual(new[k],old[k],k)
+            self.assertEqual(new['deleted_by'],1);self.assertEqual(votes,[dict(v) for v in c.execute('SELECT * FROM votes WHERE poll_id=?',(pid,))]);self.assertEqual(c.execute("SELECT count(*) FROM audit WHERE action='poll_deleted'").fetchone()[0],1)
+    def test_02_only_admin_can_delete_or_list_archive(self):
+        self.login('member@example.test');pid=self.create().json['id'];self.assertEqual(self.remove(pid).status_code,403);self.assertEqual(self.get('/api/admin/polls/deleted').status_code,403)
+        self.login('invite@example.test');self.assertEqual(self.remove(pid).status_code,403)
+        self.login('management@example.test');self.assertEqual(self.remove(pid).status_code,403);self.assertEqual(self.get('/api/admin/polls/deleted').status_code,403)
+        self.post('/api/logout',{});self.csrf=self.get('/api/session').json['csrf'];self.assertEqual(self.remove(pid).status_code,401)
+    def test_03_strict_confirmation_and_reason_validation(self):
+        self.login();pid=self.create().json['id']
+        for j in [{},{'confirm':1,'reason':'SYNTHETIC reason'},{'confirm':'true','reason':'SYNTHETIC reason'},{'confirm':True,'reason':' '},{'confirm':True,'reason':42},{'confirm':True,'reason':'a'*1001},['not an object']]:
+            self.assertEqual(self.post(f'/api/polls/{pid}/delete',j).status_code,400,j)
+        self.assertEqual(len(self.get('/api/state').json['polls']),1)
+    def test_04_deleted_poll_cannot_be_voted_closed_or_exported_by_member(self):
+        self.login('member@example.test');pid=self.create().json['id'];self.post(f'/api/polls/{pid}/vote',{'choice':'yes','confirm':True});self.login();self.remove(pid);self.login('member@example.test')
+        self.assertEqual(self.get('/api/state').json['polls'],[])
+        for endpoint,j in [('vote',{'choice':'no','confirm':True}),('close',{})]:self.assertEqual(self.post(f'/api/polls/{pid}/{endpoint}',j).status_code,404)
+        self.assertEqual(self.get(f'/api/polls/{pid}/report').status_code,404)
+        r=self.get(f'/api/polls/{pid}/receipt');self.assertEqual(r.status_code,200);r.close()
+        self.login('invite@example.test');self.assertEqual(self.get(f'/api/polls/{pid}/receipt').status_code,404)
+    def test_05_idempotent_unknown_csrf_and_preview(self):
+        from unittest.mock import patch
+        self.login();pid=self.create().json['id'];self.assertEqual(self.c.post(f'/api/polls/{pid}/delete',json={'confirm':True,'reason':'SYNTHETIC reason'},base_url='https://localhost').status_code,403)
+        with patch('app.PREVIEW',True):self.assertEqual(self.remove(pid).status_code,403)
+        self.assertEqual(self.remove(pid).status_code,200);self.assertTrue(self.remove(pid).json['already_deleted']);self.assertEqual(self.remove(pid+10000).status_code,404)
+        with db() as c:self.assertEqual(c.execute("SELECT count(*) FROM audit WHERE action='poll_deleted'").fetchone()[0],1)
+    def test_06_formal_open_and_closed_can_be_removed_with_archive_warning(self):
+        import io
+        from pypdf import PdfReader
+        self.login();pid=self.create().json['id']
+        with db() as c:c.execute("UPDATE polls SET kind='formal' WHERE id=?",(pid,))
+        self.assertEqual(self.remove(pid).status_code,200)
+        r=self.get(f'/api/polls/{pid}/report');self.assertEqual(r.status_code,200);t=' '.join(p.extract_text() for p in PdfReader(io.BytesIO(r.data)).pages);r.close();self.assertIn('ADMINARCHIV',t);self.assertIn('SYNTHETIC versehentlich erstellt',t);self.assertIn('Historischer Stimmenstand',t)
+        second=self.create().json['id'];self.post(f'/api/polls/{second}/close',{});self.assertEqual(self.remove(second).status_code,200)
+    def test_07_migration_idempotent_and_new_poll_not_deleted(self):
+        from app import init
+        self.login();pid=self.create().json['id'];self.remove(pid);init();init();second=self.create().json['id'];self.assertNotEqual(pid,second);self.assertEqual([p['id'] for p in self.get('/api/state').json['polls']],[second]);self.assertEqual(len(self.get('/api/admin/polls/deleted').json['polls']),1)
+    def test_08_deleted_formal_not_counted_as_running_and_metadata_safe(self):
+        from app import poll_data
+        self.login();pid=self.create().json['id']
+        with db() as c:c.execute("UPDATE polls SET kind='formal' WHERE id=?",(pid,))
+        self.remove(pid)
+        with db() as c:
+            self.assertIsNone(c.execute("SELECT id FROM polls WHERE kind='formal' AND status='open' AND deleted_at IS NULL").fetchone());p=c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone();u=c.execute('SELECT * FROM users WHERE id=1').fetchone();d=poll_data(c,p,u);self.assertFalse(d['can_vote']);self.assertFalse(d['can_close'])
+
 if __name__=='__main__':unittest.main(verbosity=2)
