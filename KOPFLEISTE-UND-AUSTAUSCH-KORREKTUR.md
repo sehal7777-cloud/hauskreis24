@@ -1,14 +1,20 @@
 # Korrektur: Kopfleiste, Austausch und offenes Eigentümer-Adressbuch
 
-Stand 01.12.2026 · Version `header-community-2` · Programmdateien, noch kein Live-Deployment.
+Stand 01.12.2026 · Version `header-community-3` · Programmdateien, noch kein Live-Deployment.
 
 ## Ohne Terminal austauschen
 
-**Wenn die zuletzt gelieferte Version „Startlogo & Postfach“ bereits vollständig installiert ist:** das einzelne **Hauskreis-Kopfleiste-Austausch-Korrektur.zip** entpacken und dessen Inhalt in das Hauptverzeichnis des bestehenden Repositories hochladen. Gleichnamige Dateien ersetzen, Ordner zusammenführen; auch `.github` übernehmen. Dieses ZIP ist ein Änderungsupdate, keine allein lauffähige Neuinstallation. Es enthält weniger als 100 Dateien.
+**Wenn die zuletzt gelieferte Version „Startlogo & Postfach“ bereits vollständig installiert ist:** das einzelne **Hauskreis-Eine-Kopfzeile-Korrektur.zip** entpacken und dessen Inhalt in das Hauptverzeichnis des bestehenden Repositories hochladen. Gleichnamige Dateien ersetzen, Ordner zusammenführen; auch `.github` übernehmen. Dieses ZIP ist ein Änderungsupdate, keine allein lauffähige Neuinstallation. Es enthält weniger als 100 Dateien.
 
-**Wenn der zuletzt gelieferte Stand noch nicht installiert ist oder der vorhandene Stand unklar ist:** stattdessen beide vollständigen Teile **Hauskreis-Kopfleiste-Gemeinschaft-Teil-1.zip** und **Teil-2.zip** derselben Veröffentlichung verwenden. Beide entpacken, Inhalte ins Hauptverzeichnis hochladen und gleichnamige Programmdateien ersetzen. Nicht die ZIPs selbst hochladen. Das Gesamtarchiv ist eine Alternative zu beiden Teilen, falls kein Uploadlimit besteht.
+**Wenn der zuletzt gelieferte Stand noch nicht installiert ist oder der vorhandene Stand unklar ist:** stattdessen beide vollständigen Teile **Hauskreis-Eine-Kopfzeile-Teil-1.zip** und **Teil-2.zip** derselben Veröffentlichung verwenden. Beide entpacken, Inhalte ins Hauptverzeichnis hochladen und gleichnamige Programmdateien ersetzen. Nicht die ZIPs selbst hochladen. Das Gesamtarchiv ist eine Alternative zu beiden Teilen, falls kein Uploadlimit besteht.
 
 Vorher regulär Datenbank und Uploadspeicher sichern. **Datenbank, Uploads, Railway-Volume, `DATA_DIR`, `SECRET_KEY`, `PUBLIC_URL` und sämtliche bestehenden Produktionsvariablen/Zugangsdaten behalten.** Keine neue Datenbank einspielen. Deployment abwarten, Seite neu laden; bei alter Darstellung Browsercache der Seite leeren. Keine Hausverwaltungs-Neueinrichtung nötig. Im Dockerfile ist das neue Modul enthalten. Tabellen, Indizes und Trigger werden beim Start additiv angelegt, keine Terminalmigration nötig.
+
+## Alles in genau einer Kopfzeile
+
+Menü, Seitentitel, Austausch samt grüner Zahl/Schließen, nächster Mülltermin, Rechner und Profil stehen auch auf dem Handy **in einer gemeinsamen Zeile**. Keine zweite Symbolreihe unter dem Titel. Bei sehr wenig Platz wird nur der lange Seitentitel mit Auslassungspunkten gekürzt; Menü und Aktionen bleiben erreichbar. Auf kleinen Displays ist der Kopfbereich 64 px hoch. Der Rechner klappt direkt darunter auf und ist kein zweiter dauerhaft abgesetzter Kopfbereich.
+
+Diese Korrektur enthält auch die Änderungen des vorherigen Kopfleisten-Updates und kann darüber installiert werden.
 
 ## Gewünschte Korrekturen
 
@@ -43,7 +49,7 @@ Das Update kann keine Anbieterzustimmung ersetzen: Gmail/Hotmail brauchen weiter
 ## Geprüft und Grenzen
 
 - **243 synthetische Backendtests in 19 Suiten bestanden**, davon acht neue Tests für benutzerspezifische Lesestände, fehlende/zu große Cursor, neu eintreffende Nachrichten nach einem angezeigten Snapshot, gelöschte Themen/ID-Wiederverwendung sowie Gäste-/Verwaltungs-/CSRF-Sperren.
-- **13 Chromium-Browserprüfungen bestanden**. Neue Prüfung: ein Müllsymbol/nächster Termin, einzelner größerer Rechner und seine Schließwege, keine automatische Eingabefokussierung beim Rechnen, Austausch-Rückkehr/Entwurfserhalt, grüne Zahl und deren Lesen, offenes Adressbuch ohne Schalter; Breiten 320/390/768/1440 px. Vorherige Sprachaufnahme-, Dokument-, Finanz- und Verwaltungsprüfungen ebenfalls bestanden.
+- **13 Chromium-Browserprüfungen bestanden**. Neue Prüfung: ein Müllsymbol/nächster Termin, einzelner größerer Rechner und seine Schließwege, keine automatische Eingabefokussierung beim Rechnen, Austausch-Rückkehr/Entwurfserhalt, grüne Zahl und deren Lesen, offenes Adressbuch ohne Schalter; Breiten 320/390/768/1440 px. Zusätzlich gemeinsame vertikale Mitte und überschneidungsfreie Anordnung von Titel und Symbolen in einer einzigen Zeile bei diesen Breiten geprüft, mit und ohne geöffneten Austausch. Vorherige Sprachaufnahme-, Dokument-, Finanz- und Verwaltungsprüfungen ebenfalls bestanden.
 - Python-/JavaScript-Syntax und abschließender Repository-Scan geprüft; private Daten nicht Bestandteil der Programmarchive.
 
 **Nicht live installiert. Keine produktiven Konten, Verbindungen, Nachrichten oder Freigaben ausgelöst.** Anbieteraufrufe bleiben simuliert; keine echten Gmail-/Microsoft-/WEB.DE-Zugänge und keine physische Mobilgerätetastatur geprüft. Die Browserprüfung bestätigt, dass Rechentasten das Eingabefeld nicht fokussieren. Kein Docker-Neubau in dieser Umgebung; CI-Buildtest bleibt enthalten. Datenverschlüsselung und Anhänge sind weiterhin weder Ende-zu-Ende-Verschlüsselung noch Virenscanner.

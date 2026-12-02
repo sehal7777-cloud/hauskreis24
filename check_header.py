@@ -30,10 +30,17 @@ with sync_playwright() as p:
     pg.locator('.sidebar [data-page=mail]').click();expect(pg.locator('.mailbox-shared-open')).to_contain_text('Für alle freigeschalteten Eigentümer offen');expect(pg.locator('#mailbox-sharing-form')).to_have_count(0)
     for width in [320,390,768,1440]:
         pg.set_viewport_size({'width':width,'height':844});assert not pg.evaluate('document.documentElement.scrollWidth>innerWidth'),width
+        assert pg.evaluate("(()=>{const b=document.querySelector('.breadcrumbs').getBoundingClientRect(),a=document.querySelector('.top-actions').getBoundingClientRect();return Math.abs((b.top+b.bottom)/2-(a.top+a.bottom)/2)<2&&b.right<=a.left+1})()"),('Header wraps or overlaps',width)
         pg.locator('.calculator-drop summary').click();expect(pg.locator('[data-calc-close]')).to_be_visible();rect=pg.locator('.calculator-panel').bounding_box();assert rect['x']>=0 and rect['x']+rect['width']<=width+1,rect
         assert rect['y']+rect['height']<=844,rect
         if width==390:pg.screenshot(path='artifacts/kopfleiste-rechner-mobil.png',full_page=True)
         pg.locator('[data-calc-close]').click()
-    pg.set_viewport_size({'width':390,'height':844});pg.locator('.chat-shortcut').click();expect(pg.locator('[data-exchange-close]')).to_be_visible();assert not pg.evaluate('document.documentElement.scrollWidth>innerWidth');pg.locator('[data-exchange-close]').click();assert pg.evaluate('page')=='mail'
+    for width in [320,390,768,1440]:
+        pg.set_viewport_size({'width':width,'height':844});pg.locator('.chat-shortcut').click();expect(pg.locator('[data-exchange-close]')).to_be_visible()
+        assert pg.evaluate("(()=>{const b=document.querySelector('.breadcrumbs').getBoundingClientRect(),a=document.querySelector('.top-actions').getBoundingClientRect();return Math.abs((b.top+b.bottom)/2-(a.top+a.bottom)/2)<2&&b.right<=a.left+1})()"),('Exchange header wraps or overlaps',width)
+        assert not pg.evaluate('document.documentElement.scrollWidth>innerWidth'),width
+        if width==390:pg.screenshot(path='artifacts/kopfzeile-eine-zeile-austausch-mobil.png',full_page=True)
+        pg.locator('[data-exchange-close]').click()
+    pg.set_viewport_size({'width':390,'height':844});pg.screenshot(path='artifacts/kopfzeile-eine-zeile-mobil.png',full_page=True);pg.locator('.chat-shortcut').click();expect(pg.locator('[data-exchange-close]')).to_be_visible();assert not pg.evaluate('document.documentElement.scrollWidth>innerWidth');pg.locator('[data-exchange-close]').click();assert pg.evaluate('page')=='mail'
     assert not errors,errors;assert not pg.evaluate('window.cspViolations'),pg.evaluate('window.cspViolations');browser.close()
 fixture.doCleanups();print('Header browser PASS: exactly one next-waste icon; single larger top calculator, blank idle display, touch keys without input focus, close X/outside; exchange toggle/X/header/Escape restores prior page and drafts; green real unread number clears on viewed conversation; shared book has no enable gate; 320/390/768/1440 widths; no JS/CSP errors. Synthetic only.')

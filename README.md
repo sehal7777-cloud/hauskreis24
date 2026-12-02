@@ -6,9 +6,9 @@ Deutschsprachiges Eigentümerportal mit geschütztem Zugang, Dokumentenverwaltun
 
 > **Keine privaten Dateien auf GitHub hochladen.** Dieses Paket enthält keine Eigentümerliste, persönlichen Originale, Datenbanken, produktiven Konten oder Zugangsschlüssel. Bereinigte, ausdrücklich freigegebene WEG-Gesamtdaten und die Haus-/Wohnungsstruktur sind enthalten. Ein **privates Repository** wird trotzdem empfohlen. Die vertraulichen `Hauskreis-…-PRIVAT.zip`-Pakete gehören weder ins Repository noch in Releases oder Issues.
 
-## Korrektur: übersichtliche Kopfleiste und offenes Eigentümer-Adressbuch
+## Korrektur: alles in einer Kopfzeile und offenes Eigentümer-Adressbuch
 
-Nur eine Mülltonne mit dem nächsten amtlichen Termin, größerer einzelner Rechner oben mit × und ohne automatisches Öffnen der Gerätetastatur beim Antippen der Rechentasten. Austausch über dasselbe Symbol, ×, freie Kopfleiste oder Escape schließen und zur vorherigen Ansicht zurückkehren. Grüne Zahl zeigt ungelesene fremde Chatbeiträge, pro Konto gespeichert. Das Adressbuch ist für alle freigeschalteten Eigentümer offen, ohne zusätzlichen Freigabeschalter. **[Austausch-Anleitung](KOPFLEISTE-UND-AUSTAUSCH-KORREKTUR.md)**.
+Menü, Titel und Symbole bei allen geprüften Bildschirmbreiten in einer einzigen Kopfzeile statt zweireihig. Nur eine Mülltonne mit dem nächsten amtlichen Termin, größerer einzelner Rechner oben mit × und ohne automatisches Öffnen der Gerätetastatur beim Antippen der Rechentasten. Austausch über dasselbe Symbol, ×, freie Kopfleiste oder Escape schließen und zur vorherigen Ansicht zurückkehren. Grüne Zahl zeigt ungelesene fremde Chatbeiträge, pro Konto gespeichert. Das Adressbuch ist für alle freigeschalteten Eigentümer offen, ohne zusätzlichen Freigabeschalter. **[Austausch-Anleitung](KOPFLEISTE-UND-AUSTAUSCH-KORREKTUR.md)**.
 
 ## Neu: Startlogo und persönliche Postfächer
 
