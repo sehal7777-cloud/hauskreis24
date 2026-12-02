@@ -96,3 +96,8 @@ Die Änderungen wurden mit synthetischen Konten und simuliertem Mailtransport ge
 ## Persönliche Postfächer und gemeinsames Adressbuch
 
 Neue Funktion getrennt vom bestehenden Portal-/Resend-Versand. Siehe [STARTLOGO-UND-EIGENES-POSTFACH.md](STARTLOGO-UND-EIGENES-POSTFACH.md): geprüfte gemeinsame Sichtbarkeit, private OAuth-/App-Passwort-Verbindungen, explizite Empfänger-/Anhangsprüfung, Grenzen und Anbieterregistrierung. Keine neuen Konten oder Zugangsänderungen beim Import. Hausverwaltung erhält keinen Zugang. Original-PDF und private Import-CSV gehören nicht ins Repository. `SECRET_KEY` für verschlüsselte Postfachdaten erhalten; Trennen löscht lokale Verbindung, Anbieterfreigaben separat widerrufen. Kein Live-Anbietertest.
+
+
+## CSV-Sammelfreigabe ohne einzelne Adresseingabe
+
+Neues Uploadfeld direkt unter Zugangsschutz: CSV auswählen, automatische Zuordnung prüfen und alle passenden vorhandenen Eigentümer gemeinsam zulassen. Passende bestehende Konten aktivieren; keine Kontoanlage, keine Passwort-/Stimmrechtsänderung, kein Mailversand. Unklare Fälle separat. Siehe [CSV-SAMMELFREIGABE.md](CSV-SAMMELFREIGABE.md).

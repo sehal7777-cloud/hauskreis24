@@ -562,6 +562,9 @@ install_waste(app,auth)
 from mailbox_module import install_mailboxes
 install_mailboxes(app,db,auth,audit,now,PREVIEW,limited)
 
+from access_csv_module import install_access_csv
+install_access_csv(app,db,auth,audit,now,PREVIEW,limited)
+
 from header_module import install_header
 install_header(app,db,auth)
 
