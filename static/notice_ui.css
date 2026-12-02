@@ -1,2 +1,21 @@
 .community-notice-strip{margin:16px 28px 0;padding:17px 20px;background:#f0f5ed;border:1px solid #d8e2d2;border-radius:14px;min-width:0;color:#24372a}.notice-strip-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.notice-strip-head strong{display:flex;align-items:center;gap:9px;font-size:16px}.notice-strip-head small{display:block;line-height:1.5;margin-top:5px;color:#53654f}.notice-strip-head>.btn{flex-shrink:0}.notice-strip-empty{font-size:13px;margin-top:10px;color:#53654f}.notice-strip-list{max-height:235px;overflow:auto;overscroll-behavior:contain;margin-top:12px}.community-notice{padding:12px 0;border-top:1px solid #d8e2d2;min-width:0}.notice-entry-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;color:#52654b}.notice-entry-head>span{min-width:0;overflow-wrap:anywhere}.notice-entry-head>button{flex-shrink:0}.community-notice p{margin-top:6px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.manager-shell>.community-notice-strip{max-width:1144px;margin:18px auto 0}#notice-create-form label{display:block;font-size:14px;margin-top:16px}#notice-create-form textarea,#notice-create-form input{display:block;width:100%;margin-top:7px}#notice-create-form .info-box{margin:0}#notice-create-form .form-actions{position:sticky;bottom:-14px;padding:12px 0;background:white;z-index:2}
 @media(max-width:800px){.community-notice-strip{margin:12px 12px 0;padding:14px}.notice-strip-head{align-items:flex-start;flex-wrap:wrap;gap:10px}.notice-strip-head>.btn{width:100%;justify-content:center}.notice-entry-head{gap:8px}.notice-entry-head>button{font-size:12px}.notice-strip-list{max-height:210px}.manager-shell>.community-notice-strip{margin:12px}}
+
+/* Front display is information only. Composition and removal live in the main menu. */
+.community-notice-strip{padding:23px 26px}
+.community-notice-strip .notice-strip-head strong{font-size:20px}
+.community-notice-strip .community-notice p{font-size:clamp(20px,2vw,28px);font-weight:550;line-height:1.5;margin-top:12px}
+.community-notice-strip .notice-strip-list{max-height:360px}
+.notice-management{padding:22px}
+.notice-management .notice-strip-list{max-height:none;overflow:visible;margin-top:0}
+.notice-management .community-notice:first-child{border-top:0}
+.notice-management .community-notice p{font-size:17px}
+@media(max-width:800px){.community-notice-strip{padding:18px}.community-notice-strip .notice-strip-head strong{font-size:18px}.community-notice-strip .community-notice p{font-size:20px}.notice-management{padding:16px}}
+
+/* The front page shows only the published text/date, never composition or author controls. */
+.community-notice-strip[hidden]{display:none!important}
+.community-notice-strip .notice-strip-list{margin-top:0}
+.community-notice-strip .community-notice:first-child{border-top:0;padding-top:0}
+.community-notice-strip .community-notice:last-child{padding-bottom:0}
+.community-notice-strip .community-notice .notice-front-date{font-size:18px;font-weight:700;margin:0 0 7px}
+.community-notice-strip .community-notice .notice-front-text{margin:0}

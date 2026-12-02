@@ -1,3 +1,7 @@
+## Aktuelle Menüanordnung der Informationen
+
+**Informationen** steht unten im Hauptmenü nach **Eigentümer** (beim Admin vor Zugangsschutz), nicht unter Belegprüfung. Dort werden Einträge hinzugefügt oder berechtigt gelöscht. Nur die Übersicht/Kostenstartseite zeigt das vordere Infofeld: ausschließlich veröffentlichter Text und freiwilliges Termindatum, ohne Überschrift, Erklärung, Verfasser oder Knöpfe. Auf Belegprüfung und anderen Arbeitsseiten kein Infofeld. [Aktuelle Austausch-Anleitung](INFOFELD-MENUE.md).
+
 ## Aktuell: gemeinsame Eigentümer-Inhaltsrechte und Infofeld
 
 Alle freigeschalteten Eigentümer können Kosten, Zahlungen, Abrechnungen, Maßnahmen und sonstige Dateien aller Wohnungen gemeinsam ansehen und fachliche Inhalte bearbeiten. **Eigene persönliche Wirtschaftspläne bleiben geschützt.** Dateien löschen nur Hochladender oder Admin; Zugangsschutz und technische Verwaltung bleiben Adminsache. Breites Infofeld unter der Kopfzeile: Eigentümer schreiben, Eigentümer und Hausverwaltung lesen, Verfasser/Admin löschen. [Aktuelle Anleitung und Rechteübersicht](EIGENTUEMER-INHALTE-UND-INFOFELD.md). Diese ausdrückliche neue Freigabe ersetzt die engeren Sichtbarkeitsangaben in früheren Versionsanleitungen.
