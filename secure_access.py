@@ -130,7 +130,11 @@ CREATE TABLE IF NOT EXISTS access_limits(key TEXT PRIMARY KEY,count INTEGER NOT 
 
     def login_secure():
         if preview:return app.extensions['legacy_auth']['login']()
-        j=request.get_json(silent=True) or {};offline=app.extensions['offline_login'](j)
+        j=request.get_json(silent=True) or {}
+        portal=j.get('portal')
+        if portal is not None and portal not in ['owner','management','admin']:abort(400)
+        if str(j.get('email','')).upper().startswith('HK-') and portal not in [None,'owner']:return jsonify(error='Bitte den Eigentümereingang für diese Zugangskennung verwenden.'),400
+        offline=app.extensions['offline_login'](j)
         if offline is not None:return offline
         email=address();limits(email,'login');password=j.get('password','')
         if not isinstance(password,str) or len(password)>256:abort(400)
@@ -138,6 +142,7 @@ CREATE TABLE IF NOT EXISTS access_limits(key TEXT PRIMARY KEY,count INTEGER NOT 
         # Auch unbekannte Konten durchlaufen eine teure Passwortprüfung.
         candidate=u['password'] if u else generate_password_hash('not-a-real-password-'+secrets.token_hex(8))
         if not check_password_hash(candidate,password) or not eligible:return jsonify(error='Anmeldung nicht möglich. Zugangsdaten oder Freigabe prüfen.'),400
+        if portal is not None and {'owner':'member','management':'management','admin':'admin'}[portal]!=u['role']:return jsonify(error='Anmeldung für diesen Eingang nicht möglich. Bitte den passenden Zugang wählen.'),400
         return issue('login',email,owner_id=u['owner_id'],user_id=u['id'])
 
     @app.post('/api/access/verify')

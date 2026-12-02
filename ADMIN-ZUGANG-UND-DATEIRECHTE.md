@@ -1,3 +1,5 @@
+> **Aktuelle Ergänzung:** `PREMIUM-PORTALE-UND-RECHNUNGEN.md`. Hausverwaltung jetzt nur PDF-Rechnungseingang, keine Löschung eigener Dateien und kein Zugang zu anderen Bereichen.
+
 # Dein Adminzugang und die Dateirechte
 
 **Stand: 01.12.2026 · umgesetzt und lokal geprüft, noch nicht im Internet bereitgestellt.**
@@ -18,7 +20,7 @@ Vor dem ersten echten Zugang müssen Hosting, HTTPS-Domain und Sicherheits-E-Mai
 
 Danach meldest du dich im Portal so an:
 
-1. Deine geprüfte Admin-E-Mail und dein Passwort eingeben.
+1. Eingang **Administration** wählen, deine geprüfte Admin-E-Mail und dein Passwort eingeben.
 2. Den **neuen achtstelligen E-Mail-Code** eingeben, der an deine Adresse gesendet wurde.
 3. **Zugangsschutz** öffnen und die Eigentümerzugänge verwalten.
 
@@ -55,15 +57,15 @@ Bei vergessenem Passwort: Die Person wendet sich an dich. Nach erneuter Identit�
 |---|:---:|:---:|:---:|
 | Freigegebene Gemeinschaftsdateien ansehen/herunterladen | Ja | Ja | Ja |
 | Gemeinsam freigegebene Zahlen vergleichen | Ja | Ja | Ja |
-| Gemeinschaftsbelege hochladen | Ja | Ja | Ja |
-| Eigene Uploads löschen | Ja | Ja | Ja |
+| Gemeinschaftsbelege hochladen | Ja | Ja | Nur lesbare PDF-Rechnungen |
+| Eigene Uploads löschen | Ja | Ja | Nein |
 | Fremde Uploads löschen | Ja | Nein | Nein |
 | Dateiname/Jahr korrigieren | Ja | Nein | Nein |
 | Gemeinsame Zuordnungen, Vergleichsdaten, Prüfstände ändern | Ja | Nein | Nein |
 | Eigentümerzugänge verwalten | Ja | Nein | Nein |
 | Persönliche Unterlagen anderer Parteien ansehen | Administrativ, zweckgebunden | Nein | Nein |
 
-Gemeinschaftsdateien werden nach Bestätigung der Berechtigung/Schwärzungen sofort für alle freigeschalteten Konten sichtbar. Es gibt keine zusätzliche allgemeine Admin-Prüfschleife. Vorher unnötige personenbezogene Angaben schwärzen. **Keine automatische Schwärzung, kein integrierter Virenscanner.** Dateitypprüfung ist kein Schadsoftware-Nachweis.
+Gemeinschaftsdateien werden nach Bestätigung der Berechtigung/Schwärzungen für berechtigte Eigentümer sichtbar. Die Hausverwaltung sieht ausschließlich eigene eingereichte PDF-Rechnungen. Es gibt keine zusätzliche allgemeine Admin-Prüfschleife. Vorher unnötige personenbezogene Angaben schwärzen. **Keine automatische Schwärzung, kein integrierter Virenscanner.** Dateitypprüfung ist kein Schadsoftware-Nachweis.
 
 Persönliche Abrechnungen und Wirtschaftspläne müssen beim Upload der eigenen Wohnung und dem Jahr zugeordnet werden und bleiben auf den berechtigten Personenkreis beschränkt. Altunterlagen werden neuen Konten nicht pauschal freigegeben; dafür bleibt die gesonderte Admin-Freigabe notwendig.
 

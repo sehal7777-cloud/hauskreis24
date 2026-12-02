@@ -1,3 +1,5 @@
+> **Aktuelle Rollen-/Oberflächenanleitung:** `PREMIUM-PORTALE-UND-RECHNUNGEN.md`. Dieses GitHub-Quellcodepaket enthält keine privaten Originale; nachfolgende Hinweise auf Originaldateien betreffen das historische, separat private Übergabepaket.
+
 > **Railway Hobby / HTTPS-Mail:** Die bisherigen SMTP-Hinweise gelten nur fuer SMTP-faehiges Hosting. Auf Railway Hobby `MAILVERSAND-RESEND.md` verwenden. Gmail kann Empfangspostfach bleiben, ist aber nicht der SMTP-Transport.
 
 > **GitHub-Paket:** Dieses Repository ist flach aufgebaut (Dockerfile im Hauptverzeichnis). Private Daten sind NICHT enthalten. Für Startbefehle und die geänderten Compose-Pfade gilt zuerst `README.md`. Historische Hinweise auf ein äußeres Deployment-Verzeichnis mit `hauskreis/` beziehen sich auf das getrennte private Übergabepaket.
@@ -23,7 +25,7 @@ Das Paket enthält echte personenbezogene Daten. Es ist **nicht verschlüsselt**
 | Rolle | Gemeinsame Zahlen und Belege | Persönliche Unterlagen | Konten / Berechtigungen |
 |---|---|---|---|
 | Bestätigte Eigentümerpartei | Lesen, vergleichen, Gemeinschaftsbelege hochladen, eigene Uploads löschen | Eigene zugeordnete Werte; Dateien nur mit ausdrücklicher Empfängerfreigabe | Kein Zugriff auf fremde Kontaktdatenlisten / Rollenverwaltung |
-| Hausverwaltung | Lesen, gemeinsame Belege hochladen, nur eigene Uploads löschen; keine gemeinsamen Prüfstände ändern | Kein Zugriff auf fremde persönliche Werte, Einzelabrechnungen oder persönliche Pläne | Keine Konten-/Stimmrechtsverwaltung |
+| Hausverwaltung | Ausschließlich gemeinsame PDF-Rechnungen einreichen und eigenen Belegstatus lesen. Kein Löschen, kein Chat-/Abstimmungs-/Finanzzugang | Kein Zugriff auf fremde persönliche Werte, Einzelabrechnungen oder persönliche Pläne | Keine Konten-/Stimmrechtsverwaltung |
 | Eigentümer-Administration | Verwalten | Zugriff zur geprüften Zuordnung / Freigabe | E-Mails zulassen, Sitzungen/Zugänge sperren, Stimmrechte separat prüfen |
 
 Alle echten Inhalte sind im Produktivmodus hinter dem Login. Öffentlich sind nur Anmeldeoberfläche, statische Programmdateien, Rechtstexte und ein datenfreier Healthcheck zugänglich. Die getrennte öffentliche Demo darf keine privaten Daten erhalten.
@@ -191,4 +193,4 @@ Der geprüfte Wirtschaftsplan 2026 ist nun zusätzlich verfügbar. Jahresauswahl
 
 ## Aktuelle Dateirechte und Zugang ohne E-Mail
 
-Verbindliche Bedienungsübersicht: `ADMIN-ZUGANG-UND-DATEIRECHTE.md`. Alle zugelassenen Rollen dürfen Gemeinschaftsdateien hochladen und nur eigene Uploads löschen. Nur Admin darf fremde Uploads löschen, Dateiangaben ändern und zentrale Prüfstände dokumentieren. SHA-256-Dublettenprüfung auch über Konten/Dateinamen hinweg. Persönliche Offline-Einladung für Eigentümer ohne E-Mail: 72 Stunden, fünf Versuche, einmalig; danach Passwortzugang ohne E-Mail-Zweitfaktor. Kein Offline-Sonderweg für Admin oder Verwaltung. Accounts entfernen ist kein pauschales Löschen von Nachweisen.
+Verbindliche Bedienungsübersicht: `ADMIN-ZUGANG-UND-DATEIRECHTE.md`. Eigentümer dürfen nach ihren Rechten hochladen und nur eigene Uploads löschen. Für die Hausverwaltung gilt jetzt ausschließlich PDF-Rechnungseingang und eigener Belegstatus, ohne Löschrechte; siehe `PREMIUM-PORTALE-UND-RECHNUNGEN.md`. Nur Admin darf fremde Uploads löschen, Dateiangaben ändern und zentrale Prüfstände dokumentieren. SHA-256-Dublettenprüfung auch über Konten/Dateinamen hinweg. Persönliche Offline-Einladung für Eigentümer ohne E-Mail: 72 Stunden, fünf Versuche, einmalig; danach Passwortzugang ohne E-Mail-Zweitfaktor. Kein Offline-Sonderweg für Admin oder Verwaltung. Accounts entfernen ist kein pauschales Löschen von Nachweisen.

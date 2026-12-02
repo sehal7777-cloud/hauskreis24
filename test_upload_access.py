@@ -10,7 +10,7 @@ class UploadAccessTest(unittest.TestCase):
     start=base.SecureAccessTest.start
     login=base.SecureAccessTest.login
     def upload(self,content=None,**kw):
-        data={'file':(io.BytesIO(content or b'%PDF-1.4\n'+secrets.token_bytes(20)),'test.pdf'),'audience':'all','category':'invoice','privacy_checked':'on'};data.update(kw)
+        data={'file':(io.BytesIO(content or __import__('test_support').synthetic_pdf()),'test.pdf'),'audience':'all','category':'invoice','document_year':'2025','privacy_checked':'on'};data.update(kw)
         return self.c.post('/api/documents',data=data,headers={'X-CSRF-Token':self.csrf},base_url='https://localhost')
     def logout(self):
         self.post('/api/logout',{});self.csrf=self.get('/api/session').json['csrf']
@@ -20,10 +20,10 @@ class UploadAccessTest(unittest.TestCase):
         r=self.post('/api/admin/access/owners/2/offline-code',{'identity_checked':True});self.assertEqual(r.status_code,200,r.json);return r.json
     def activate(self,r,**kw):
         j={k:r[k] for k in ['login_name','invitation','code']};j.update(password='Personal-very-long-password!',terms=True);j.update(kw);return self.post('/api/access/offline/activate',j)
-    def test_01_all_roles_upload_but_only_own_delete(self):
+    def test_01_upload_owner_deletes_management_upload_only(self):
         self.login('member@example.test');self.assertEqual(self.upload().status_code,200);did=self.get('/api/state').json['documents'][0]['id']
-        self.logout();self.login('management@example.test');response=self.get(f'/api/documents/{did}/download');self.assertEqual(response.status_code,200);response.close();self.assertEqual(self.post(f'/api/documents/{did}/delete',{'confirm':True}).status_code,403);self.assertEqual(self.post(f'/api/admin/documents/{did}/edit',{'name':'changed.pdf'}).status_code,403)
-        self.assertEqual(self.upload().status_code,200);own=self.get('/api/state').json['documents'][0]['id'];self.assertEqual(self.post(f'/api/documents/{own}/delete',{'confirm':True}).status_code,200)
+        self.logout();self.login('management@example.test');response=self.get(f'/api/documents/{did}/download');self.assertEqual(response.status_code,403);response.close();self.assertEqual(self.post(f'/api/documents/{did}/delete',{'confirm':True}).status_code,403);self.assertEqual(self.post(f'/api/admin/documents/{did}/edit',{'name':'changed.pdf'}).status_code,403)
+        self.assertEqual(self.upload().status_code,200);own=self.get('/api/state').json['documents'][0]['id'];self.assertEqual(self.post(f'/api/documents/{own}/delete',{'confirm':True}).status_code,403)
         self.logout();self.login('member@example.test');self.assertEqual(self.post(f'/api/documents/{did}/delete',{'confirm':True}).status_code,200);self.assertEqual(self.get(f'/api/documents/{did}/view').status_code,404)
     def test_02_admin_edits_and_deletes_other_upload(self):
         self.login('member@example.test');self.upload();d=self.get('/api/state').json['documents'][0];self.logout();self.login()

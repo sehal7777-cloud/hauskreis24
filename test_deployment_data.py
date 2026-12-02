@@ -26,6 +26,8 @@ class DeploymentDataTest(unittest.TestCase):
         self.assertEqual(g['annual_archive'][0]['annual']['costs_cents'],45559258)
         self.assertEqual((g['repairs']['count'],g['annual_archive'][0]['repairs']['count']),(48,46))
         self.assertEqual(len(s['evidence']['entries']),107)
+        self.assertEqual((s['housing_structure']['status'],s['housing_structure']['houses'],s['housing_structure']['units']),('ready',9,72))
+        self.assertEqual(sum(u['kind']=='house' for u in s['property']['units']),9)
         self.assertFalse(Path(TMP.name,'weg_general.json').exists())
     def test_no_personal_sources_or_owners(self):
         self.login('member');s=self.get('/api/state').json
@@ -46,6 +48,6 @@ class DeploymentDataTest(unittest.TestCase):
         result=self.get('/api/comparison?view=years&scope=weg&kind=actual&metric=cost_caretaker').json
         self.assertEqual({r['year']:r['value_cents'] for r in result['rows'] if r['value_cents'] is not None},{2024:2697064,2025:5191057})
     def test_docker_includes_released_archives(self):
-        text=Path(__file__).with_name('Dockerfile').read_text();self.assertIn('freigegebene_daten ./freigegebene_daten',text)
+        text=Path(__file__).with_name('Dockerfile').read_text();self.assertIn('freigegebene_daten ./freigegebene_daten',text);self.assertIn('invoice_portal.py',text)
 
 if __name__=='__main__':unittest.main(verbosity=2)

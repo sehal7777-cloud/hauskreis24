@@ -17,6 +17,54 @@ FINANCIAL_FIELDS={
  'repairs_included_cents':'Enthaltener Anteil am Reparaturkonto',
 }
 
+def ensure_source_hierarchy(c,layout,now):
+    """Nur belegte leere/kanonische Teilstruktur ergaenzen. IDs und Nutzdaten bleiben.
+    Unbekannte oder widerspruechliche Akten sperren jede automatische Aenderung.
+    Aufruf nur innerhalb der Admin-State-Transaktion, nie zur Rechtefreigabe.
+    """
+    if not c.in_transaction:c.execute('BEGIN IMMEDIATE')
+    rows=[dict(r) for r in c.execute('SELECT * FROM property_units')]
+    addresses={h['address']:h for h in layout}
+    expected={u['unit_number']:(h['address'],u) for h in layout for u in h['units']}
+    houses={};units={};byid={r['id']:r for r in rows};codes={r['code'] for r in rows}
+    def blocked(reason):return {'status':'needs_review','reason':reason,'houses':sum(r['kind']=='house' for r in rows),'units':sum(r['kind']=='unit' for r in rows),'added':0}
+    if len(addresses)!=9 or set(expected)!=set(range(1,73)):return blocked('Mitgelieferte Hausstruktur ist unvollstaendig.')
+    for r in rows:
+        if r['kind']=='house':
+            if r['house'] not in addresses or r['house'] in houses or r['parent_id'] is not None:return blocked('Unbekannte oder doppelte Hausakte; keine automatische Umdeutung.')
+            houses[r['house']]=r
+        elif r['kind']=='unit':
+            match=re.fullmatch(r'(?:Wohnung\s+|254/)(\d{1,3})',r['code'])
+            fromcode=int(match[1]) if match else None
+            number=r['unit_number'] if r['unit_number'] is not None else fromcode
+            if number not in expected or number in units or (fromcode is not None and fromcode!=number):return blocked('Wohnungsnummer fehlt, ist doppelt oder widerspruechlich; Zuordnung zuerst pruefen.')
+            address,definition=expected[number]
+            if r['house']!=address:return blocked('Wohnungsnummer und Gebaeude widersprechen der vorhandenen Liste; nichts automatisch veraendert.')
+            if r['parent_id'] is not None:
+                parent=byid.get(r['parent_id'])
+                if not parent or parent['kind']!='house' or parent['house']!=address:return blocked('Vorhandene Elternakte passt nicht zur Wohnung; keine automatische Umhaengung.')
+            units[number]=r
+        else:return blocked('Unbekannter Akten-Typ; bestehende Daten bleiben unangetastet.')
+    # Alle Kollisionen vor der ersten Aenderung pruefen.
+    for address in addresses:
+        if address not in houses and address in codes:return blocked('Gebaeudebezeichnung ist bereits als andere Akte vergeben.')
+    for number,(address,definition) in expected.items():
+        if number not in units and definition['label'] in codes:return blocked('Wohnungsbezeichnung ist bereits anderweitig vergeben.')
+    added=0;linked=0
+    for address in addresses:
+        if address not in houses:
+            cur=c.execute("INSERT INTO property_units(code,house,kind,note,created) VALUES(?,?,'house',?,?)",(address,address,'Gebaeude aus vorhandener Hausstruktur; keine Eigentums- oder Kostenzuordnung.',now()))
+            houses[address]={'id':cur.lastrowid};added+=1
+    for number,(address,definition) in expected.items():
+        if number not in units:
+            c.execute("INSERT INTO property_units(code,house,floor,position,kind,parent_id,note,created,unit_number) VALUES(?,?,?,?,'unit',?,?,?,?)",(definition['label'],address,definition['floor'],definition['position'],houses[address]['id'],'Struktur aus vorhandener Liste; Eigentumszuordnung und Einzelbetraege getrennt pruefen.',now(),number));added+=1
+        else:
+            row=units[number]
+            if row['parent_id'] is None or row['unit_number'] is None:
+                c.execute('UPDATE property_units SET parent_id=COALESCE(parent_id,?),unit_number=COALESCE(unit_number,?) WHERE id=?',(houses[address]['id'],number,row['id']));linked+=1
+    return {'status':'ready','houses':9,'units':72,'added':added,'linked':linked,'reason':'Nur Struktur; keine neuen Eigentuemer, Betraege, Konten oder Freigaben.'}
+
+
 def install_housing(app,db,auth,audit,now,preview):
     with db() as c:
         if 'parent_id' not in {r[1] for r in c.execute('PRAGMA table_info(property_units)')}:
@@ -35,6 +83,13 @@ CREATE TABLE IF NOT EXISTS property_financials(id INTEGER PRIMARY KEY,unit_id IN
             for house in layout:
                 for unit in house['units']:
                     c.execute("INSERT INTO property_units(code,house,floor,position,kind,parent_id,note,created,unit_number) VALUES(?,?,?,?,'unit',?,?,?,?)",(unit['label'],house['address'],unit['floor'],unit['position'],houses[house['address']],'Struktur aus vorhandener Liste; Eigentümerzuordnung und Einzelbeträge getrennt zu prüfen.',now(),unit.get('unit_number')))
+
+    def ensure_layout(c,user):
+        if preview or user['role']!='admin':return None
+        status=ensure_source_hierarchy(c,layout,now)
+        if status.get('added') or status.get('linked'):audit(c,'housing_structure_completed',f"9 Haeuser; 72 Wohnungen; {status.get('added',0)} neue Strukturakten; {status.get('linked',0)} fehlende Strukturverknuepfungen ergaenzt. Nutzdaten unveraendert.")
+        return status
+    app.extensions['ensure_housing_layout']=ensure_layout
 
     def promote_documents(c,user):
         # Nur lokales privates Übergabepaket, niemals aus der öffentlichen Vorschau laden.

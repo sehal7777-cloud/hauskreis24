@@ -6,11 +6,15 @@ Deutschsprachiges Eigentümerportal mit geschütztem Zugang, Dokumentenverwaltun
 
 > **Keine privaten Dateien auf GitHub hochladen.** Dieses Paket enthält keine Eigentümerliste, persönlichen Originale, Datenbanken, produktiven Konten oder Zugangsschlüssel. Bereinigte, ausdrücklich freigegebene WEG-Gesamtdaten und die Haus-/Wohnungsstruktur sind enthalten. Ein **privates Repository** wird trotzdem empfohlen. Die vertraulichen `Hauskreis-…-PRIVAT.zip`-Pakete gehören weder ins Repository noch in Releases oder Issues.
 
+## Neues Premium-Update
+
+Themenchat mit Papierflieger-Sendetaste, drei einheitliche Anmeldeeingänge und ein serverseitig auf PDF-Rechnungen beschränktes Hausverwaltungsportal. Unter **Dokumente → Rechnungsprüfung** werden Belege manuell Jahreskostenpositionen zugeordnet, ohne Kosten doppelt zu buchen. Maßgebliche Anleitung: **[PREMIUM-PORTALE-UND-RECHNUNGEN.md](PREMIUM-PORTALE-UND-RECHNUNGEN.md)**. Keine Live-Bereitstellung durch dieses Paket.
+
 ## Funktionen
 
 - Adminzugang mit Passwort + E-Mail-Einmalcode; geprüfte Eigentümerfreigabe statt offener Namensregistrierung.
 - Persönlich übergebene Einmal-Aktivierung für Eigentümer ohne E-Mail: 72 Stunden, fünf Versuche, einmalig. Danach bewusster Passwort-Sonderzugang ohne E-Mail-Zweitfaktor. Kein solcher Sonderweg für Admin/Verwaltung.
-- Gemeinschaftsuploads für alle zugelassenen Rollen. Andere dürfen nur ihre eigenen Uploads löschen; nur Admin darf fremde Uploads löschen oder Dokumentangaben ändern.
+- Eigentümer dürfen eigene Unterlagen nach ihren Freigaben hochladen und löschen. Hausverwaltung ausschließlich PDF-Rechnungseingang und eigener Einreichungsstatus, keine Löschung oder anderen Bereiche. Nur Admin darf fremde Uploads löschen oder Dokumentangaben ändern.
 - SHA-256-Dublettenprüfung über Dateinamen/Konten hinweg, auch bei parallelen Uploads.
 - Persönliche Wohnungsunterlagen separat geschützt, keine pauschale Freigabe an die Gemeinschaft.
 - 9 Gebäude / 72 Wohnungen als Struktur, getrennt von Eigentümerzuordnungen und Stimmrechten.

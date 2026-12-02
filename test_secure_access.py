@@ -62,7 +62,7 @@ class SecureAccessTest(unittest.TestCase):
     def test_09_management_limited(self):
         self.login('management@example.test');d=self.get('/api/state').json;self.assertFalse(d['property']['financials']);self.assertFalse(d['owners']);self.assertFalse(d['comparison']['values'])
         self.assertEqual(self.get('/api/admin/access').status_code,403);self.assertEqual(self.get('/api/property/units/2/report').status_code,403)
-        r=self.c.post('/api/documents',data={'file':(io.BytesIO(b'%PDF-1.4\nTEST'),'invoice.pdf'),'audience':'all','category':'invoice','document_year':'2024','privacy_checked':'on'},headers={'X-CSRF-Token':self.csrf},base_url='https://localhost');self.assertEqual(r.status_code,200,r.json)
+        r=self.c.post('/api/documents',data={'file':(io.BytesIO(__import__('test_support').synthetic_pdf()),'invoice.pdf'),'audience':'all','category':'invoice','document_year':'2024','privacy_checked':'on'},headers={'X-CSRF-Token':self.csrf},base_url='https://localhost');self.assertEqual(r.status_code,200,r.json)
         r=self.c.post('/api/documents',data={'file':(io.BytesIO(b'%PDF-1.4\nTEST'),'private.pdf'),'audience':'unit','unit_id':'2','category':'personal_plan','document_year':'2027','privacy_checked':'on'},headers={'X-CSRF-Token':self.csrf},base_url='https://localhost');self.assertEqual(r.status_code,403)
     def test_10_personal_data_not_global_and_csrf(self):
         self.login('member@example.test');d=self.get('/api/state').json;self.assertTrue(all(u['owner_id']==1 for u in d['property']['units']));self.assertFalse(d['property']['financials']);self.assertEqual(self.get('/api/property/units/2/report').status_code,403)

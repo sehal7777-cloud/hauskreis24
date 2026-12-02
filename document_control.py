@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS document_removals(stored TEXT PRIMARY KEY,sha256 TEXT
             for r in c.execute('SELECT entry_key FROM evidence_reviews WHERE document_id=?',(did,)).fetchall():
                 c.execute("INSERT INTO evidence_history(entry_key,details,created,user_id) VALUES(?,?,?,?)",(r['entry_key'],json.dumps({'action':'document_deleted','document_id':did,'status':'missing'}),now(),request.user['id']))
             c.execute("UPDATE evidence_reviews SET document_id=NULL,invoice_cents=NULL,status='missing',note='Verknüpfte Datei wurde gelöscht; erneute Belegprüfung erforderlich.',updated=?,user_id=? WHERE document_id=?",(now(),request.user['id'],did))
+            c.execute('DELETE FROM invoice_checks WHERE document_id=?',(did,));c.execute('DELETE FROM invoice_intake WHERE document_id=?',(did,))
             c.execute('DELETE FROM document_fingerprints WHERE document_id=? OR sha256=?',(did,sha));c.execute('DELETE FROM documents WHERE id=?',(did,))
             audit(c,'document_deleted',f'Dokument {did}; Inhalt entfernt; durch berechtigtes Konto {request.user["id"]}')
         # Tombstone verhindert erneuten automatischen Import aus dem privaten Manifest.

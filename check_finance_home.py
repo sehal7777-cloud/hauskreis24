@@ -2,7 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 import tempfile
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from test_pdf_import import ImportTests,PLAN,make_pdf,app,db
 ImportTests.setUpClass();fixture=ImportTests();fixture.setUp();client=fixture.c
 Path('artifacts').mkdir(exist_ok=True)
@@ -27,14 +27,14 @@ with tempfile.TemporaryDirectory() as temp,sync_playwright() as p:
     pg.locator('#pdf-cost-confirm').wait_for()
     pg.locator('#pdf-cost-confirm [name=community]').check();pg.locator('#pdf-cost-confirm [name=reviewed]').check();pg.locator('#pdf-cost-confirm button[type=submit]').click();pg.locator('#pdf-cost-confirm').wait_for(state='detached')
     pg.locator('.finance-kpis').wait_for();assert pg.evaluate('page')=='general';assert pg.evaluate('financeYear')==2027
-    assert '700,00' in pg.locator('.finance-kpis').inner_text()
+    expect(pg.locator('.finance-kpis')).to_contain_text('700,00')
     with db() as c:
         assert c.execute('SELECT count(*) FROM property_financials').fetchone()[0]==0
         assert c.execute('SELECT count(*) FROM documents').fetchone()[0]==2
     pg.locator('[data-finance-kind=actual]').click();assert '371.731,26' in pg.locator('.finance-kpis').inner_text()
     # Auch die bereits vorher abgelegte Datei ist vorne als offener Import sichtbar.
     pg.locator('.finance-pending summary').click();pg.locator(f'[data-finance-review="{fixture.did}"]').click();pg.locator('#pdf-cost-confirm').wait_for()
-    pg.locator('#pdf-cost-confirm [name=community]').check();pg.locator('#pdf-cost-confirm [name=reviewed]').check();pg.locator('#pdf-cost-confirm button[type=submit]').click();pg.locator('#pdf-cost-confirm').wait_for(state='detached');pg.locator('.finance-kpis').wait_for();assert '1.080,00' in pg.locator('.finance-kpis').inner_text()
+    pg.locator('#pdf-cost-confirm [name=community]').check();pg.locator('#pdf-cost-confirm [name=reviewed]').check();pg.locator('#pdf-cost-confirm button[type=submit]').click();pg.locator('#pdf-cost-confirm').wait_for(state='detached');pg.locator('.finance-kpis').wait_for();expect(pg.locator('.finance-kpis')).to_contain_text('1.080,00')
     for width in [320,360,390,430,768]:
         pg.set_viewport_size({'width':width,'height':844});assert not pg.evaluate('document.documentElement.scrollWidth>innerWidth'),width
     pg.set_viewport_size({'width':390,'height':844});pg.screenshot(path='artifacts/finanzstart-mobil-synthetisch.png',full_page=True)

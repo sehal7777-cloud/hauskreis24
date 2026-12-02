@@ -1,3 +1,5 @@
+> **Neuestes Update:** Für die drei Anmeldeeingänge, den Themenchat und die jetzt strengere Hausverwaltungsrolle gilt zuerst `PREMIUM-PORTALE-UND-RECHNUNGEN.md`. Ältere Demo-Beschreibungen unten sind historische Hinweise.
+
 > **Aktueller Produktivstand:** `DEPLOYMENT-START.md` ist für die neue geschützte Installation maßgeblich. Login zuerst, geprüfte E-Mail + OTP, eingeschränkte Verwaltungsrolle und Belegprüfung. Die weiter unten beschriebene öffentliche Demo ist strikt vom echten Datenbestand getrennt.
 
 # Willkommen bei Hauskreis
@@ -92,4 +94,4 @@ Der geprüfte Wirtschaftsplan 2026 ist nun zusätzlich verfügbar. Jahresauswahl
 
 ## Adminrechte, eigene Uploads und persönliche Einmalfreigabe
 
-Aktualisiert: Alle freigeschalteten Eigentümer und die Verwaltung dürfen Gemeinschaftsdateien hochladen und eigene Uploads löschen. Nur der Admin darf fremde Uploads löschen, Namen/Jahr korrigieren und gemeinsame Prüfstände/Zuordnungen ändern. Identische Dateien werden per Inhaltsprüfsumme abgewiesen. Geprüfte Eigentümer ohne E-Mail erhalten einen persönlich übergebenen Einmal-Aktivierungscode; Admin bleibt Passwort + E-Mail-OTP. Anleitung und Sicherheitsgrenzen: `ADMIN-ZUGANG-UND-DATEIRECHTE.md`.
+Aktueller Stand: Eigentümer dürfen Gemeinschaftsdateien und eigene Unterlagen nach ihren Rechten hochladen und eigene Uploads löschen. Die Hausverwaltung hat ausschließlich den PDF-Rechnungseingang mit eigenem Status; keine Löschung und keine anderen Bereiche. Siehe `PREMIUM-PORTALE-UND-RECHNUNGEN.md`. Nur der Admin darf fremde Uploads löschen, Namen/Jahr korrigieren und gemeinsame Prüfstände/Zuordnungen ändern. Identische Dateien werden per Inhaltsprüfsumme abgewiesen. Geprüfte Eigentümer ohne E-Mail erhalten einen persönlich übergebenen Einmal-Aktivierungscode; Admin bleibt Passwort + E-Mail-OTP. Anleitung und Sicherheitsgrenzen: `ADMIN-ZUGANG-UND-DATEIRECHTE.md`.

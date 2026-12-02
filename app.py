@@ -1,4 +1,4 @@
-import os, sqlite3, secrets, hashlib, json, io, smtplib, time
+import re, os, sqlite3, secrets, hashlib, json, io, smtplib, time
 from datetime import datetime, timezone, timedelta
 from functools import wraps
 from contextlib import contextmanager
@@ -63,6 +63,8 @@ CREATE TABLE IF NOT EXISTS resets(id INTEGER PRIMARY KEY,user_id INTEGER NOT NUL
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,user_id INTEGER,action TEXT NOT NULL,detail TEXT NOT NULL,created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,until_ts REAL NOT NULL);
 ''')
+        if 'client_nonce' not in {r[1] for r in c.execute('PRAGMA table_info(comments)')}:c.execute('ALTER TABLE comments ADD COLUMN client_nonce TEXT')
+        c.execute('CREATE UNIQUE INDEX IF NOT EXISTS comments_client_nonce ON comments(user_id,client_nonce) WHERE client_nonce IS NOT NULL')
         for k,v in {'name':'WEG · Dresdener Straße / Friedrichstraße','address':'Dresdener Straße / Friedrichstraße','units':'72','expected_owners':'67'}.items(): c.execute('INSERT OR IGNORE INTO settings VALUES(?,?)',(k,v))
         if PREVIEW and not c.execute('SELECT id FROM users LIMIT 1').fetchone(): seed(c)
 
@@ -127,6 +129,7 @@ def auth(admin=False):
                 with db() as c:
                     if not app.extensions['access_check'](c,u):return jsonify(error='Sitzung abgelaufen oder Zugang widerrufen. Bitte erneut anmelden.'),401
             if not u['approved']: return jsonify(error='Dein Konto wartet auf Freigabe durch den Administrator.'),403
+            if u['role']=='management' and not ((request.method=='GET' and (request.path=='/api/state' or re.fullmatch(r'/api/documents/[0-9]+/(view|download)',request.path))) or (request.method=='POST' and request.path=='/api/documents')):abort(403,description='Hausverwaltung: ausschließlich PDF-Rechnungseingang und eigener Belegstatus. Keine weiteren Bearbeitungsrechte.')
             if admin and u['role'] not in (['admin','management'] if admin=='manage' else ['admin']): abort(403)
             request.user=dict(u); return fn(*a,**kw)
         return wrapped
@@ -176,6 +179,7 @@ def login():
     j=fields('email','password'); limited('login:'+j['email'].lower())
     with db() as c: u=c.execute('SELECT * FROM users WHERE email=?',(j['email'].strip().lower(),)).fetchone()
     if not u or not check_password_hash(u['password'],j['password']): return jsonify(error='E-Mail oder Passwort ist nicht korrekt.'),400
+    if j.get('portal') is not None and {'owner':'member','management':'management','admin':'admin'}.get(j['portal'])!=u['role']:return jsonify(error='Anmeldung für diesen Eingang nicht möglich. Bitte den passenden Zugang wählen.'),400
     session.clear(); session['uid']=u['id']; session['csrf']=secrets.token_urlsafe(32); session.permanent=True; session['credential']=hashlib.sha256(u['password'].encode()).hexdigest()
     return jsonify(ok=True)
 
@@ -244,7 +248,13 @@ def poll_data(c,p,u):
 @auth()
 def state():
     u=request.user
+    if u['role']=='management':
+        with db() as c:
+            docs=[d for d in rows(c,'SELECT * FROM documents ORDER BY id DESC') if visible(d,u)]
+            hub=app.extensions['invoice_state'](c,u)
+        return jsonify(polls=[],topics=[],documents=docs,members=[],owners=[],audit=[],verified=0,property={'units':[],'records':[],'allocations':[],'statements':[],'financials':[]},general=None,comparison={'values':[]},evidence={'entries':[]},finance_documents=[],housing_structure=None,invoice_hub=hub)
     with db() as c:
+        housing_structure=app.extensions['ensure_housing_layout'](c,u) if app.extensions.get('ensure_housing_layout') else None
         if app.extensions.get('promote_private_documents'):app.extensions['promote_private_documents'](c,u)
         polls=[poll_data(c,p,u) for p in c.execute('SELECT * FROM polls ORDER BY id DESC')]
         topics=rows(c,'SELECT t.*,u.name,(SELECT COUNT(*) FROM comments WHERE topic_id=t.id) AS replies FROM topics t JOIN users u ON t.user_id=u.id ORDER BY t.id DESC')
@@ -258,7 +268,8 @@ def state():
         compare_context=comparison_context(c,u,prop,docs,general_state())
         finance_documents=[dict(r) for r in c.execute("SELECT d.id,MAX(h.created) AS confirmed_at,MAX(h.year) AS imported_year FROM documents d LEFT JOIN pdf_import_history h ON h.document_id=d.id GROUP BY d.id")] if u['role']=='admin' else []
         evidence=app.extensions['evidence_state'](c,u) if app.extensions.get('evidence_state') else None
-    return jsonify(polls=polls,topics=topics,documents=docs,members=members,owners=owners,audit=logs,verified=n,property=prop,general=general_state(),comparison=compare_context,evidence=evidence,finance_documents=finance_documents)
+        invoice_hub=app.extensions['invoice_state'](c,u)
+    return jsonify(polls=polls,topics=topics,documents=docs,members=members,owners=owners,audit=logs,verified=n,property=prop,general=general_state(),comparison=compare_context,evidence=evidence,finance_documents=finance_documents,housing_structure=housing_structure,invoice_hub=invoice_hub)
 
 @app.post('/api/polls')
 @auth(True)
@@ -348,13 +359,18 @@ def receipt(pid):
     blocks=[('', 'VORSCHAU · FIKTIVE DATEN' if PREVIEW else 'Persönliche Stimmerklärung'),('Antrag',p['title']+'\n'+p['body']),('Erklärung',v['declaration']),('Nachweis',f'Verfahren HK-{pid:04d} · Stimme {v["id"]}\nZeitpunkt: {v["created"]} (UTC)\nAntrag SHA-256: '+hashlib.sha256(p['body'].encode()).hexdigest()),('Hinweis','Diese speicherbare Erklärung bestätigt ausschließlich die in der App hinterlegte Stimmabgabe, nicht die Rechtswirksamkeit eines Beschlusses.')]
     return send_file(pdf_doc('Ihre Stimmerklärung',blocks),mimetype='application/pdf',as_attachment=True,download_name=f'Stimmerklaerung-{pid}.pdf')
 
+@app.get('/api/topics')
+@auth()
+def topic_list():
+    with db() as c:return jsonify(topics=rows(c,'SELECT t.*,u.name,(SELECT COUNT(*) FROM comments WHERE topic_id=t.id) AS replies FROM topics t JOIN users u ON t.user_id=u.id ORDER BY t.id DESC'))
+
 @app.post('/api/topics')
 @auth()
 def topic_create():
     j=fields('title','body')
     if len(j['title'])>180 or len(j['body'])>12000: abort(400,description='Beitrag zu lang.')
-    with db() as c: c.execute('INSERT INTO topics(title,body,user_id,created) VALUES(?,?,?,?)',(j['title'].strip(),j['body'].strip(),request.user['id'],now())); audit(c,'topic_created',j['title'])
-    return jsonify(ok=True)
+    with db() as c: cur=c.execute('INSERT INTO topics(title,body,user_id,created) VALUES(?,?,?,?)',(j['title'].strip(),j['body'].strip(),request.user['id'],now())); audit(c,'topic_created',j['title'])
+    return jsonify(ok=True,id=cur.lastrowid)
 
 @app.get('/api/topics/<int:tid>')
 @auth()
@@ -370,9 +386,31 @@ def topic_get(tid):
 def comment(tid):
     j=fields('body')
     if len(j['body'])>10000: abort(400,description='Kommentar zu lang.')
+    nonce=j.get('client_nonce')
+    if nonce is not None and (not isinstance(nonce,str) or not re.fullmatch(r'[A-Za-z0-9_-]{12,100}',nonce)):abort(400,description='Ungueltige Nachrichtenkennung.')
     with db() as c:
+        c.execute('BEGIN IMMEDIATE')
         if not c.execute('SELECT id FROM topics WHERE id=?',(tid,)).fetchone(): abort(404)
-        c.execute('INSERT INTO comments(topic_id,body,user_id,created) VALUES(?,?,?,?)',(tid,j['body'].strip(),request.user['id'],now())); audit(c,'comment_created',str(tid))
+        if nonce:
+            old=c.execute('SELECT id,body,topic_id FROM comments WHERE user_id=? AND client_nonce=?',(request.user['id'],nonce)).fetchone()
+            if old:
+                if old['body']!=j['body'].strip() or old['topic_id']!=tid:abort(409,description='Nachrichtenkennung bereits anders verwendet.')
+                return jsonify(ok=True,id=old['id'],duplicate=True)
+        cur=c.execute('INSERT INTO comments(topic_id,body,user_id,created,client_nonce) VALUES(?,?,?,?,?)',(tid,j['body'].strip(),request.user['id'],now(),nonce)); audit(c,'comment_created',str(tid))
+    return jsonify(ok=True,id=cur.lastrowid)
+
+@app.post('/api/topics/<int:tid>/delete')
+@auth()
+def topic_delete(tid):
+    if (request.get_json(silent=True) or {}).get('confirm') is not True:abort(400,description='Thema und Antworten ausdruecklich zum Loeschen bestaetigen.')
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        topic=c.execute('SELECT user_id FROM topics WHERE id=?',(tid,)).fetchone()
+        if not topic:abort(404)
+        if request.user['role']!='admin' and topic['user_id']!=request.user['id']:abort(403,description='Nur eigene Themen oder als Administrator loeschen.')
+        count=c.execute('SELECT count(*) FROM comments WHERE topic_id=?',(tid,)).fetchone()[0]
+        c.execute('DELETE FROM comments WHERE topic_id=?',(tid,));c.execute('DELETE FROM topics WHERE id=?',(tid,))
+        audit(c,'topic_deleted',f'Thema {tid}; {count} Antworten entfernt; keine Nachrichtentexte im Loeschprotokoll.')
     return jsonify(ok=True)
 
 def visible(d,u): return property_document_access(d,u)
@@ -388,6 +426,7 @@ def upload():
     head=f.stream.read(12);f.stream.seek(0);suffix=Path(name).suffix.lower()
     signatures={'.pdf':b'%PDF-','.png':b'\x89PNG\r\n\x1a\n','.jpg':b'\xff\xd8\xff','.jpeg':b'\xff\xd8\xff','.xlsx':b'PK\x03\x04','.docx':b'PK\x03\x04'}
     if suffix in signatures and not head.startswith(signatures[suffix]):abort(400,description='Dateiinhalt passt nicht zum angegebenen Dateityp.')
+    intake=app.extensions['invoice_upload_validate'](f)
     if request.user['role']=='management' and request.form.get('privacy_checked')!='on':abort(400,description='Gemeinschaftsfreigabe und Schwärzungen bitte bestätigen.')
     try: recipients=[int(x) for x in json.loads(request.form.get('recipients','[]'))]
     except (ValueError,TypeError): abort(400,description='Ungültige Empfänger.')
@@ -405,7 +444,8 @@ def upload():
         if not set(recipients).issubset(ids): abort(400,description='Unbekannte Empfänger.')
         stored=secrets.token_hex(24)+Path(name).suffix.lower(); f.save(UPLOAD/stored)
         cur=c.execute('INSERT INTO documents(name,stored,size,audience,recipients,created,user_id,unit_id,record_id,document_year,category) VALUES(?,?,?,?,?,?,?,?,?,?,?)',(name,stored,(UPLOAD/stored).stat().st_size,audience,json.dumps(recipients),now(),request.user['id'],unit_id,record_id,document_year,category));c.execute('INSERT INTO document_fingerprints VALUES(?,?)',(sha,cur.lastrowid)); audit(c,'document_shared',name+' / '+audience)
-    return jsonify(ok=True,id=cur.lastrowid,needs_finance_review=Path(name).suffix.lower()=='.pdf')
+        if intake is not None:c.execute('INSERT INTO invoice_intake(document_id,amount_cents,supplier,reference) VALUES(?,?,?,?)',(cur.lastrowid,*intake))
+    return jsonify(ok=True,id=cur.lastrowid,needs_finance_review=Path(name).suffix.lower()=='.pdf' and category!='invoice',invoice=category=='invoice')
 
 @app.get('/api/documents/<int:did>/download')
 @auth()
@@ -505,6 +545,9 @@ install_secure_access(app,db,auth,audit,now,PREVIEW)
 
 from evidence_module import install_evidence
 install_evidence(app,db,auth,audit,now,DATA,property_document_access)
+
+from invoice_portal import install_invoice_portal
+install_invoice_portal(app,db,auth,audit,now,general_state,property_document_access)
 
 from legal_module import install_legal
 install_legal(app)

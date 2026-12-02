@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
     def document_access(d,user):
         d=dict(d)
         if user['role']=='admin':return True
+        if user['role']=='management':return d['user_id']==user['id'] and d['audience']=='all' and d.get('unit_id') is None and d.get('category')=='invoice' and str(d['name']).lower().endswith('.pdf')
         if d.get('unit_id') is not None:
             if user['role']=='management':
                 with db() as c:unit=c.execute('SELECT kind FROM property_units WHERE id=?',(d['unit_id'],)).fetchone()
