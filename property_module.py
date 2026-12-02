@@ -203,6 +203,7 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
             allocations=[a for a in p['allocations'] if a['unit_id']==uid and a['reviewed'] and a['record_id'] in common]
             statements=[s for s in p['statements'] if s['unit_id']==uid and (year is None or s['year']==year)]
             docs=[dict(d) for d in c.execute('SELECT * FROM documents WHERE unit_id=?',(uid,)) if document_access(d,request.user) and (year is None or d['document_year']==year)]
+            docs=app.extensions['personal_plan_filter'](c,docs)
             audit(c,'unit_report_export',f'Wohnung {uid}, Jahr {rawyear}')
         direct=sum(r['invoiced_cents'] or 0 for r in own) if any(r['invoiced_cents'] is not None for r in own) else None;shared=sum(a['amount_cents'] for a in allocations) if allocations else None
         subtotal=(direct or 0)+(shared or 0) if direct is not None or shared is not None else None

@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS pdf_import_history(id INTEGER PRIMARY KEY,document_id
         fail_preview()
         with db() as c:
             d=c.execute('SELECT * FROM documents WHERE id=?',(did,)).fetchone()
+            app.extensions['personal_plan_require_active'](c,d)
             if not d:abort(404)
             d=dict(d)
         path=docpath(d);sha=digest(path)
@@ -80,6 +81,7 @@ CREATE TABLE IF NOT EXISTS pdf_import_history(id INTEGER PRIMARY KEY,document_id
             if not draft or draft['used'] or draft['expires']<time.time():abort(409,description='Pruefansicht abgelaufen oder bereits uebernommen. Bitte erneut auswerten.')
             if snapshot(c)!=draft['snapshot']:abort(409,description='Finanzwerte wurden inzwischen geaendert. Bitte neue Pruefansicht oeffnen.')
             d=c.execute('SELECT * FROM documents WHERE id=?',(did,)).fetchone()
+            app.extensions['personal_plan_require_active'](c,d)
             if not d or digest(docpath(d))!=draft['sha256']:abort(409,description='Quelldokument fehlt oder wurde geaendert.')
             p=json.loads(draft['payload']);unit=p.get('unit');targets=[]
             if j.get('community') is True:targets.append(('weg',0,'total'))

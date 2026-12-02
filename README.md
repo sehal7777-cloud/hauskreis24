@@ -6,6 +6,10 @@ Deutschsprachiges Eigentümerportal mit geschütztem Zugang, Dokumentenverwaltun
 
 > **Keine privaten Dateien auf GitHub hochladen.** Dieses Paket enthält keine Eigentümerliste, persönlichen Originale, Datenbanken, produktiven Konten oder Zugangsschlüssel. Bereinigte, ausdrücklich freigegebene WEG-Gesamtdaten und die Haus-/Wohnungsstruktur sind enthalten. Ein **privates Repository** wird trotzdem empfohlen. Die vertraulichen `Hauskreis-…-PRIVAT.zip`-Pakete gehören weder ins Repository noch in Releases oder Issues.
 
+## Neu: eigener Wirtschaftsplan je Wohnung und Jahr
+
+Eigentümer laden ihre eigene PDF mit ausdrücklich gewähltem Planjahr hoch. Gleiche Wohnung und gleiches Jahr: bestehende Fassung erst nach Vorschau und zusätzlicher Bestätigung ersetzen; andere Jahrgänge behalten. Ersetzte Dateien bleiben geschützt im Fassungsarchiv. Ohne eigenen Plan ist die persönliche Anzeige vorläufig; Upload und geprüfte Zahlenübernahme bleiben getrennt. **[Anleitung ohne Terminal](EIGENER-WIRTSCHAFTSPLAN-JE-JAHR.md)**. Kein Live-Upload oder Deployment durch diese Lieferung.
+
 ## Neu: CSV hochladen und passende Eigentümer gemeinsam freigeben
 
 Unter Zugangsschutz gibt es einen direkten CSV-Upload. Automatisch vorhandene Parteien zuordnen, E-Mail-Adressen übernehmen, eine gemeinsame Vorschau prüfen und alle passenden Zugänge mit einem Klick freigeben. Passende bestehende Konten werden aktiviert, keine neuen Konten oder Stimmrechte erzeugt. Unklare Fälle bleiben mit Grund zur Einzelprüfung; normale Anmeldung mit E-Mail-Code bleibt erhalten. **[Anleitung ohne Terminal](CSV-SAMMELFREIGABE.md)**. Private CSV nicht ins Repository laden.

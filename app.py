@@ -253,6 +253,7 @@ def state():
     if u['role']=='management':
         with db() as c:
             docs=[d for d in rows(c,'SELECT * FROM documents ORDER BY id DESC') if visible(d,u)]
+            docs=app.extensions['personal_plan_filter'](c,docs)
             hub=app.extensions['invoice_state'](c,u)
         return jsonify(polls=[],topics=[],documents=docs,members=[],owners=[],audit=[],verified=0,property={'units':[],'records':[],'allocations':[],'statements':[],'financials':[]},general=None,comparison={'values':[]},evidence={'entries':[]},finance_documents=[],housing_structure=None,invoice_hub=hub)
     with db() as c:
@@ -261,6 +262,7 @@ def state():
         polls=[poll_data(c,p,u) for p in c.execute('SELECT * FROM polls ORDER BY id DESC')]
         topics=rows(c,'SELECT t.*,u.name,(SELECT COUNT(*) FROM comments WHERE topic_id=t.id) AS replies FROM topics t JOIN users u ON t.user_id=u.id ORDER BY t.id DESC')
         docs=[d for d in rows(c,'SELECT * FROM documents ORDER BY id DESC') if visible(d,u)]
+        docs=app.extensions['personal_plan_filter'](c,docs)
         members=rows(c,'SELECT id,name,email,address,role,approved,owner_id,can_vote,created FROM users ORDER BY approved,name') if u['role']=='admin' else rows(c,'SELECT id,name,role FROM users WHERE approved=1 ORDER BY name')
         owners=rows(c,'SELECT * FROM owners WHERE id NOT IN (SELECT owner_id FROM retired_owners) ORDER BY id') if u['role']=='admin' else []
         logs=rows(c,'SELECT a.*,u.name FROM audit a LEFT JOIN users u ON a.user_id=u.id ORDER BY a.id DESC LIMIT 80') if u['role']=='admin' else []
@@ -438,6 +440,7 @@ def upload():
     with db() as c:
         c.execute('BEGIN IMMEDIATE')
         unit_id,record_id,document_year,category,audience,recipients=property_upload_metadata(c,audience,recipients)
+        app.extensions['personal_plan_upload_guard'](c,unit_id,document_year,category,f)
         if audience=='all' and request.form.get('privacy_checked')!='on':abort(400,description='Gemeinschaftsfreigabe und erforderliche Schwärzungen bitte bestätigen. Keine persönlichen Angaben öffentlich teilen.')
         if request.user['role']=='member' and audience=='selected':abort(403)
         sha=hashlib.sha256(f.read()).hexdigest();f.stream.seek(0)
@@ -561,6 +564,9 @@ install_waste(app,auth)
 
 from mailbox_module import install_mailboxes
 install_mailboxes(app,db,auth,audit,now,PREVIEW,limited)
+
+from personal_plan_module import install_personal_plans
+install_personal_plans(app,db,auth,audit,now,PREVIEW,limited,UPLOAD,property_document_access)
 
 from access_csv_module import install_access_csv
 install_access_csv(app,db,auth,audit,now,PREVIEW,limited)

@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS document_removals(stored TEXT PRIMARY KEY,sha256 TEXT
             if not d:abort(404)
             if request.user['role']!='admin' and d['user_id']!=request.user['id']:abort(403)
             if (request.get_json(silent=True) or {}).get('confirm') is not True:abort(400,description='Löschung ausdrücklich bestätigen.')
+            app.extensions['personal_plan_retire_source'](c,d)
             path=upload_dir/d['stored'];sha=hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ''
             c.execute('INSERT OR REPLACE INTO document_removals VALUES(?,?,?,?)',(d['stored'],sha,now(),request.user['id']))
             # Abgleich nach Entfernen einer Rechnung nicht fälschlich als bestätigt stehenlassen.
@@ -52,6 +53,8 @@ CREATE TABLE IF NOT EXISTS document_removals(stored TEXT PRIMARY KEY,sha256 TEXT
         with db() as c:
             d=c.execute('SELECT * FROM documents WHERE id=?',(did,)).fetchone()
             if not d:abort(404)
+            app.extensions['personal_plan_edit_guard'](c,d,year)
+            if d['category']=='personal_plan' and d['document_year']!=year:app.extensions['personal_plan_retire_source'](c,d)
             if Path(name).suffix.lower()!=Path(d['stored']).suffix.lower():abort(400,description='Dateiendung darf nicht geändert werden.')
             if d['category'] in ['annual','personal_plan'] and year is None:abort(400,description='Persönliche Abrechnung benötigt ein Jahr.')
             c.execute('UPDATE documents SET name=?,document_year=? WHERE id=?',(name.strip(),year,did));audit(c,'document_metadata_edited',f'Dokument {did}; Name/Jahr korrigiert; Originalinhalt unverändert')
