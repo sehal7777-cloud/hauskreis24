@@ -1,3 +1,5 @@
+> **Railway Hobby / HTTPS-Mail:** Die bisherigen SMTP-Hinweise gelten nur fuer SMTP-faehiges Hosting. Auf Railway Hobby `MAILVERSAND-RESEND.md` verwenden. Gmail kann Empfangspostfach bleiben, ist aber nicht der SMTP-Transport.
+
 > **GitHub-Paket:** Dieses Repository ist flach aufgebaut (Dockerfile im Hauptverzeichnis). Private Daten sind NICHT enthalten. Für Startbefehle und die geänderten Compose-Pfade gilt zuerst `README.md`. Historische Hinweise auf ein äußeres Deployment-Verzeichnis mit `hauskreis/` beziehen sich auf das getrennte private Übergabepaket.
 
 # Hauskreis – geschütztes Deployment vorbereiten

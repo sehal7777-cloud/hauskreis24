@@ -67,7 +67,7 @@ python scripts/check_repository.py
 python scripts/run_tests.py
 ```
 
-**Nicht `unittest discover` verwenden:** Die Suiten initialisieren unterschiedliche temporäre App-Konfigurationen und laufen absichtlich in getrennten Prozessen. Der Runner startet alle neun Suiten; aktuell insgesamt **99 Tests**.
+**Nicht `unittest discover` verwenden:** Die Suiten initialisieren unterschiedliche temporäre App-Konfigurationen und laufen absichtlich in getrennten Prozessen. Der Runner startet alle zehn Suiten; aktuell insgesamt **115 Tests**.
 
 Optionaler synthetischer Browsercheck:
 
@@ -87,6 +87,10 @@ Unter **Actions** läuft bei Push auf `main`, Pull Requests oder manuellem Start
 
 Die Workflow-Datei benötigt keine produktiven Secrets und führt **keine Bereitstellung** durch. Die tatsächlichen GitHub-Actions-Ergebnisse entstehen erst nach dem Upload; der Docker-Build wurde in der ursprünglichen Arbeitsumgebung mangels Docker nicht lokal ausgeführt.
 
+## Railway-Volume: `/data/uploads` ohne Schreibrechte
+
+Bei `PermissionError: /data/uploads` siehe **[RAILWAY-VOLUME-FIX.md](RAILWAY-VOLUME-FIX.md)**. Der Docker-Entrypoint richtet nun beim Containerstart die Rechte im Daten-Volume ein und wechselt vor dem App-Import zu UID/GID 10001. `RAILWAY_RUN_UID=0` ermoeglicht nur diesen kurzen Startschritt; die Web-App laeuft danach eingeschraenkt. Volume/Schluessel nicht loeschen, kein `chmod 777`.
+
 ## 5. Geschützter Echtbetrieb
 
 **Nur nach Einrichtung/Abnahme von Hosting, HTTPS, SMTP, Datenschutz und Backups.**
@@ -94,7 +98,7 @@ Die Workflow-Datei benötigt keine produktiven Secrets und führt **keine Bereit
 1. Auf dem Server das Repository klonen.
 2. `.env.production.example` nach `.env` kopieren. `SECRET_KEY` mit einem eigenen zufälligen Wert setzen, z. B. lokal mit `openssl rand -hex 48`. Domain, SMTP und Betreiberangaben tatsächlich ausfüllen. Keine echten Werte committen oder im Chat posten.
 3. Den geschützten Ordner `private-data/` außerhalb der Git-Historie bereitstellen. Das separate private Datenpaket wird nur auf dem Server dort eingespielt, nicht auf GitHub. Kein produktiver Datenbestand in diesem Repository.
-4. Bei Linux-Bind-Mounts muss der Datenordner für den Containerbenutzer UID **10001** les-/schreibbar sein. Eigentümerschaft gezielt setzen, niemals pauschal `chmod 777` verwenden.
+4. Bei Linux-Bind-Mounts muss der Datenordner für den Containerbenutzer UID **10001** les-/schreibbar sein. Der neue Entrypoint korrigiert die Eigentümerschaft beim Start. Niemals pauschal `chmod 777` verwenden. Bei eigener Capabilities-Konfiguration die Hinweise in `RAILWAY-VOLUME-FIX.md` beachten.
 5. `docker compose -f compose.production.yaml build` und danach `docker compose -f compose.production.yaml up -d portal` ausführen. Port 3000 ist ausschließlich an Server-Loopback gebunden.
 6. Caddy auf dem Host mit eigener Domain und der Vorlage `Caddyfile.example` als HTTPS-Proxy konfigurieren. DNS, TLS, Firewall und `TRUST_PROXY=1` prüfen.
 7. Erstes Admin-Konto einmalig serverseitig anlegen, mit **deinen echten Angaben**:
@@ -130,3 +134,8 @@ Kein unabhängiger Penetrationstest, keine automatische Schwärzung, kein integr
 ## Lizenz
 
 Für den eigenen Projektcode wurde in diesem Paket bewusst **keine neue Open-Source-Lizenz festgelegt**. Das Hochladen auf GitHub erteilt nicht automatisch eine allgemeine Nutzungslizenz. Vor öffentlicher Weiterlizenzierung Rechte und gewünschte Lizenz klären. Vorhandene Drittanbieter-Lizenzhinweise bleiben erhalten.
+
+
+## Railway Hobby: Mailversand ohne SMTP
+
+Neu: **[Resend ueber HTTPS](MAILVERSAND-RESEND.md)** fuer Login-Codes, Aktivierungen, Passwort-Reset und den bestehenden Mail-Worker. Gmail kann weiterhin das Empfangspostfach sein; das Gmail-Passwort wird nicht benoetigt. Resend-Konto, verifizierte eigene Absenderdomain und geheim hinterlegter API-Key sind erforderlich. Kein echter Versand durch dieses Quellcodeupdate. Konfigurationsvariablen: `MAIL_PROVIDER=resend`, `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_SEND_ENABLED=1`; alte SMTP-Freigabe fuer diesen Betrieb auf `0` lassen. Kein Rueckfall auf SMTP bei HTTPS-Fehlern. Manuell angeforderter Test nur ueber `python manage.py test-mail --to "DEINE-ECHTE-EMPFANGSADRESSE"` in der laufenden Server-Console.

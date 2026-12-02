@@ -119,6 +119,66 @@ CREATE TABLE IF NOT EXISTS mail_items(id INTEGER PRIMARY KEY,batch_id TEXT NOT N
             c.execute('UPDATE contact_imports SET committed=1,rows_json=\'[]\' WHERE token=?',(j['token'],));audit(c,'owners_imported',f'{added} ungeprüfte Parteien angelegt, {skipped} bestehende übersprungen')
         return jsonify(ok=True,added=added,skipped=skipped)
 
+    # Getrennter Kontaktabgleich: niemals Benutzer-/Zugangstabellen aendern.
+    with db() as c:c.execute('CREATE TABLE IF NOT EXISTS contact_email_imports(token TEXT PRIMARY KEY,user_id INTEGER NOT NULL,payload TEXT NOT NULL,created REAL NOT NULL,used INTEGER NOT NULL DEFAULT 0)')
+
+    def email_import_rows():
+        if request.is_json:data=(request.get_json(silent=True) or {}).get('rows')
+        else:
+            f=request.files.get('file')
+            if not f:raise ValueError('Bitte private CSV-/JSON-Datei auswaehlen.')
+            raw=f.read(1_000_001)
+            if len(raw)>1_000_000:raise ValueError('Importdatei maximal 1 MB.')
+            text=raw.decode('utf-8-sig');data=json.loads(text) if (f.filename or '').lower().endswith('.json') else list(csv.DictReader(io.StringIO(text),delimiter=';'))
+        return normalize_rows(data)
+
+    @app.post('/api/admin/contacts/emails/preview')
+    @auth(True)
+    def email_import_preview():
+        if preview:abort(403,description='Private Kontakte nur in der geschuetzten Installation abgleichen.')
+        try:data=email_import_rows()
+        except (ValueError,UnicodeError,TypeError) as e:fail(e)
+        changes=[];unmatched=[];unchanged=0;missing=0
+        def namekey(label):return ' '.join(label.casefold().split())
+        with db() as c:
+            owners=[dict(r) for r in c.execute('SELECT * FROM owners')]
+            for row in data:
+                if not row['email']:missing+=1;continue
+                units=set(re.findall(r'254/\d{3}',row['units']))
+                found=[o for o in owners if o['source_key']==row['source_key']]
+                if not found and units:found=[o for o in owners if set(re.findall(r'254/\d{3}',o['units']))==units and namekey(o['label'])==namekey(row['label'])]
+                if len(found)!=1 or not units or set(re.findall(r'254/\d{3}',found[0]['units']))!=units or namekey(found[0]['label'])!=namekey(row['label']):
+                    unmatched.append({'label':row['label'],'units':row['units']});continue
+                o=found[0]
+                if o['email'].casefold()==row['email'].casefold():unchanged+=1;continue
+                changes.append({'id':o['id'],'label':o['label'],'units':o['units'],'source_key':o['source_key'],'old_email':o['email'],'new_email':row['email']})
+            if len({x['id'] for x in changes})!=len(changes):abort(400,description='Partei im E-Mail-Abgleich mehrfach enthalten.')
+            token=secrets.token_urlsafe(32)
+            c.execute('DELETE FROM contact_email_imports WHERE created<?',(time.time()-3600,))
+            c.execute('INSERT INTO contact_email_imports VALUES(?,?,?,?,0)',(token,request.user['id'],json.dumps(changes),time.time()))
+            audit(c,'owner_email_import_preview',f'{len(changes)} Kontaktadressen vorbereitet; kein Versand/keine Konten')
+        return jsonify(token=token,changes=changes,total=len(data),missing=missing,unchanged=unchanged,unmatched=unmatched,replacements=sum(bool(x['old_email']) for x in changes))
+
+    @app.post('/api/admin/contacts/emails/commit')
+    @auth(True)
+    def email_import_commit():
+        if preview:abort(403)
+        j=request.get_json(silent=True) or {}
+        if j.get('confirm') is not True:abort(400,description='E-Mail-Zuordnung ausdruecklich bestaetigen.')
+        with db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            draft=c.execute('SELECT * FROM contact_email_imports WHERE token=? AND user_id=?',(str(j.get('token','')),request.user['id'])).fetchone()
+            if not draft or draft['used'] or draft['created']<time.time()-1800:abort(409,description='Vorschau abgelaufen oder bereits verwendet; erneut pruefen.')
+            changes=json.loads(draft['payload'])
+            if any(x['old_email'] for x in changes) and j.get('replace_existing') is not True:abort(409,description='Abweichende vorhandene E-Mail-Adressen: Ersetzen gesondert bestaetigen oder abbrechen.')
+            for x in changes:
+                row=c.execute('SELECT * FROM owners WHERE id=?',(x['id'],)).fetchone()
+                if not row or any(row[k]!=x[k] for k in ['label','units','source_key']) or row['email']!=x['old_email']:abort(409,description='Eigentuemerdaten inzwischen geaendert. Bitte neue Vorschau erstellen.')
+            for x in changes:c.execute('UPDATE owners SET email=? WHERE id=?',(x['new_email'],x['id']))
+            c.execute("UPDATE contact_email_imports SET used=1,payload='[]' WHERE token=?",(draft['token'],))
+            audit(c,'owner_emails_imported',f'{len(changes)} Kontaktadressen bestaetigt; keine Kontoanlage/Zugangsfreigabe/Versand')
+        return jsonify(ok=True,updated=len(changes))
+
     @app.post('/api/admin/mail/preview')
     @auth(True)
     def mail_preview():

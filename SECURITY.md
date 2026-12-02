@@ -10,7 +10,7 @@ Keine Passwörter, Einmalcodes, Datenbankkopien, Eigentümerlisten oder Original
 
 ## Betrieb
 
-- Produktion nur mit HTTPS, eigenem zufälligem `SECRET_KEY`, geprüftem Admin und konfiguriertem E-Mail-Versand.
+- Produktion nur mit HTTPS, eigenem zufälligem `SECRET_KEY`, geprüftem Admin und konfiguriertem E-Mail-Versand (SMTP oder Resend-HTTPS).
 - Admin und Verwaltung: Passwort + E-Mail-OTP. Persönlich freigegebene Eigentümer ohne E-Mail: bewusst weniger stark abgesicherter Passwort-Sonderzugang nach einmaliger Aktivierung.
 - Gemeinsame Uploads vorab auf Berechtigung, personenbezogene Angaben und Schadsoftware prüfen. Kein integrierter Malware-Scanner/Quarantäneprozess.
 - Keine privaten Werte in den Vorschaumodus kopieren. Der Manifest-Schutz verhindert nicht jeden denkbaren fehlerhaften Import.
@@ -20,3 +20,5 @@ Keine Passwörter, Einmalcodes, Datenbankkopien, Eigentümerlisten oder Original
 ## Repository-Schutz
 
 `.gitignore` und `scripts/check_repository.py` sind zusätzliche Hilfen, keine Garantie gegen Datenabfluss. Gitignore entfernt keine schon versionierten Daten. Vor jedem Push `git diff --cached` und die vollständige Dateiliste prüfen. Bei bereits veröffentlichten Geheimnissen: Schlüssel widerrufen/rotieren, Zugriff begrenzen und die Git-Historie fachgerecht bereinigen. Ein späteres Löschen aus dem aktuellen Branch entfernt keine alten Kopien/Forks.
+
+Resend-API-Schluessel ausschliesslich als geheime Servervariable speichern. Keine Provider-Rohfehler/Anmeldecodes loggen. Resend verarbeitet Empfaenger und Nachrichteninhalt; Datenschutz und Auftragsverarbeitung vor Echtnutzung pruefen. Details `MAILVERSAND-RESEND.md`.

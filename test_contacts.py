@@ -12,7 +12,7 @@ from contacts_module import normalize_rows,email_value
 class ContactsTest(unittest.TestCase):
     def setUp(self):
         with db() as c:
-            c.execute('DELETE FROM mail_items');c.execute('DELETE FROM mail_batches');c.execute('DELETE FROM contact_imports');c.execute('DELETE FROM audit');c.execute('DELETE FROM users');c.execute('DELETE FROM owners')
+            c.execute('DELETE FROM limits');c.execute('DELETE FROM mail_items');c.execute('DELETE FROM mail_batches');c.execute('DELETE FROM contact_imports');c.execute('DELETE FROM audit');c.execute('DELETE FROM users');c.execute('DELETE FROM owners')
             for i,role in [(1,'admin'),(2,'member')]:c.execute('INSERT INTO users(id,name,email,address,password,role,approved,created) VALUES(?,?,?,?,?,?,1,?)',(i,'Test '+role,role+'@example.test','Test',generate_password_hash('Testpassword-123'),role,now()))
             for i,em in [(1,'eins@example.test'),(2,'EINS@example.test'),(3,''),(4,'vier@example.test')]:c.execute('INSERT INTO owners(id,label,address,house,units,verified,email) VALUES(?,?,?,?,?,0,?)',(i,'Partei '+str(i),'Test','Dresdner Straße 2',str(i),em))
         self.c=app.test_client();self.c.environ_base['wsgi.url_scheme']='https';self.csrf=self.c.get('/api/session',base_url='https://localhost').json['csrf'];self.post('/api/login',{'email':'admin@example.test','password':'Testpassword-123'});self.csrf=self.c.get('/api/session',base_url='https://localhost').json['csrf']
@@ -41,6 +41,39 @@ class ContactsTest(unittest.TestCase):
         with db() as c:
             self.assertEqual(c.execute("SELECT verified FROM owners WHERE label='Neue Partei'").fetchone()[0],0);self.assertEqual(c.execute('SELECT count(*) FROM users').fetchone()[0],2)
         r=self.post('/api/admin/contacts/import/preview',{'rows':data});r=self.post('/api/admin/contacts/import/commit',{'token':r.json['token'],'confirm':True});self.assertEqual(r.json['added'],0)
+    def email_rows(self,email='new@example.test'):
+        with db() as c:c.execute("UPDATE owners SET label='Partei 3',units='254/003',source_key='synthetic:003' WHERE id=3")
+        return [{'label':'Partei 3','house':'Testhaus','units':'254/003','email':email,'source_key':'synthetic:003'}]
+    def test_09_email_merge_contacts_only(self):
+        data=self.email_rows();r=self.post('/api/admin/contacts/emails/preview',{'rows':data});self.assertEqual(r.status_code,200,r.json);self.assertEqual(len(r.json['changes']),1)
+        with db() as c:
+            before=[tuple(x) for x in c.execute('SELECT * FROM users')];self.assertEqual(c.execute('SELECT email FROM owners WHERE id=3').fetchone()[0],'')
+        self.assertEqual(self.post('/api/admin/contacts/emails/commit',{'token':r.json['token']}).status_code,400)
+        saved=self.post('/api/admin/contacts/emails/commit',{'token':r.json['token'],'confirm':True});self.assertEqual(saved.json['updated'],1)
+        self.assertEqual(self.post('/api/admin/contacts/emails/commit',{'token':r.json['token'],'confirm':True}).status_code,409)
+        with db() as c:
+            self.assertEqual(c.execute('SELECT email FROM owners WHERE id=3').fetchone()[0],'new@example.test');self.assertEqual(before,[tuple(x) for x in c.execute('SELECT * FROM users')]);self.assertEqual(c.execute('SELECT count(*) FROM owner_access').fetchone()[0],0);self.assertEqual(c.execute('SELECT count(*) FROM mail_batches').fetchone()[0],0)
+    def test_10_email_merge_blank_preserves(self):
+        data=self.email_rows('')
+        with db() as c:c.execute("UPDATE owners SET email='keep@example.test' WHERE id=3")
+        r=self.post('/api/admin/contacts/emails/preview',{'rows':data});self.assertEqual(r.json['missing'],1);self.assertEqual(r.json['changes'],[])
+        self.post('/api/admin/contacts/emails/commit',{'token':r.json['token'],'confirm':True})
+        with db() as c:self.assertEqual(c.execute('SELECT email FROM owners WHERE id=3').fetchone()[0],'keep@example.test')
+    def test_11_email_merge_conflict_and_stale(self):
+        data=self.email_rows()
+        with db() as c:c.execute("UPDATE owners SET email='old@example.test' WHERE id=3")
+        r=self.post('/api/admin/contacts/emails/preview',{'rows':data});token=r.json['token'];self.assertEqual(r.json['replacements'],1)
+        self.assertEqual(self.post('/api/admin/contacts/emails/commit',{'token':token,'confirm':True}).status_code,409)
+        with db() as c:c.execute("UPDATE owners SET email='changed@example.test' WHERE id=3")
+        self.assertEqual(self.post('/api/admin/contacts/emails/commit',{'token':token,'confirm':True,'replace_existing':True}).status_code,409)
+        r=self.post('/api/admin/contacts/emails/preview',{'rows':data});self.assertEqual(self.post('/api/admin/contacts/emails/commit',{'token':r.json['token'],'confirm':True,'replace_existing':True}).status_code,200)
+    def test_12_email_merge_exact_match_only(self):
+        data=self.email_rows();data[0]['label']='Andere Partei'
+        r=self.post('/api/admin/contacts/emails/preview',{'rows':data});self.assertEqual(len(r.json['unmatched']),1);self.assertEqual(r.json['changes'],[])
+    def test_13_email_merge_nonadmin(self):
+        self.post('/api/logout',{});self.csrf=self.c.get('/api/session',base_url='https://localhost').json['csrf'];self.post('/api/login',{'email':'member@example.test','password':'Testpassword-123'});self.csrf=self.c.get('/api/session',base_url='https://localhost').json['csrf']
+        for path in ['preview','commit']:self.assertEqual(self.post('/api/admin/contacts/emails/'+path,{'rows':[],'confirm':True}).status_code,403)
+
     def test_05_validation_header_injection(self):
         for address in ['a@example.test\r\nBcc: other@example.test','a@example.test,b@example.test','not-an-address']:
             self.assertEqual(self.post('/api/admin/contacts/1',{'email':address}).status_code,400)
@@ -67,7 +100,7 @@ class ContactsTest(unittest.TestCase):
             def starttls(self,**kw):pass
             def login(self,*a):pass
             def send_message(self,msg,**kw):self.messages.append((msg,kw));return {}
-        with patch.dict(os.environ,{'SMTP_HOST':'mail.example.test','MAIL_FROM':'admin@example.test','SMTP_USER':'','SMTP_SECURITY':'starttls'}),patch('mail_worker.smtplib.SMTP',FakeSMTP):
+        with patch.dict(os.environ,{'SMTP_SEND_ENABLED':'1','SMTP_HOST':'mail.example.test','MAIL_FROM':'admin@example.test','SMTP_USER':'','SMTP_SECURITY':'starttls'}),patch('mail_worker.smtplib.SMTP',FakeSMTP):
             deliver({'email':'eins@example.test','subject':'Test','body':'Text','message_id':'<test@example.test>'})
         msg,args=FakeSMTP.messages[0];self.assertEqual(msg['To'],'eins@example.test');self.assertIsNone(msg['Cc']);self.assertIsNone(msg['Bcc']);self.assertEqual(args['to_addrs'],['eins@example.test'])
 

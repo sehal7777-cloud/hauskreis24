@@ -99,4 +99,21 @@ class SecureAccessTest(unittest.TestCase):
         self.assertEqual(self.post('/api/admin/documents/10/release-unit',{'history_checked':True}).status_code,200)
         with db() as c:r=c.execute('select audience,recipients from documents where id=10').fetchone();self.assertEqual(r['audience'],'unit');self.assertEqual(json.loads(r['recipients']),[3])
 
+    def test_17_real_security_wrapper_resend_mock_transport(self):
+        from unittest.mock import MagicMock
+        import mail_transport
+        response=MagicMock();response.status=200;response.read.return_value=b'{"id":"synthetic-test"}';response.__enter__.return_value=response
+        opener=MagicMock();opener.open.return_value=response
+        with patch.dict(os.environ,{'MAIL_PROVIDER':'resend','RESEND_API_KEY':'synthetic-test-key','MAIL_SEND_ENABLED':'1','MAIL_FROM':'sender@example.test'}),patch('secure_access.send_security_mail',side_effect=mail_transport.send_text),patch('mail_transport.urllib.request.build_opener',return_value=opener):
+            r=self.post('/api/login',{'email':'admin@example.test','password':'Testpassword-1234'});self.assertEqual(r.status_code,200);self.assertEqual(self.get('/api/state').status_code,401)
+            payload=json.loads(opener.open.call_args.args[0].data);self.assertEqual(payload['to'],['admin@example.test']);code=re.search(r'\b\d{8}\b',payload['text'])[0]
+            self.assertEqual(self.post('/api/access/verify',{'challenge':r.json['challenge'],'code':code}).status_code,200);self.assertEqual(self.get('/api/state').status_code,200)
+    def test_18_resend_failure_no_login_and_code_invalidated(self):
+        from unittest.mock import MagicMock
+        import mail_transport,urllib.error
+        opener=MagicMock();opener.open.side_effect=urllib.error.HTTPError('https://api.resend.com/emails',403,'private-error',{},io.BytesIO(b'private-code'))
+        with patch.dict(os.environ,{'MAIL_PROVIDER':'resend','RESEND_API_KEY':'synthetic-test-key','MAIL_SEND_ENABLED':'1','MAIL_FROM':'sender@example.test'}),patch('secure_access.send_security_mail',side_effect=mail_transport.send_text),patch('mail_transport.urllib.request.build_opener',return_value=opener):
+            r=self.post('/api/login',{'email':'admin@example.test','password':'Testpassword-1234'});self.assertEqual(r.status_code,503);self.assertNotIn('private',str(r.json));self.assertEqual(self.get('/api/state').status_code,401)
+        with db() as c:self.assertTrue(all(r[0] for r in c.execute('SELECT used FROM access_otps')))
+
 if __name__=='__main__':unittest.main(verbosity=2)
