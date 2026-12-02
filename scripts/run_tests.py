@@ -2,7 +2,7 @@
 import subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-SUITES=['test_app.py','test_property.py','test_general.py','test_contacts.py','test_housing.py','test_comparison.py','test_secure_access.py','test_evidence.py','test_upload_access.py','test_mail_transport.py','test_pdf_import.py']
+SUITES=['test_app.py','test_property.py','test_general.py','test_contacts.py','test_housing.py','test_comparison.py','test_secure_access.py','test_evidence.py','test_upload_access.py','test_mail_transport.py','test_pdf_import.py','test_deployment_data.py']
 for suite in SUITES:
     print('\n=== '+suite+' ===',flush=True)
     result=subprocess.run([sys.executable,suite],cwd=ROOT)

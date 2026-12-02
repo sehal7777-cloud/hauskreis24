@@ -1,0 +1,84 @@
+/* Kompakte Finanzoberflaeche. iOS-Eingaben bleiben 16px gegen ungewollten Fokuszoom. */
+#app .finance-controls{display:flex;gap:14px;align-items:end;flex-wrap:wrap;padding:16px;margin-bottom:18px}
+#app .finance-controls label{display:grid;gap:5px;min-width:100px;font-size:13px}
+#app .finance-kind{display:flex;gap:4px;padding:4px;background:#edf0ec;border-radius:9px;flex-wrap:wrap}
+#app .finance-kind button{padding:9px 12px;min-height:40px;font-size:14px;border-radius:6px}
+#app .finance-kind .active{background:#fff;font-weight:650;box-shadow:0 1px 5px #13271b12}
+#app .finance-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#app .finance-kpis>.card{padding:18px;min-width:0}
+#app .finance-kpis small{font-size:12px;line-height:1.5;display:block}
+#app .finance-kpis strong{font-size:clamp(19px,2vw,26px);line-height:1.4;display:block;margin-top:10px;overflow-wrap:anywhere}
+#app .finance-context{font-size:12px;line-height:1.65;margin:12px 0 20px;max-width:105ch}
+#app .finance-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+#app .finance-charts>.card{padding:18px;min-width:0}#app .finance-charts h2,#app .finance-detail h2{font-size:18px;line-height:1.4}
+#app .finance-svg{width:100%;height:auto;max-height:340px;display:block;margin:12px auto 6px;overflow:visible}
+#app .finance-chart-values{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+#app .finance-chart-values span{flex:1;font-size:12px;padding:8px;background:#f5f6f3;border-radius:7px;min-width:110px}
+#app .finance-chart-values strong{display:block;font-size:14px}
+#app .finance-legend{list-style:decimal;padding:0 0 0 20px;margin:10px 0;font-size:12px}
+#app .finance-legend li{padding:5px 0;line-height:1.5}#app .finance-legend li span{margin-right:10px}#app .finance-legend b{white-space:nowrap}
+#app .finance-detail{padding:20px;margin-bottom:18px}#app .finance-detail .section-head{gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#app .finance-detail p{font-size:13px;line-height:1.65;margin:10px 0}
+#app .finance-cost-list{margin:12px 0}#app .finance-cost-list>div{display:flex;gap:15px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e7ebe7;font-size:14px;line-height:1.5}
+#app .finance-cost-list span{min-width:0;overflow-wrap:anywhere}#app .finance-cost-list strong{white-space:nowrap;font-size:14px;align-self:center}
+#app .finance-cost-list small{display:block;font-size:11px;color:#46554b!important;margin-bottom:3px}
+#app .finance-pending{margin:0 0 16px;padding:12px 16px;font-size:13px;line-height:1.6}
+#app .finance-pending summary,#app .pdf-cost-entry summary{cursor:pointer;font-weight:600;min-height:30px;line-height:1.6}
+#app .finance-pending p{font-size:13px}
+#app .finance-pending-row{display:flex;width:100%;gap:12px;justify-content:space-between;border-top:1px solid #e5ebe6;padding:10px 0;text-align:left;font-size:13px}
+#app .finance-pending-row>span{min-width:0;overflow-wrap:anywhere}#app .finance-pending-row b{white-space:nowrap;font-size:12px;align-self:center}
+#app .finance-pending-row svg{width:16px;height:16px}
+#app .finance-bill{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e5eae5;font-size:13px}
+#app .finance-bill span{flex:1;min-width:0;overflow-wrap:anywhere}
+#app .pdf-cost-entry{padding:13px 16px;margin-bottom:16px!important}#app .pdf-cost-entry p{font-size:13px}
+@media(max-width:1100px){#app .finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ body{font-size:14px;line-height:1.5}
+ #app .content{padding:16px 12px}
+ #app .page-head{margin-bottom:16px;gap:10px}#app .page-head h1{font-size:25px;line-height:1.2;letter-spacing:-.5px}#app .page-head p{font-size:13px;line-height:1.6;margin-top:7px}
+ #app .page-head .eyebrow{font-size:10px;letter-spacing:1px}#app .page-head .btn,#app .btn,#modal-root .btn{min-height:40px;font-size:13px;padding:9px 12px;gap:7px;line-height:1.35}
+ #app .btn svg,#modal-root .btn svg{width:19px;height:19px}
+ #app .icon-btn,#app .mobile-menu,#modal-root .icon-btn{min-width:40px;min-height:40px;padding:7px}#app .icon-btn svg,#app .mobile-menu svg{width:22px;height:22px}
+ #app .topbar{min-height:60px;padding:8px 12px}#app .top-actions>.avatar{width:34px;height:34px;font-size:12px}
+ #app .nav button{font-size:14px;min-height:44px}#app .nav svg{width:21px;height:21px}
+ #app .sidebar{padding-top:62px}#app .sidebar-close{top:12px}
+ #app .card p,#modal-root p,#app .info-box,#modal-root .info-box,#app .status-line{font-size:13px;line-height:1.6}
+ #app .link-btn,#modal-root .link-btn{font-size:13px;min-height:36px;padding:7px 2px}
+ #app label,#modal-root label{font-size:13px;line-height:1.5}
+ #app input,#app select,#app textarea,#modal-root input,#modal-root select,#modal-root textarea{font-size:16px;min-height:40px;padding:9px 10px}
+ #app input[type=checkbox],#modal-root input[type=checkbox]{width:20px;height:20px;min-height:20px;padding:0}
+ #app table th,#modal-root table th{font-size:11px;padding:11px 10px}#app table td,#modal-root table td{font-size:13px;padding:12px 10px;line-height:1.5}
+ #app table small,#modal-root table small{font-size:11px}
+ #app .general-tabs{gap:6px;display:flex;flex-wrap:wrap}#app .general-tabs button{font-size:13px;min-height:38px;padding:8px;gap:6px}#app .general-tabs svg{width:18px;height:18px}
+ #app .owner-diagnostic{padding:14px;margin:12px 0}#app .owner-diagnostic h2{font-size:17px}
+ #app .finance-controls{padding:12px;gap:10px}#app .finance-kind{width:100%}#app .finance-kind button{flex:1;font-size:13px;min-height:36px;padding:8px}
+ #app .finance-controls>label{flex:1;min-width:75px}#app .finance-controls>.btn{flex:1}
+ #app .finance-kpis{gap:8px}#app .finance-kpis>.card{padding:12px}#app .finance-kpis small{font-size:11px}#app .finance-kpis strong{font-size:18px;margin-top:6px}
+ #app .finance-charts{grid-template-columns:1fr;gap:12px}#app .finance-charts>.card,#app .finance-detail{padding:14px}
+ #app .finance-charts h2,#app .finance-detail h2{font-size:16px}#app .finance-svg{max-height:290px}
+ #app .finance-cost-list>div,#app .finance-cost-list strong{font-size:12px}#app .finance-cost-list>div{gap:10px;padding:9px 0}
+ #app .finance-chart-values strong{font-size:13px}#app .finance-pending-row{font-size:12px;align-items:center}
+ #app .finance-pending-row b{font-size:11px;white-space:normal;text-align:right}
+ #app .comparison-chart-card{padding:16px 12px}#app .comparison-section-head h2{font-size:18px}
+ #app .xy-export-actions .btn{font-size:13px;min-height:40px;padding:10px}#app .xy-tools .btn{font-size:13px;min-height:40px}
+ #app .xy-chart-notes,#app .xy-scroll-hint,#app .xy-readout,#app .xy-readout small{font-size:12px}
+ #app .xy-readout strong,#app .xy-readout>span{font-size:14px}#app .xy-tools{margin:10px 0}
+ #app .xy-size-tools input{padding:0}
+ #app .comparison-summary>.card{padding:14px}#app .comparison-summary strong{font-size:19px}#app .comparison-summary small{font-size:11px}
+ #app .documents-workspace table{width:100%;min-width:0}#app .documents-workspace td:first-child{min-width:180px;max-width:230px;overflow-wrap:anywhere}
+ #app .documents-workspace .name-cell{gap:8px}#app .documents-workspace .name-cell strong{font-size:13px;white-space:normal}
+ #app .documents-workspace .file-icon{width:32px;height:36px;flex-shrink:0}#app .documents-workspace .file-icon svg{width:19px;height:19px}
+ #app .documents-workspace .table-wrap{max-width:100%;overflow:auto}
+ #app .auth-page{display:block}#app .auth-brand{min-height:0;padding:18px 20px;background:#eff2ed}
+ #app .auth-brand .brand{font-size:24px;padding:0}#app .auth-brand h1{font-size:22px;letter-spacing:-.5px;margin:14px 0 0;line-height:1.25}
+ #app .auth-brand .brand-sub,#app .auth-brand p,#app .auth-visual{display:none}
+ #app .auth-form{padding:22px 20px;max-width:480px}#app .auth-form h2{font-size:22px}#app .auth-form>p{font-size:13px;margin-bottom:18px}
+ #app .secure-kicker{font-size:10px;margin-bottom:12px}#app .secure-auth input[name=code]{font-size:24px}
+ #app .auth-form .btn.primary{font-size:14px;min-height:42px}#app .auth-links button{font-size:12px}
+ #modal-root .modal-header{padding:16px}#modal-root .modal-header h2{font-size:19px}#modal-root .modal-body{padding:16px}
+ #app .footer{margin-top:22px;font-size:11px}
+}
+
+#app .auth-mobile-brand{display:none}
+#app .finance-cost-details summary{cursor:pointer;font-size:14px;min-height:38px;padding:8px 0;font-weight:600}
+@media(max-width:600px){#app .auth-mobile-brand{display:block;margin-bottom:20px}#app .auth-mobile-brand .brand{font-size:24px;padding:0}#app .auth-mobile-brand .brand-mark,#app .auth-mobile-brand .brand-mark svg{width:29px;height:32px}#app .finance-cost-details summary{font-size:13px}}
