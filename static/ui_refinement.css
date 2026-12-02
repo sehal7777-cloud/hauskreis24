@@ -1,0 +1,90 @@
+/* Lesbare Bedienelemente und einheitliche Abstaende, ohne externe Schriften. */
+html{font-size:16px}body{font-size:16px;line-height:1.6}
+#app .btn,#modal-root .btn{font-size:15px;min-height:46px;padding:11px 17px;border-radius:10px;gap:10px;white-space:normal;line-height:1.35;box-shadow:none}
+#app .btn.primary,#modal-root .btn.primary{background:#e6eee8!important;border:1px solid #bacfc1!important;color:#141414!important}
+#app .btn.primary *,#modal-root .btn.primary *{color:#141414!important}
+#app .btn.primary:hover,#modal-root .btn.primary:hover{background:#d6e5db!important}
+#app .btn.secondary,#modal-root .btn.secondary{background:#fff;border:1px solid #c6cbc8}
+#app button:focus-visible,#app a:focus-visible,#modal-root button:focus-visible{outline:3px solid #386b51;outline-offset:3px}
+#app .btn svg,#modal-root .btn svg{width:23px;height:23px;stroke-width:1.9}
+#app .icon-btn,#app .mobile-menu,#app .home-button,#modal-root .icon-btn{min-width:46px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid #d9dedb;background:#fff;padding:9px}
+#app .icon-btn svg,#app .mobile-menu svg,#app .home-button svg,#modal-root .icon-btn svg{width:25px;height:25px;stroke-width:1.9}
+#app .mobile-menu{display:none}
+#app .link-btn,#modal-root .link-btn{font-size:14px;min-height:42px;padding:8px 4px;text-decoration:underline;text-underline-offset:4px;line-height:1.5}
+#app .nav button{font-size:15px;min-height:48px;padding:11px 12px;gap:12px;line-height:1.35}
+#app .nav svg{width:24px;height:24px;stroke-width:1.8}
+#app .sidebar{width:270px;padding:24px 14px 16px;overflow-y:auto;overscroll-behavior:contain}
+#app .main{margin-left:270px;width:calc(100% - 270px);min-width:0}
+#app .nav{flex-shrink:0}#app .side-bottom{padding-top:24px;margin-top:auto}
+#app .side-note p,#app .brand-sub,#app .community span,#app .profile small{font-size:12px;line-height:1.6}
+#app .brand{cursor:pointer}#app .brand:focus-visible{outline:3px solid #386b51;outline-offset:5px}
+#app .sidebar-close{display:none}
+#app .page-head{flex-wrap:wrap;gap:16px}#app .page-head h1{font-size:clamp(28px,3vw,38px);line-height:1.2;letter-spacing:-.8px}
+#app .page-head p,#app .card p,#modal-root p{font-size:15px;line-height:1.75;max-width:85ch}
+#app .eyebrow{font-size:12px;letter-spacing:1.3px}
+#app .status-line,#app .tiny,#app .info-box,#app .preview-note,#app .apartment-context-note,#modal-root .status-line,#modal-root .info-box{font-size:14px;line-height:1.75}
+#app table th,#modal-root table th{font-size:13px;line-height:1.5;padding:16px 14px}
+#app table td,#modal-root table td{font-size:15px;line-height:1.6;padding:16px 14px}
+#app table small,#modal-root table small,#app .contacts-summary small,#app .contacts-table details{font-size:13px;line-height:1.65}
+#app .contacts-summary strong{font-size:32px}
+#app .general-tabs{gap:10px;flex-wrap:wrap}#app .general-tabs button{font-size:15px;min-height:46px;padding:10px 15px;display:inline-flex;align-items:center;gap:8px}
+#app input,#app select,#app textarea,#modal-root input,#modal-root select,#modal-root textarea{font-size:16px;line-height:1.5;min-height:46px}
+#app input[type=checkbox],#modal-root input[type=checkbox],#app input[type=radio],#modal-root input[type=radio]{min-height:22px;width:22px;height:22px;flex-shrink:0;accent-color:#386b51}
+#app label,#modal-root label{font-size:15px;line-height:1.65}
+#app .notification-dot{top:8px;right:9px;width:7px;height:7px}
+#app .search{min-height:46px}#app .search input{min-width:0;width:100%}
+#app .contacts-toolbar .search{min-width:min(230px,100%)}
+#app .topbar{gap:12px}#app .breadcrumbs{gap:10px;min-width:0}#app .breadcrumbs strong{font-size:14px}
+#app .owner-diagnostic{padding:24px;margin:20px 0;border-left:4px solid #729982}
+#app .owner-diagnostic h2{font-size:22px;margin-bottom:8px}#app .owner-diagnostic .btn{margin-top:12px}
+.nav-scrim{display:none}
+#app .xy-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
+#app .xy-tools .btn{min-width:46px}#app .xy-zoom-output{font-size:15px;min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+#app .xy-chart-scroll.xy-interactive{height:440px;min-height:260px;max-height:900px;min-width:min(240px,100%);max-width:100%;overflow:hidden;position:relative;padding:0;border:1px solid #d4dcd6;border-radius:10px;touch-action:none;cursor:grab;background:#fff}
+#app .xy-interactive:active{cursor:grabbing}
+#app .xy-interactive .xy-svg{min-width:0!important;width:100%!important;height:100%!important;user-select:none;-webkit-user-select:none;display:block}
+#app .xy-size-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+#app .xy-size-tools label{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+#app .xy-size-tools input{min-height:44px;max-width:260px;flex:1;min-width:70px;accent-color:#386b51}
+#app .xy-resize-handle{position:absolute;bottom:1px;right:1px;z-index:2;width:46px;height:46px;background:#edf3ef;border:1px solid #b7cbbb;border-radius:9px 0 8px 0;cursor:nwse-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+#app .xy-resize-handle svg{width:24px;height:24px}
+#app .xy-chart-notes,#app .xy-scroll-hint,#app .xy-axis-description,#app .xy-readout,#app .xy-readout small{font-size:14px;line-height:1.7}
+#app .xy-readout strong{font-size:16px}#app .xy-readout>span{font-size:18px}
+@media(max-width:1050px){#app .content{padding:26px 22px}#app .topbar{padding:10px 20px}#app .sidebar{width:250px}#app .main{margin-left:250px;width:calc(100% - 250px)}}
+@media(max-width:900px){
+ #app .sidebar{width:min(310px,86vw);padding-top:70px;transform:translateX(-105%);transition:transform .22s ease;z-index:82;box-shadow:12px 0 36px #162b1c26;visibility:hidden}
+ #app .sidebar.open{transform:translateX(0);visibility:visible}
+ #app .main{margin:0;width:100%}
+ #app .mobile-menu{display:inline-flex;margin-right:0}
+ #app .sidebar-close{display:inline-flex;position:absolute;right:14px;top:14px}
+ .nav-scrim:not([hidden]){display:block;position:fixed;inset:0;border:0;background:#12251b60;backdrop-filter:blur(2px);z-index:81;cursor:pointer}
+ body.nav-is-open{overflow:hidden}
+ #app .topbar{height:auto;min-height:76px}#app .top-actions .date{display:none}
+ #app .community{margin-top:24px}
+}
+@media(max-width:600px){
+ #app .content{padding:24px 16px}#app .page-head{display:flex;align-items:flex-start}#app .page-head p{font-size:15px;max-width:none}
+ #app .page-head .eyebrow{font-size:11px}#app .page-head .btn{font-size:15px;padding:11px 14px}
+ #app .topbar{padding:10px 12px}#app .breadcrumbs{gap:7px}#app .breadcrumbs>span{display:none}#app .breadcrumbs strong{max-width:135px;overflow-wrap:anywhere;font-size:13px}
+ #app .home-button{display:none}#app .top-actions{gap:8px}#app .top-actions .demo-chip{display:none}
+ #app .contacts-summary{grid-template-columns:1fr;gap:10px}#app .contacts-summary .card{padding:17px;display:flex;align-items:center;justify-content:space-between;gap:12px}#app .contacts-summary strong{margin:0}
+ #app .xy-chart-scroll.xy-interactive{height:330px}#app .xy-tools{gap:6px}#app .xy-tools .btn{padding:9px 12px;font-size:14px}
+ #app .xy-axis-description>span:last-child,#app .xy-axis-description b{font-size:13px}
+ #app .footer{font-size:12px}#app .owner-diagnostic{padding:20px}
+ #modal-root .modal-body{padding:20px 16px}#modal-root .form-actions{gap:10px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){#app .sidebar{transition:none}}
+
+#app .general-tabs svg{width:23px;height:23px}
+#app .pdf-cost-entry{padding:24px}#app .pdf-cost-entry h2{font-size:21px;line-height:1.4;margin-bottom:8px}#app .pdf-cost-entry .btn{margin-top:14px}
+#app .comparison-cost-shortcuts button,#app .comparison-tabs button,#app .comparison-kind button{font-size:14px;min-height:44px;padding:10px 13px;line-height:1.5}
+@media(max-width:600px){
+ #app .owner-table-wrap{background:transparent;border:0;overflow:visible;box-shadow:none}
+ #app .contacts-table,#app .contacts-table tbody{display:block;width:100%;min-width:0}
+ #app .contacts-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+ #app .contacts-table tr{display:block;background:white;border:1px solid #dce2dd;border-radius:12px;margin-bottom:16px;overflow:hidden}
+ #app .contacts-table td,#app .contacts-table td:first-child{display:block;width:100%;min-width:0;padding:13px 18px;overflow-wrap:anywhere;border-bottom:1px solid #edf0ec}
+ #app .contacts-table td:last-child{border-bottom:0}
+ #app .contacts-table td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;letter-spacing:.3px;margin-bottom:6px;color:#4d5c52}
+ #app .contacts-table details{max-width:none}
+}

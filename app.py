@@ -493,6 +493,8 @@ housing_state,housing_report_blocks=install_housing(app,db,auth,audit,now,PREVIE
 app.extensions['housing_report_blocks']=housing_report_blocks
 from comparison_module import install_comparison
 comparison_context=install_comparison(app,db,auth,audit,now,PREVIEW,general_state)
+from pdf_import_module import install_pdf_import
+install_pdf_import(app,db,auth,audit,now,PREVIEW,UPLOAD)
 
 from document_control import install_document_control
 install_document_control(app,db,auth,audit,now,UPLOAD)
