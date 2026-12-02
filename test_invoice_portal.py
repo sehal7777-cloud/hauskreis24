@@ -55,9 +55,9 @@ class InvoicePortalTest(unittest.TestCase):
     def test_07_confirm_year_source_and_note_required(self):
         did=self.invoice();self.logout();self.login()
         for change in [{'human_checked':False},{'human_checked':1},{'year':2024},{'metric':'not-real'},{'status':'paid'},{'note':'short'},{'invoice_total':''}]:self.assertEqual(self.post(f'/api/invoices/{did}/check',self.checkdata(**change)).status_code,400,change)
-    def test_08_owners_see_invoice_and_readonly_check(self):
+    def test_08_owners_see_invoice_and_can_check(self):
         did=self.invoice();self.logout();self.login();self.post(f'/api/invoices/{did}/check',self.checkdata());self.logout();self.login('member@example.test')
-        hub=self.get('/api/state').json['invoice_hub'];self.assertEqual(hub['invoices'][0]['check']['status'],'reviewed');self.assertEqual(self.post(f'/api/invoices/{did}/check',self.checkdata()).status_code,403)
+        hub=self.get('/api/state').json['invoice_hub'];self.assertEqual(hub['invoices'][0]['check']['status'],'reviewed');self.assertEqual(self.post(f'/api/invoices/{did}/check',self.checkdata()).status_code,200)
         response=self.get(f'/api/documents/{did}/view');self.assertEqual(response.status_code,200);response.close()
     def test_09_manager_cannot_read_others_or_review_notes(self):
         self.login();foreign=self.upload().json['id'];self.logout();did=self.invoice();self.logout();self.login();self.post(f'/api/invoices/{did}/check',self.checkdata());self.logout();self.login('management@example.test')

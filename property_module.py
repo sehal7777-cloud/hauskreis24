@@ -29,6 +29,7 @@ def install(app,db,auth,fields,rows,audit,now,pdf_doc,preview,upload_dir):
     def access(c,uid,user):
         unit=c.execute('SELECT * FROM property_units WHERE id=?',(uid,)).fetchone()
         if not unit: abort(404)
+        if user['role'] in ['admin','member']:return dict(unit)
         if user['role']=='management' and unit['kind']=='house':return dict(unit)
         if user['role']!='admin' and (user['owner_id'] is None or (unit['owner_id']!=user['owner_id'] and not (unit['kind']=='house' and c.execute('SELECT id FROM property_units WHERE parent_id=? AND owner_id=?',(uid,user['owner_id'])).fetchone()))): abort(403)
         return dict(unit)
@@ -68,6 +69,11 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
     def document_access(d,user):
         d=dict(d)
         if user['role']=='admin':return True
+        if user['role']=='member':
+            if d.get('category')!='personal_plan':return True
+            if not d.get('unit_id') or user['owner_id'] is None:return False
+            with db() as c:unit=c.execute("SELECT owner_id FROM property_units WHERE id=? AND kind='unit'",(d['unit_id'],)).fetchone()
+            return bool(unit and unit['owner_id']==user['owner_id'] and user['id'] in json.loads(d['recipients']))
         if user['role']=='management':return d['user_id']==user['id'] and d['audience']=='all' and d.get('unit_id') is None and d.get('category')=='invoice' and str(d['name']).lower().endswith('.pdf')
         if d.get('unit_id') is not None:
             if user['role']=='management':
@@ -94,7 +100,7 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
         if uid is not None:
             unit=access(c,uid,request.user)
             if unit['kind']=='house' and cat in ['annual','personal_plan']:abort(400,description='Persönliche Einzelabrechnungen benötigen eine Wohnungsakte, keine Hausakte.')
-            # Deliberately do not allow "all" to override a private unit document.
+            # Personal plan privacy is enforced independently of common content rights.
             audience='all' if unit['kind']=='house' else 'unit'
             recipients=[r['id'] for r in c.execute('SELECT id FROM users WHERE approved=1 AND owner_id=?',(unit['owner_id'],))] if unit['owner_id'] else []
         if rid is not None:
@@ -107,7 +113,7 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
         # Structure navigation is common to approved owners, private data is not.
         units=rows(c,"SELECT p.*,o.label AS owner_label FROM property_units p LEFT JOIN owners o ON o.id=p.owner_id ORDER BY CASE WHEN p.house LIKE 'Dresd%' THEN 0 ELSE 1 END,length(p.house),p.house,p.code")
         private_ids=set()
-        if isadmin:private_ids={u['id'] for u in units}
+        if isadmin or user['role']=='member':private_ids={u['id'] for u in units}
         elif not manager and oid is not None:
             own=[u for u in units if u['owner_id']==oid]
             private_ids={u['id'] for u in own}|{u['parent_id'] for u in own if u.get('parent_id')}
@@ -128,7 +134,7 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
         return {'units':units,'records':recs,'allocations':allocations,'statements':statements}
 
     @app.post('/api/property/units')
-    @auth(True)
+    @auth('content')
     def unit_create():
         j=fields('code','house');code=j['code'].strip();house=j['house'].strip()
         if len(code)>50 or len(house)>150:abort(400,description='Bezeichnung zu lang.')
@@ -147,7 +153,7 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
 
     @app.post('/api/property/records')
     @app.post('/api/property/records/<int:rid>')
-    @auth(True)
+    @auth('content')
     def record_save(rid=None):
         j=fields('title','category','status','record_date')
         if j['category'] not in CATEGORIES or j['status'] not in STATUSES:abort(400,description='Ungültige Kategorie oder Status.')
@@ -176,7 +182,7 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
         return jsonify(ok=True,id=rid)
 
     @app.post('/api/property/allocations')
-    @auth(True)
+    @auth('content')
     def allocation_save():
         j=fields('basis');amount=cents(j.get('amount'),True)
         try:uid=int(j.get('unit_id'));rid=int(j.get('record_id'))
@@ -191,7 +197,7 @@ CREATE TABLE IF NOT EXISTS property_statements(id INTEGER PRIMARY KEY,unit_id IN
         return jsonify(ok=True)
 
     @app.post('/api/property/statements')
-    @auth(True)
+    @auth('content')
     def statement_save():
         j=fields('status')
         try:uid=int(j.get('unit_id'));year=int(j.get('year'))

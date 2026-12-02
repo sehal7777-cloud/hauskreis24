@@ -19,19 +19,20 @@ with sync_playwright() as p:
         for button in pg.locator('.apartment-select-item').all():
             button.click();expect(pg.locator('.apartment-detail-title')).not_to_be_empty()
     foreign=fixture.ids[17];own=fixture.ids[16]
-    pg.evaluate(f"unitSelection={foreign};mirrorTab='overview';render()")
-    for tab in ['overview','documents','records','statements','plan']:
-        pg.locator('.apartment-tabs [data-tab='+tab+']').click();expect(pg.locator('.apartment-detail-body')).to_contain_text('Gebäude- und Wohnungsübersicht');expect(pg.locator('.apartment-detail a[href*=report]')).to_have_count(0);expect(pg.locator('[data-personal-plan-upload]')).to_have_count(0)
-    assert 'PRIVATE-FINANCE-17' not in pg.evaluate('JSON.stringify(D)');assert pg.evaluate("S.user.role==='member'")
+    pg.evaluate(f"unitSelection={foreign};mirrorTab='overview';mirrorYear='all';render()")
+    expect(pg.locator('.housing-financial-note')).to_contain_text('PRIVATE-FINANCE-17')
+    expect(pg.locator('.apartment-detail a[href*=report]')).to_have_count(1)
+    for tab in ['documents','records','statements']:
+        pg.locator('.apartment-tabs [data-tab='+tab+']').click();expect(pg.locator('.apartment-detail-title')).to_contain_text('Wohnung 17')
+    assert 'PRIVATE-FINANCE-17' in pg.evaluate('JSON.stringify(D)');assert 'PRIVATE-COMPARE-17' not in pg.evaluate('JSON.stringify(D)')
     for width in [320,390,768,1440]:
         pg.set_viewport_size({'width':width,'height':844});assert not pg.evaluate('document.documentElement.scrollWidth>innerWidth'),width
     pg.set_viewport_size({'width':390,'height':844});pg.locator('.apartment-selector').scroll_into_view_if_needed();pg.screenshot(path='artifacts/eigentuemer-alle-gebaeude-mobil.png')
-    pg.evaluate(f"unitSelection={own};mirrorTab='plan';render()");expect(pg.locator('[data-personal-plan-upload]')).to_have_count(1);expect(pg.locator('.apartment-detail a[href*=report]')).to_have_count(1)
-    pg.evaluate("mirrorTab='overview';mirrorYear='all';render()");expect(pg.locator('.housing-financial-note')).to_contain_text('PRIVATE-FINANCE-16')
-    # Same account without any unit assignment still gets the entire common structure.
+    pg.locator('.apartment-tabs [data-tab=plan]').click();expect(pg.locator('#personal-plan-upload-form')).to_be_visible();expect(pg.locator('#personal-plan-upload-form [name=unit_id] option')).to_have_count(1);expect(pg.locator('#personal-plan-upload-form [name=unit_id]')).to_have_value(str(own));pg.get_by_role('button',name='Fenster schließen',exact=True).click()
+    pg.evaluate(f"unitSelection={own};mirrorTab='overview';mirrorYear='all';render()");expect(pg.locator('.housing-financial-note')).to_contain_text('PRIVATE-FINANCE-16')
     from test_secure_access import db
     with db() as c:c.execute('UPDATE property_units SET owner_id=NULL')
-    pg.evaluate('refresh()');expect(pg.locator('#housing-building-select option')).to_have_count(9);expect(pg.locator('.apartment-select-item')).to_have_count(8);expect(pg.locator('.apartment-detail-body')).to_contain_text('Gebäude- und Wohnungsübersicht');assert not pg.evaluate('D.property.financials.length')
+    pg.evaluate('refresh()');expect(pg.locator('#housing-building-select option')).to_have_count(9);expect(pg.locator('.apartment-select-item')).to_have_count(8);expect(pg.locator('.housing-financial-note')).to_contain_text('PRIVATE-FINANCE-16');assert pg.evaluate('D.property.financials.length')==2
     assert not errors,errors;assert not pg.evaluate('window.cspViolations'),pg.evaluate('window.cspViolations');browser.close()
 f.doCleanups()
-print('Owner structure browser PASS: real member password+OTP, all 9 buildings and 72 units selectable; foreign tabs show protected structure, no report/upload; own financials/upload retained; no-assignment owner also sees 9/72; 320–1440 widths, no JS/CSP errors. Synthetic only.')
+print('Owner structure browser PASS: real member password+OTP, all 9 buildings and 72 units selectable; all-unit actuals and reports shared, personal plan values private; plan tab opens own upload, no-assignment owner also sees 9/72 and actuals; 320–1440 widths, no JS/CSP errors. Synthetic only.')

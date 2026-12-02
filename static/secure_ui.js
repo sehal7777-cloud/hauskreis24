@@ -1,5 +1,5 @@
 let secureChallenge='',accessAdminData=null,accessAdminPending=false,evidenceYear='all',evidenceBuilding='all',evidenceUnit='';
-const canManage=()=>S.user?.role==='admin';
+const canManage=()=>contentEditor();
 const canUpload=()=>!!S.user;
 const evidenceStatuses={missing:'Rechnung fehlt',attached:'Beleg hinterlegt',clarify:'Klärung offen',reviewed:'Manuell abgeglichen'};
 const oldRenderAuth=renderAuth;

@@ -48,7 +48,7 @@ class UploadAccessTest(unittest.TestCase):
         r=self.make_offline();self.logout();self.assertEqual(self.activate(r).status_code,200);self.assertIsNone(self.get('/api/session').json['user']);self.assertEqual(self.activate(r).status_code,400)
         ans=self.post('/api/login',{'email':r['login_name'],'password':'Personal-very-long-password!'});self.assertEqual(ans.status_code,200);self.assertTrue(ans.json['offline_login']);self.csrf=self.get('/api/session').json['csrf'];u=self.get('/api/session').json['user'];self.assertEqual((u['owner_id'],u['role'],u['can_vote']),(2,'member',0))
         self.assertEqual(self.get('/api/admin/access').status_code,403);self.assertEqual(len(self.sent),1) # Only the initial admin OTP.
-        self.assertTrue(all(u['owner_id']==2 or u.get('structure_only') for u in self.get('/api/state').json['property']['units']))
+        self.assertTrue(all(not u.get('structure_only') for u in self.get('/api/state').json['property']['units']))
     def test_08_email_or_unchecked_owner_no_offline_bypass(self):
         self.login();self.assertEqual(self.post('/api/admin/access/owners/2/offline-code',{'identity_checked':True}).status_code,400);self.assertEqual(self.post('/api/admin/access/owners/2/offline-code',{'identity_checked':False}).status_code,400)
         self.logout();self.assertEqual(self.post('/api/login',{'email':'admin@example.test','password':'Testpassword-1234'}).json['otp_required'],True);self.assertEqual(self.get('/api/state').status_code,401)

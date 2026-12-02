@@ -23,11 +23,11 @@ class ConversationTest(unittest.TestCase):
         self.assertEqual(self.post(f'/api/topics/{self.tid}/comments',{'body':'Ohne Kennung'}).status_code,200)
     def test_member_cannot_delete_foreign_topic(self):
         self.role('member');self.assertEqual(self.post(f'/api/topics/{self.tid}/delete',{'confirm':True}).status_code,403)
-    def test_author_can_delete_including_replies(self):
+    def test_owner_cannot_delete_topics_or_replies(self):
         self.role('member');tid=self.post('/api/topics',{'title':'Eigenes Thema','body':'Synthetisch'}).json['id'];self.tid=tid;self.reply()
-        self.assertEqual(self.post(f'/api/topics/{tid}/delete',{'confirm':True}).status_code,200)
-        self.assertEqual(self.c.get(f'/api/topics/{tid}').status_code,404)
-        with db() as c:self.assertEqual(c.execute('SELECT count(*) FROM comments WHERE topic_id=?',(tid,)).fetchone()[0],0)
+        self.assertEqual(self.post(f'/api/topics/{tid}/delete',{'confirm':True}).status_code,403)
+        self.assertEqual(self.c.get(f'/api/topics/{tid}').status_code,200)
+        with db() as c:self.assertGreater(c.execute('SELECT count(*) FROM comments WHERE topic_id=?',(tid,)).fetchone()[0],0)
     def test_explicit_confirmation_and_csrf(self):
         for confirm in [None,False,'true',1]:self.assertEqual(self.post(f'/api/topics/{self.tid}/delete',{'confirm':confirm}).status_code,400)
         self.assertEqual(self.c.post(f'/api/topics/{self.tid}/delete',json={'confirm':True}).status_code,403)

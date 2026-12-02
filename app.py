@@ -132,8 +132,8 @@ def auth(admin=False):
                 with db() as c:
                     if not app.extensions['access_check'](c,u):return jsonify(error='Sitzung abgelaufen oder Zugang widerrufen. Bitte erneut anmelden.'),401
             if not u['approved']: return jsonify(error='Dein Konto wartet auf Freigabe durch den Administrator.'),403
-            if u['role']=='management' and not ((request.method=='GET' and (request.path=='/api/state' or re.fullmatch(r'/api/documents/[0-9]+/(view|download)',request.path))) or (request.method=='POST' and request.path=='/api/documents')):abort(403,description='Hausverwaltung: ausschließlich PDF-Rechnungseingang und eigener Belegstatus. Keine weiteren Bearbeitungsrechte.')
-            if admin and u['role'] not in (['admin','management'] if admin=='manage' else ['admin']): abort(403)
+            if u['role']=='management' and not ((request.method=='GET' and (request.path in ['/api/state','/api/notices'] or re.fullmatch(r'/api/documents/[0-9]+/(view|download)',request.path))) or (request.method=='POST' and request.path=='/api/documents')):abort(403,description='Hausverwaltung: ausschließlich PDF-Rechnungseingang und eigener Belegstatus. Keine weiteren Bearbeitungsrechte.')
+            if admin and u['role'] not in (['admin','member'] if admin=='content' else ['admin','management'] if admin=='manage' else ['admin']): abort(403)
             request.user=dict(u); return fn(*a,**kw)
         return wrapped
     return deco
@@ -247,7 +247,7 @@ def poll_data(c,p,u):
     simple=p['kind']=='opinion' and p.get('voting_mode')=='owners'
     eligible_account=(u['role'] in ['admin','member'] and u['approved'] and u['owner_id'] is not None) if simple else u['can_vote']
     p['can_vote']=bool(eligible_account and any(x['id']==u['owner_id'] for x in electorate) and p['status']=='open' and not p['expired'])
-    p['can_close']=bool(p['status']=='open' and (u['role']=='admin' or (simple and p['created_by']==u['id'])))
+    p['can_close']=bool(p['status']=='open' and u['role'] in ['admin','member'] and (p['kind']!='formal' or p['expired']))
     p.pop('electorate',None); return p
 
 @app.get('/api/state')
@@ -274,7 +274,7 @@ def state():
         prop=property_state(c,u)
         prop.update(housing_state(c,prop,u))
         compare_context=comparison_context(c,u,prop,docs,general_state())
-        finance_documents=[dict(r) for r in c.execute("SELECT d.id,MAX(h.created) AS confirmed_at,MAX(h.year) AS imported_year FROM documents d LEFT JOIN pdf_import_history h ON h.document_id=d.id GROUP BY d.id")] if u['role']=='admin' else []
+        finance_documents=[dict(r) for r in c.execute("SELECT d.id,MAX(h.created) AS confirmed_at,MAX(h.year) AS imported_year FROM documents d LEFT JOIN pdf_import_history h ON h.document_id=d.id GROUP BY d.id") if any(d['id']==r['id'] for d in docs)] if u['role'] in ['admin','member'] else []
         evidence=app.extensions['evidence_state'](c,u) if app.extensions.get('evidence_state') else None
         invoice_hub=app.extensions['invoice_state'](c,u)
     return jsonify(polls=polls,topics=topics,documents=docs,members=members,owners=owners,audit=logs,verified=n,property=prop,general=general_state(),comparison=compare_context,evidence=evidence,finance_documents=finance_documents,housing_structure=housing_structure,invoice_hub=invoice_hub)
@@ -284,7 +284,6 @@ def state():
 def create_poll():
     if request.user['role'] not in ['admin','member']:abort(403)
     j=fields('title','deadline','kind')
-    if j['kind']=='formal' and request.user['role']!='admin':abort(403,description='Formelle Verfahren bleiben der Administration vorbehalten.')
     if not isinstance(j.get('body',''),str):abort(400,description='Beschreibung bitte als Text eingeben.')
     if j['kind']=='opinion' and not j.get('body','').strip():j['body']=j['title'].strip()
     if not j.get('body','').strip():abort(400,description='Bitte vollständigen Antrag eingeben.')
@@ -310,7 +309,7 @@ def create_poll():
             if not owners: abort(400,description='Bitte zuerst geprüfte Stimmrechtseinheiten anlegen.')
         if j['kind']=='formal':
             if PREVIEW: abort(400,description='Formelle Verfahren sind in der öffentlichen Vorschau gesperrt. Nutze ein Meinungsbild.')
-            if not j.get('attest') or not j.get('register_note','').strip(): abort(400,description='Vollständiges Verzeichnis und geprüfte Rechtsgrundlage bitte bestätigen und dokumentieren.')
+            if j.get('attest') is not True or not isinstance(j.get('register_note'),str) or not 1<=len(j['register_note'].strip())<=5000: abort(400,description='Vollständiges Verzeichnis und geprüfte Rechtsgrundlage bitte bestätigen und dokumentieren.')
             expected=int(c.execute("SELECT value FROM settings WHERE key='expected_owners'").fetchone()[0])
             if len(owners)!=expected: abort(400,description='Geprüfte Stimmrechtseinheiten stimmen nicht mit der Sollzahl überein.')
             for o in owners:
@@ -344,7 +343,7 @@ def close_poll(pid):
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); p=c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone()
         if not p: abort(404)
-        if request.user['role']!='admin' and not (p['kind']=='opinion' and p['voting_mode']=='owners' and p['created_by']==request.user['id']):abort(403)
+        if request.user['role'] not in ['admin','member']:abort(403)
         if p['status']!='open': abort(400,description='Bereits abgeschlossen.')
         if p['kind']=='formal' and p['deadline']>now(): abort(400,description='Ein formelles Verfahren kann erst nach Fristende abgeschlossen werden.')
         c.execute("UPDATE polls SET status='closed',closed=? WHERE id=?",(now(),pid)); audit(c,'poll_closed',str(pid))
@@ -362,7 +361,7 @@ def pdf_doc(title,blocks):
     buf.seek(0); return buf
 
 @app.get('/api/polls/<int:pid>/report')
-@auth(True)
+@auth('content')
 def report(pid):
     with db() as c:
         p=c.execute('SELECT * FROM polls WHERE id=?',(pid,)).fetchone()
@@ -436,7 +435,7 @@ def topic_delete(tid):
         c.execute('BEGIN IMMEDIATE')
         topic=c.execute('SELECT user_id FROM topics WHERE id=?',(tid,)).fetchone()
         if not topic:abort(404)
-        if request.user['role']!='admin' and topic['user_id']!=request.user['id']:abort(403,description='Nur eigene Themen oder als Administrator loeschen.')
+        if request.user['role']!='admin':abort(403,description='Themen und Antworten dürfen nur durch die Administration gelöscht werden.')
         count=c.execute('SELECT count(*) FROM comments WHERE topic_id=?',(tid,)).fetchone()[0]
         c.execute('DELETE FROM chat_audio WHERE comment_id IN (SELECT id FROM comments WHERE topic_id=?)',(tid,));c.execute('DELETE FROM comments WHERE topic_id=?',(tid,));c.execute('DELETE FROM topics WHERE id=?',(tid,))
         audit(c,'topic_deleted',f'Thema {tid}; {count} Antworten entfernt; keine Nachrichtentexte im Loeschprotokoll.')
@@ -465,7 +464,6 @@ def upload():
         unit_id,record_id,document_year,category,audience,recipients=property_upload_metadata(c,audience,recipients)
         app.extensions['personal_plan_upload_guard'](c,unit_id,document_year,category,f)
         if audience=='all' and request.form.get('privacy_checked')!='on':abort(400,description='Gemeinschaftsfreigabe und erforderliche Schwärzungen bitte bestätigen. Keine persönlichen Angaben öffentlich teilen.')
-        if request.user['role']=='member' and audience=='selected':abort(403)
         sha=hashlib.sha256(f.read()).hexdigest();f.stream.seek(0)
         if c.execute('SELECT sha256 FROM document_fingerprints WHERE sha256=?',(sha,)).fetchone():return jsonify(error='Diese Datei ist bereits hinterlegt. Keine zweite Kopie gespeichert. Bestehende Freigaben bleiben unverändert.'),409
         if audience=='unit' and unit_id is None: abort(400,description='Bitte eine Wohnung zuordnen.')
@@ -555,6 +553,7 @@ def audit_export():
 init()
 from property_module import install as install_property
 property_state,property_document_access,property_upload_metadata=install_property(app,db,auth,fields,rows,audit,now,pdf_doc,PREVIEW,UPLOAD)
+app.extensions['content_document_access']=property_document_access
 from contacts_module import install_contacts, email_value
 install_contacts(app,db,auth,audit,now,PREVIEW)
 from general_module import install_general
@@ -596,6 +595,9 @@ install_access_csv(app,db,auth,audit,now,PREVIEW,limited)
 
 from header_module import install_header
 install_header(app,db,auth)
+
+from notice_module import install_notices
+install_notices(app,db,auth,audit,now,PREVIEW,limited)
 
 from legal_module import install_legal
 install_legal(app)

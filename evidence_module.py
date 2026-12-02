@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS evidence_history(id INTEGER PRIMARY KEY,entry_key TEX
         with db() as c:return jsonify(state(c,request.user))
 
     @app.post('/api/evidence/<key>/review')
-    @auth(True)
+    @auth('content')
     def evidence_review(key):
         j=request.get_json(silent=True) or {};entry=next((e for e in load()['entries'] if e['key']==key),None)
         if not entry:abort(404)

@@ -29,11 +29,12 @@ CREATE TABLE IF NOT EXISTS pdf_import_history(id INTEGER PRIMARY KEY,document_id
         if preview:abort(403,description='Finanzimport nur in der geschuetzten Installation, nicht in der oeffentlichen Vorschau.')
 
     @app.post('/api/documents/<int:did>/cost-preview')
-    @auth(True)
+    @auth('content')
     def cost_preview(did):
         fail_preview()
         with db() as c:
             d=c.execute('SELECT * FROM documents WHERE id=?',(did,)).fetchone()
+            if d and not app.extensions['content_document_access'](d,request.user):abort(403)
             app.extensions['personal_plan_require_active'](c,d)
             if not d:abort(404)
             d=dict(d)
@@ -58,7 +59,8 @@ CREATE TABLE IF NOT EXISTS pdf_import_history(id INTEGER PRIMARY KEY,document_id
             parsed['unit']=unit
             parsed['existing']=[]
             for row in parsed['rows']:
-                for scope,eid in [('weg',0)]+([('unit',unit['id'])] if unit else []):
+                own_plan=parsed['kind']!='plan' or request.user['role']=='admin' or (unit and request.user['owner_id'] is not None and c.execute('SELECT owner_id FROM property_units WHERE id=?',(unit['id'],)).fetchone()[0]==request.user['owner_id'])
+                for scope,eid in [('weg',0)]+([('unit',unit['id'])] if unit and own_plan else []):
                     old=c.execute('SELECT value_cents FROM property_comparison_values WHERE year=? AND scope=? AND entity_id=? AND kind=? AND metric=?',(parsed['year'],scope,eid,parsed['kind'],row['metric'])).fetchone()
                     if old:parsed['existing'].append({'scope':scope,'metric':row['metric'],'value_cents':old[0]})
             if unit:
@@ -71,7 +73,7 @@ CREATE TABLE IF NOT EXISTS pdf_import_history(id INTEGER PRIMARY KEY,document_id
         return jsonify(**parsed,token=token,document_id=did)
 
     @app.post('/api/documents/<int:did>/cost-confirm')
-    @auth(True)
+    @auth('content')
     def cost_confirm(did):
         fail_preview();j=request.get_json(silent=True) or {}
         if j.get('reviewed') is not True or not(j.get('community') is True or j.get('personal') is True):abort(400,description='Werte pruefen und mindestens einen Zielbereich bestaetigen.')
@@ -81,6 +83,7 @@ CREATE TABLE IF NOT EXISTS pdf_import_history(id INTEGER PRIMARY KEY,document_id
             if not draft or draft['used'] or draft['expires']<time.time():abort(409,description='Pruefansicht abgelaufen oder bereits uebernommen. Bitte erneut auswerten.')
             if snapshot(c)!=draft['snapshot']:abort(409,description='Finanzwerte wurden inzwischen geaendert. Bitte neue Pruefansicht oeffnen.')
             d=c.execute('SELECT * FROM documents WHERE id=?',(did,)).fetchone()
+            if d and not app.extensions['content_document_access'](d,request.user):abort(403)
             app.extensions['personal_plan_require_active'](c,d)
             if not d or digest(docpath(d))!=draft['sha256']:abort(409,description='Quelldokument fehlt oder wurde geaendert.')
             p=json.loads(draft['payload']);unit=p.get('unit');targets=[]
@@ -89,6 +92,7 @@ CREATE TABLE IF NOT EXISTS pdf_import_history(id INTEGER PRIMARY KEY,document_id
                 if not unit:abort(400,description='Keine sichere Wohnungszuordnung vorhanden.')
                 u=c.execute("SELECT * FROM property_units WHERE id=? AND kind='unit'",(unit['id'],)).fetchone()
                 if not u or u['unit_number']!=p['unit_number'] or (d['unit_id'] and d['unit_id']!=u['id']):abort(409,description='Wohnungszuordnung hat sich geaendert.')
+                if p['kind']=='plan' and request.user['role']=='member' and (request.user['owner_id'] is None or u['owner_id']!=request.user['owner_id']):abort(403)
                 targets.append(('unit',unit['id'],'share'))
             conflicts=False
             for scope,eid,col in targets:

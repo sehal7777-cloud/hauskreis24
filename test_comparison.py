@@ -41,10 +41,10 @@ class ComparisonTest(unittest.TestCase):
         # Direkter dokumentierter Bereichswert ersetzt Einzelwertsumme, wird nicht hinzugerechnet.
         self.save(scope='building',entity_id=100,year=2025,value='400.00')
         r=self.get('/api/comparison?view=buildings&year=2025').json;self.assertEqual(next(x for x in r['rows'] if x['id']==100)['value_cents'],40000)
-    def test_04_member_sees_only_own_unit(self):
-        self.login('member');r=self.get('/api/comparison?view=units&year=2025').json;self.assertEqual([x['id'] for x in r['rows']],[1]);self.assertEqual(self.get('/api/comparison?scope=unit&entity_id=2').status_code,403)
+    def test_04_member_sees_and_edits_actual_units(self):
+        self.login('member');r=self.get('/api/comparison?view=units&year=2025').json;self.assertEqual([x['id'] for x in r['rows']],[1,2,3,4]);self.assertEqual(self.get('/api/comparison?scope=unit&entity_id=2').status_code,200)
         r=self.get('/api/comparison?view=buildings&year=2025').json;self.assertEqual(r['rows'][0]['covered_units'],1);self.assertIsNone(r['rows'][0]['value_cents'])
-        self.assertEqual(self.save().status_code,403);self.assertEqual(self.post('/api/property/years',{'year':2031}).status_code,403)
+        self.assertEqual(self.save().status_code,200);self.assertEqual(self.post('/api/property/years',{'year':2031}).status_code,200)
     def test_05_year_registry_old_future_empty(self):
         for y in [2019,2031]:self.assertEqual(self.post('/api/property/years',{'year':y}).status_code,200)
         years=self.get('/api/state').json['comparison']['years'];self.assertIn(2031,[y['year'] for y in years]);self.assertIn(2019,[y['year'] for y in years])

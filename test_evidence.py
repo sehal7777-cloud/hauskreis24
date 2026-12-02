@@ -26,7 +26,7 @@ class EvidenceTest(unittest.TestCase):
     def test_03_statement_not_invoice(self):self.assertEqual(self.post('/api/evidence/test-ledger/review',{'document_id':2,'status':'attached'}).status_code,400)
     def test_04_review_needs_actual_check(self):
         j={'document_id':1,'status':'reviewed','note':'Original manuell abgeglichen'};self.assertEqual(self.post('/api/evidence/test-ledger/review',j).status_code,400);j['human_checked']=True;self.assertEqual(self.post('/api/evidence/test-ledger/review',j).status_code,200)
-    def test_05_owner_read_only(self):
-        self.login('member');self.assertEqual(self.get('/api/evidence').status_code,200);self.assertEqual(self.post('/api/evidence/test-ledger/review',{'status':'clarify'}).status_code,403)
+    def test_05_owner_can_review(self):
+        self.login('member');self.assertEqual(self.get('/api/evidence').status_code,200);self.assertEqual(self.post('/api/evidence/test-ledger/review',{'status':'clarify'}).status_code,200)
     def test_06_no_fake_invoice_amount_without_file(self):self.assertEqual(self.post('/api/evidence/test-ledger/review',{'status':'clarify','invoice_total':'99.00'}).status_code,400)
 if __name__=='__main__':unittest.main(verbosity=2)

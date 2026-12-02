@@ -27,14 +27,14 @@ class OwnerPollTest(unittest.TestCase):
         with db() as c:c.execute('UPDATE users SET owner_id=1 WHERE id=1')
         self.login('member@example.test');pid=self.create().json['id'];self.assertEqual(self.poll(pid)['eligible'],2);self.post(f'/api/polls/{pid}/vote',{'choice':'yes','confirm':True});self.login()
         self.assertEqual(self.post(f'/api/polls/{pid}/vote',{'choice':'no','confirm':True}).status_code,400)
-    def test_04_member_cannot_create_formal_even_with_forged_flags(self):
-        self.login('member@example.test');j=dict(title='SYNTHETIC formal',body='Antrag',kind='formal',deadline=self.deadline,attest=True,register_note='checked',voting_mode='owners');self.assertEqual(self.post('/api/polls',j).status_code,403)
+    def test_04_member_cannot_bypass_formal_checks_with_forged_flags(self):
+        self.login('member@example.test');j=dict(title='SYNTHETIC formal',body='Antrag',kind='formal',deadline=self.deadline,attest=True,register_note='checked',voting_mode='owners');self.assertEqual(self.post('/api/polls',j).status_code,400)
     def test_05_old_polls_preserve_verified_rules(self):
         with db() as c:
             owners=[dict(r) for r in c.execute('SELECT * FROM owners')];pid=c.execute("INSERT INTO polls(title,body,kind,deadline,created,created_by,electorate) VALUES('OLD','OLD','opinion',?,?,1,?)",(self.deadline,now(),json.dumps(owners))).lastrowid
         self.login('member@example.test');self.assertEqual(self.poll(pid)['voting_mode'],'verified');self.assertFalse(self.poll(pid)['can_vote']);self.assertEqual(self.post(f'/api/polls/{pid}/vote',{'choice':'yes','confirm':True}).status_code,400)
-    def test_06_creator_closes_only_own_simple_poll(self):
-        self.login('member@example.test');pid=self.create().json['id'];self.login('invite@example.test');self.assertFalse(self.poll(pid)['can_close']);self.assertEqual(self.post(f'/api/polls/{pid}/close',{}).status_code,403)
+    def test_06_shared_content_rights_allow_owner_closure(self):
+        self.login('member@example.test');pid=self.create().json['id'];self.login('invite@example.test');self.assertTrue(self.poll(pid)['can_close'])
         self.login('member@example.test');self.assertTrue(self.poll(pid)['can_close']);self.assertEqual(self.post(f'/api/polls/{pid}/close',{}).status_code,200);self.assertFalse(self.poll(pid)['can_vote'])
     def test_07_snapshot_excludes_unreleased_late_and_retired_parties(self):
         with db() as c:c.execute('UPDATE owner_access SET active=0 WHERE owner_id=2')
@@ -50,7 +50,7 @@ class OwnerPollTest(unittest.TestCase):
         for title,deadline in [('',self.deadline),('Frage','2020-01-01T12:00:00+00:00'),('Frage','invalid')]:self.assertEqual(self.post('/api/polls',{'title':title,'kind':'opinion','deadline':deadline}).status_code,400)
         pid=self.create().json['id'];self.assertEqual(self.post(f'/api/polls/{pid}/vote',{'choice':'yes'}).status_code,400)
     def test_11_revoked_access_cannot_vote_and_report_remains_admin_only(self):
-        self.login('member@example.test');pid=self.create().json['id'];self.assertEqual(self.get(f'/api/polls/{pid}/report').status_code,403)
+        self.login('member@example.test');pid=self.create().json['id'];self.assertEqual(self.get(f'/api/polls/{pid}/report').status_code,200)
         with db() as c:c.execute('UPDATE owner_access SET active=0 WHERE owner_id=1')
         self.assertEqual(self.post(f'/api/polls/{pid}/vote',{'choice':'yes','confirm':True}).status_code,401)
     def test_12_admin_formal_still_requires_verified_register(self):

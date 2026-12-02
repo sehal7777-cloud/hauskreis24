@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS property_financials(id INTEGER PRIMARY KEY,unit_id IN
 
     def state(c,prop,user=None):
         if user and user['role']=='management':return {'financials':[]}
-        ids=[u['id'] for u in prop['units'] if u['kind']!='house' and (not user or user['role']=='admin' or (user['role']=='member' and user['owner_id'] is not None and u['owner_id']==user['owner_id']))]
+        ids=[u['id'] for u in prop['units'] if u['kind']!='house' and (not user or user['role'] in ['admin','member'])]
         if not ids:return {'financials':[]}
         data=[]
         for row in c.execute('SELECT * FROM property_financials WHERE unit_id IN ('+','.join('?' for _ in ids)+') ORDER BY year DESC',ids):
@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS property_financials(id INTEGER PRIMARY KEY,unit_id IN
         return {'financials':data}
 
     @app.post('/api/property/financials')
-    @auth(True)
+    @auth('content')
     def save_financials():
         if preview:abort(403,description='Persönliche Finanzwerte nur im geschützten Betrieb hinterlegen.')
         j=request.get_json(silent=True) or {}

@@ -1,5 +1,5 @@
 /* Eigentümer-Administration, eigene Uploads und persönliche Einmalfreigaben. */
-function documentActions(d){return `${admin()?`<button class="link-btn" data-doc-edit="${d.id}">Angaben bearbeiten</button>`:''}${admin()||d.user_id===S.user?.id?`<button class="link-btn" data-doc-delete="${d.id}">Datei löschen</button>`:''}`}
+function documentActions(d){return `${contentEditor()?`<button class="link-btn" data-doc-edit="${d.id}">Angaben bearbeiten</button>`:''}${admin()||d.user_id===S.user?.id?`<button class="link-btn" data-doc-delete="${d.id}">Datei löschen</button>`:''}`}
 accessAdminPage=function(){
  if(!admin())return '';
  if(!accessAdminData&&!accessAdminPending){accessAdminPending=true;api('admin/access').then(r=>{accessAdminData=r;if(page==='access')render()}).catch(e=>toast(e.message,true)).finally(()=>accessAdminPending=false)}

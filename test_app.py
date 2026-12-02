@@ -39,13 +39,13 @@ class PortalTest(unittest.TestCase):
         did=self.c.get('/api/state').json['documents'][0]['id']
         response=self.c.get(f'/api/documents/{did}/download'); self.assertEqual(response.status_code,200); response.close()
         self.post('/api/demo',{'role':'member'});self.csrf=self.c.get('/api/session').json['csrf']
-        self.assertNotIn(did,[d['id'] for d in self.c.get('/api/state').json['documents']])
-        self.assertEqual(self.c.get(f'/api/documents/{did}/download').status_code,403)
+        self.assertIn(did,[d['id'] for d in self.c.get('/api/state').json['documents']])
+        self.assertEqual(self.c.get(f'/api/documents/{did}/download').status_code,200)
         self.assertEqual(app.test_client().get(f'/api/documents/{did}/download').status_code,401)
     def test_05_member_permissions(self):
         self.post('/api/demo',{'role':'member'});self.csrf=self.c.get('/api/session').json['csrf']
         self.assertEqual(self.post('/api/settings',{'name':'Test'}).status_code,403)
-        self.assertEqual(self.c.get('/api/polls/1/report').status_code,403)
+        self.assertEqual(self.c.get('/api/polls/1/report').status_code,200)
         state=self.c.get('/api/state').json
         self.assertNotIn('address',state['members'][0]);self.assertFalse(state['owners'])
         self.assertEqual(self.post('/api/topics',{'title':'Diskussion','body':'Ein Testbeitrag.'}).status_code,200)

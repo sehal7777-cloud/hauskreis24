@@ -52,7 +52,7 @@ with sync_playwright() as p:
     pg.locator(f'[data-act=topic][data-id="{newtid}"]').wait_for(state='attached',timeout=15000)
     assert pg.evaluate('window.stableComposer===document.querySelector("#chat-message")');expect(pg.locator('#chat-message')).to_have_value('Entwurf bleibt beim Themenwechsel')
     # Eigentümer können Originale und Prüfvermerk lesen, nicht bearbeiten.
-    pg.evaluate('page="documents";invoiceTab="invoices";render()');pg.locator('[data-invoice-check]').click();assert not pg.locator('#invoice-check-form').count();expect(pg.locator('.invoice-readonly')).to_contain_text('tatsächlich geprüft');pg.get_by_role('button',name='Fenster schließen',exact=True).click()
+    pg.evaluate('page="documents";invoiceTab="invoices";render()');pg.locator('[data-invoice-check]').click();assert pg.locator('#invoice-check-form').count()==1;expect(pg.locator('#invoice-check-form [name=note]')).to_have_value('SYNTHETIC: Original und Jahresposition tatsächlich geprüft.');pg.get_by_role('button',name='Fenster schließen',exact=True).click()
     assert not pg.evaluate('window.cspViolations'),pg.evaluate('window.cspViolations');assert not errors,errors;browser.close()
 fixture.doCleanups()
 print('Premium-Browsercheck bestanden: drei konsistente Eingänge inkl. OTP/Aktivierung/Offline, Passwortanzeige, PDF-only-Verwaltung ohne Fremdrechte, Dokumenteingang, manueller Jahresabgleich ohne Kostenmutation, lesender Eigentümerzugang, WhatsApp-artiger Themenchat mit reinem Senden-Symbol, stabilen Entwürfen/Farben und mobiler Themenauswahl. Nur synthetische Daten.')

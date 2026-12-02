@@ -23,8 +23,8 @@ class PremiumRefinementTest(unittest.TestCase):
         self.assertEqual(len(self.get(f'/api/topics/{self.tid}').json['comments']),1)
     def test_voice_rejects_unsafe_empty_oversize_nonce_csrf(self):
         self.assertEqual(self.voice(b'<html>'+b'X'*140).status_code,400);self.assertEqual(self.voice(b'\x1aE\xdf\xa3tiny').status_code,400);self.assertEqual(self.voice(mime='text/html').status_code,400);self.assertEqual(self.voice(nonce='bad').status_code,400);self.assertEqual(self.voice(csrf='wrong').status_code,403);self.assertEqual(self.voice(b'\x1aE\xdf\xa3'+b'x'*(8*1024*1024)).status_code,400);self.assertEqual(self.voice(tid=999999).status_code,404)
-    def test_voice_deleted_with_author_topic(self):
-        self.login('member@example.test');self.tid=self.post('/api/topics',{'title':'Own synthetic','body':'Own test'}).json['id'];cid=self.voice().json['id'];self.assertEqual(self.post(f'/api/topics/{self.tid}/delete',{'confirm':True}).status_code,200);self.assertEqual(self.get(f'/api/comments/{cid}/audio').status_code,404)
+    def test_voice_deleted_only_with_admin_topic_removal(self):
+        self.login('member@example.test');self.tid=self.post('/api/topics',{'title':'Own synthetic','body':'Own test'}).json['id'];cid=self.voice().json['id'];self.assertEqual(self.post(f'/api/topics/{self.tid}/delete',{'confirm':True}).status_code,403);self.login();self.assertEqual(self.post(f'/api/topics/{self.tid}/delete',{'confirm':True}).status_code,200);self.assertEqual(self.get(f'/api/comments/{cid}/audio').status_code,404)
         with db() as c:self.assertEqual(c.execute('SELECT count(*) FROM chat_audio').fetchone()[0],0)
     def test_bulk_existing_only_preserves_assignments_and_votes(self):
         with db() as c:

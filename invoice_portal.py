@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS invoice_check_history(id INTEGER PRIMARY KEY,document
     app.extensions['invoice_state']=state
 
     @app.post('/api/invoices/<int:did>/check')
-    @auth(True)
+    @auth('content')
     def invoice_check(did):
         j=request.get_json(silent=True) or {};status=j.get('status');note=j.get('note','');metric=j.get('metric');year=j.get('year');amount=cents(j.get('invoice_total'),True)
         if type(year)!=int or not isinstance(metric,str) or status not in ['reviewed','clarify'] or not isinstance(note,str) or not 10<=len(note.strip())<=3000 or j.get('human_checked') is not True:abort(400,description='Jahr, Kostenposition und Prüfvermerk ausfüllen; den manuellen Abgleich ausdrücklich bestätigen.')

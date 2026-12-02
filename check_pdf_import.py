@@ -20,7 +20,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Dokumente',exact=True).click();page.locator('.pdf-cost-entry summary').click();page.get_by_role('button',name='PDF-Zahlen prüfen',exact=True).click()
     page.locator('#pdf-cost-preview button').click();form=page.locator('#pdf-cost-confirm');form.wait_for()
     assert not form.locator('[name=community]').is_checked();assert not form.locator('[name=personal]').is_checked()
-    assert page.get_by_role('columnheader',name='Ihr Anteil (privat)').count()==1
+    assert page.get_by_role('columnheader',name='Wohnungsanteil').count()==1
     page.set_viewport_size({'width':390,'height':844});assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
     page.set_viewport_size({'width':1440,'height':1000});page.screenshot(path='artifacts/pdf-pruefung-synthetisch.png',full_page=True)
     for name in ['community','personal','reviewed']:form.locator('[name='+name+']').check()

@@ -41,20 +41,21 @@ CREATE TABLE IF NOT EXISTS property_comparison_values(id INTEGER PRIMARY KEY,yea
         actual.update(s['year'] for s in prop.get('statements',[]))
         actual.update(int(r['record_date'][:4]) for r in prop.get('records',[]))
         years.update(d['document_year'] for d in documents if d.get('document_year'))
-        allowed={u['id'] for u in prop['units'] if u['kind']=='unit' and (user['role']=='admin' or (user['role']=='member' and user['owner_id'] is not None and u['owner_id']==user['owner_id']))}
+        allowed={u['id'] for u in prop['units'] if u['kind']=='unit' and (user['role'] in ['admin','member'])}
         shared={(r['year'],r['kind'],r['metric']) for r in c.execute("SELECT * FROM pdf_import_sources WHERE scope='weg' AND shared_total=1")}
         values=[]
         for row in c.execute('SELECT * FROM property_comparison_values'):
             row=dict(row)
-            if user['role']!='admin' and not((row['scope']=='unit' and row['entity_id'] in allowed) or (row['scope']=='weg' and (row['year'],row['kind'],row['metric']) in shared)):continue
+            if user['role']=='member' and row['scope']=='unit' and row['kind']=='plan' and not any(u['id']==row['entity_id'] and user['owner_id'] is not None and u['owner_id']==user['owner_id'] for u in prop['units']):continue
+            if user['role'] not in ['admin','member'] and not((row['scope']=='unit' and row['entity_id'] in allowed) or (row['scope']=='weg' and (row['year'],row['kind'],row['metric']) in shared)):continue
             (actual if row['kind']=='actual' else planned).add(row['year']);values.append(row)
         if general:
             actual.add(general['annual']['year']);actual.update(x['annual']['year'] for x in general.get('annual_archive',[]));planned.update(p['year'] for p in all_plans(general))
         years.update(actual);years.update(planned)
-        return {'years':[{'year':y,'has_actual':y in actual,'has_plan':y in planned} for y in sorted(years,reverse=True)],'metrics':METRICS,'values':values,'privacy':'Keine fremden Wohnungswerte außerhalb der eigenen Zuordnung.'}
+        return {'years':[{'year':y,'has_actual':y in actual,'has_plan':y in planned} for y in sorted(years,reverse=True)],'metrics':METRICS,'values':values,'privacy':'Gemeinsame Kosten- und Wohnungsansicht; persönliche Wirtschaftspläne nur bei eigener Zuordnung.'}
 
     @app.post('/api/property/years')
-    @auth(True)
+    @auth('content')
     def add_year():
         j=request.get_json(silent=True) or {};year=j.get('year')
         if type(year)!=int or not 1900<=year<=2200:abort(400,description='Bitte ein Jahr zwischen 1900 und 2200 eingeben.')
@@ -63,7 +64,7 @@ CREATE TABLE IF NOT EXISTS property_comparison_values(id INTEGER PRIMARY KEY,yea
         return jsonify(ok=True,year=year)
 
     @app.post('/api/comparison/values')
-    @auth(True)
+    @auth('content')
     def save_value():
         if preview:abort(403,description='Echte Finanzwerte nur in einer geschützten Installation ergänzen.')
         add_cost_metrics(METRICS,general_loader())
@@ -78,6 +79,9 @@ CREATE TABLE IF NOT EXISTS property_comparison_values(id INTEGER PRIMARY KEY,yea
             else:
                 row=c.execute('SELECT kind FROM property_units WHERE id=?',(eid,)).fetchone()
                 if not row or row['kind']!=('house' if scope=='building' else 'unit'):abort(400,description='Gebäude-/Wohnungsauswahl ungültig.')
+                if scope=='unit' and kind=='plan' and request.user['role']=='member':
+                    own=c.execute('SELECT owner_id FROM property_units WHERE id=?',(eid,)).fetchone()
+                    if request.user['owner_id'] is None or own['owner_id']!=request.user['owner_id']:abort(403)
             c.execute('INSERT INTO property_comparison_values(year,scope,entity_id,kind,metric,value_cents,coverage_confirmed,source_label,note,updated) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(year,scope,entity_id,kind,metric) DO UPDATE SET value_cents=excluded.value_cents,coverage_confirmed=excluded.coverage_confirmed,source_label=excluded.source_label,note=excluded.note,updated=excluded.updated',(year,scope,eid,kind,metric,value,int(j.get('coverage_confirmed') is True),source.strip(),note,now()))
             c.execute('DELETE FROM pdf_import_sources WHERE year=? AND scope=? AND entity_id=? AND kind=? AND metric=?',(year,scope,eid,kind,metric))
             # Persönliche Ist-Kennzahlen erscheinen konsistent auch in der Wohnungsakte.
@@ -95,7 +99,7 @@ CREATE TABLE IF NOT EXISTS property_comparison_values(id INTEGER PRIMARY KEY,yea
     @auth()
     def comparison():
         general=general_loader();add_cost_metrics(METRICS,general)
-        user=request.user;isadmin=user['role']=='admin';view=request.args.get('view','years');scope=request.args.get('scope','weg');kind=request.args.get('kind','actual');metric=request.args.get('metric','annual_costs');rawyear=request.args.get('year','all')
+        user=request.user;isadmin=user['role'] in ['admin','member'];view=request.args.get('view','years');scope=request.args.get('scope','weg');kind=request.args.get('kind','actual');metric=request.args.get('metric','annual_costs');rawyear=request.args.get('year','all')
         if view not in ['years','buildings','units'] or scope not in ['weg','building','unit'] or metric not in METRICS or METRICS[metric]['kind']!=kind:abort(400,description='Ungültiger Vergleichsbereich oder Kennzahl.')
         try:
             year=None if rawyear=='all' else int(rawyear);eid=int(request.args.get('entity_id','0'));building=int(request.args.get('building_id','0'))
@@ -104,7 +108,7 @@ CREATE TABLE IF NOT EXISTS property_comparison_values(id INTEGER PRIMARY KEY,yea
         general=general_loader()
         with db() as c:
             allunits=[dict(r) for r in c.execute('SELECT * FROM property_units')];units={u['id']:u for u in allunits if u['kind']=='unit'};houses={u['id']:u for u in allunits if u['kind']=='house'}
-            permitted={uid:u for uid,u in units.items() if isadmin or (user['owner_id'] is not None and u['owner_id']==user['owner_id'])}
+            permitted={uid:u for uid,u in units.items() if (isadmin and (kind!='plan' or user['role']=='admin' or (user['owner_id'] is not None and u['owner_id']==user['owner_id']))) or (user['owner_id'] is not None and u['owner_id']==user['owner_id'])}
             visible_houses={hid:h for hid,h in houses.items() if isadmin or any(u['parent_id']==hid for u in permitted.values())}
             if (scope=='unit' and eid not in permitted) or (scope=='building' and eid not in visible_houses) or (building and building not in visible_houses):abort(403)
             finances={}
@@ -117,6 +121,7 @@ CREATE TABLE IF NOT EXISTS property_comparison_values(id INTEGER PRIMARY KEY,yea
             custom={}
             for r in c.execute('SELECT * FROM property_comparison_values'):
                 r=dict(r)
+                if user['role']=='member' and r['scope']=='unit' and r['kind']=='plan' and r['entity_id'] not in permitted:continue
                 if not isadmin and not((r['scope']=='unit' and r['entity_id'] in permitted) or (r['scope']=='weg' and (r['year'],r['kind'],r['metric']) in shared)):continue
                 custom[(r['scope'],r['entity_id'],r['year'],r['kind'],r['metric'])]=r
             registered={r[0] for r in c.execute('SELECT year FROM property_years')}

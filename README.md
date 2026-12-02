@@ -1,3 +1,7 @@
+## Aktuell: gemeinsame Eigentümer-Inhaltsrechte und Infofeld
+
+Alle freigeschalteten Eigentümer können Kosten, Zahlungen, Abrechnungen, Maßnahmen und sonstige Dateien aller Wohnungen gemeinsam ansehen und fachliche Inhalte bearbeiten. **Eigene persönliche Wirtschaftspläne bleiben geschützt.** Dateien löschen nur Hochladender oder Admin; Zugangsschutz und technische Verwaltung bleiben Adminsache. Breites Infofeld unter der Kopfzeile: Eigentümer schreiben, Eigentümer und Hausverwaltung lesen, Verfasser/Admin löschen. [Aktuelle Anleitung und Rechteübersicht](EIGENTUEMER-INHALTE-UND-INFOFELD.md). Diese ausdrückliche neue Freigabe ersetzt die engeren Sichtbarkeitsangaben in früheren Versionsanleitungen.
+
 ## Einfache Abstimmungen durch alle Eigentümer
 
 Freigeschaltete Eigentümer können neue unverbindliche Meinungsbilder starten: Frage, freiwillige Beschreibung, Enddatum. Alle beim Start freigeschalteten Eigentümerparteien mit aktivem berechtigtem Konto können unabhängig von formellen Stimmrechten antworten; eine Antwort je Partei. Formelle Verfahren und bestehende Abstimmungen behalten ihre gesonderten Regeln. [Anleitung](EINFACHE-ABSTIMMUNGEN.md).

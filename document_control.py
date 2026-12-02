@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS document_removals(stored TEXT PRIMARY KEY,sha256 TEXT
         return jsonify(ok=True,message='Datei gelöscht. Bereits heruntergeladene Kopien und vorhandene Sicherungen werden dadurch nicht entfernt.')
 
     @app.post('/api/admin/documents/<int:did>/edit')
-    @auth(True)
+    @auth('content')
     def edit_document(did):
         j=request.get_json(silent=True) or {};name=j.get('name','');year=j.get('document_year')
         if not isinstance(name,str) or not 1<=len(name.strip())<=200 or any(x in name for x in ['/', '\\']) or any(ord(x)<32 for x in name):abort(400,description='Bitte gültigen Dateinamen ohne Pfadangaben angeben.')
@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS document_removals(stored TEXT PRIMARY KEY,sha256 TEXT
         with db() as c:
             d=c.execute('SELECT * FROM documents WHERE id=?',(did,)).fetchone()
             if not d:abort(404)
+            if d['category']=='personal_plan' and not app.extensions['content_document_access'](d,request.user):abort(403)
             app.extensions['personal_plan_edit_guard'](c,d,year)
             if d['category']=='personal_plan' and d['document_year']!=year:app.extensions['personal_plan_retire_source'](c,d)
             if Path(name).suffix.lower()!=Path(d['stored']).suffix.lower():abort(400,description='Dateiendung darf nicht geändert werden.')

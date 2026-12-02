@@ -95,8 +95,8 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(c.execute('SELECT count(*) FROM documents').fetchone()[0],1)
             self.assertEqual(c.execute('SELECT count(*) FROM pdf_import_sources').fetchone()[0],r.json['rows_count'])
         self.login('member');r=self.get('/api/comparison?year=2025').json;self.assertEqual(r['rows'][0]['value_cents'],108000)
-        s=self.get('/api/state').json;self.assertEqual(s['documents'],[]);self.assertNotIn('SYNTHETIC-PRIVATE-FILENAME',json.dumps(s))
-        self.assertEqual(self.get(f'/api/documents/{self.did}/view').status_code,403)
+        s=self.get('/api/state').json;self.assertEqual(len(s['documents']),1);self.assertIn('SYNTHETIC-PRIVATE-FILENAME',json.dumps(s))
+        self.assertEqual(self.get(f'/api/documents/{self.did}/view').status_code,200)
         self.assertEqual(self.get('/api/comparison?view=units&year=2025').json['rows'][0]['value_cents'],10800)
         self.assertEqual(self.get('/api/comparison?view=buildings&year=2025').json['rows'][0]['value_cents'],None)
     def test_idempotence_and_no_summing(self):
@@ -110,7 +110,8 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(self.confirm(self.preview(),community=False).status_code,200)
         with db() as c:self.assertEqual(c.execute("SELECT count(*) FROM property_comparison_values WHERE scope='weg'").fetchone()[0],0)
     def test_roles_and_csrf(self):
-        for role in ['member','management']:
+        self.login('member');self.assertEqual(self.post(f'/api/documents/{self.did}/cost-preview',{}).status_code,200);self.assertEqual(self.post(f'/api/documents/{self.did}/cost-confirm',{}).status_code,400)
+        for role in ['management']:
             self.login(role);self.assertEqual(self.post(f'/api/documents/{self.did}/cost-preview',{}).status_code,403);self.assertEqual(self.post(f'/api/documents/{self.did}/cost-confirm',{}).status_code,403)
         self.login('admin');self.assertEqual(self.c.post(f'/api/documents/{self.did}/cost-preview',json={},base_url='https://localhost').status_code,403)
     def test_conflicts_and_stale(self):
@@ -135,6 +136,6 @@ class ImportTests(unittest.TestCase):
     def test_manual_edit_revokes_public_import(self):
         self.assertEqual(self.confirm(self.preview()).status_code,200)
         self.assertEqual(self.post('/api/comparison/values',{'year':2025,'scope':'weg','kind':'actual','metric':'annual_costs','value':'1.00','source_label':'PRIVATE','coverage_confirmed':True}).status_code,200)
-        self.login('member');self.assertNotIn('PRIVATE',json.dumps(self.get('/api/state').json))
+        self.login('member');self.assertIn('PRIVATE',json.dumps(self.get('/api/state').json))
 
 if __name__=='__main__':unittest.main(verbosity=2)
