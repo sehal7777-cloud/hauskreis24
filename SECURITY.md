@@ -22,3 +22,8 @@ Keine Passwörter, Einmalcodes, Datenbankkopien, Eigentümerlisten oder Original
 `.gitignore` und `scripts/check_repository.py` sind zusätzliche Hilfen, keine Garantie gegen Datenabfluss. Gitignore entfernt keine schon versionierten Daten. Vor jedem Push `git diff --cached` und die vollständige Dateiliste prüfen. Bei bereits veröffentlichten Geheimnissen: Schlüssel widerrufen/rotieren, Zugriff begrenzen und die Git-Historie fachgerecht bereinigen. Ein späteres Löschen aus dem aktuellen Branch entfernt keine alten Kopien/Forks.
 
 Resend-API-Schluessel ausschliesslich als geheime Servervariable speichern. Keine Provider-Rohfehler/Anmeldecodes loggen. Resend verarbeitet Empfaenger und Nachrichteninhalt; Datenschutz und Auftragsverarbeitung vor Echtnutzung pruefen. Details `MAILVERSAND-RESEND.md`.
+
+
+## Persönliche Postfächer und gemeinsames Adressbuch
+
+Neue Funktion getrennt vom bestehenden Portal-/Resend-Versand. Siehe [STARTLOGO-UND-EIGENES-POSTFACH.md](STARTLOGO-UND-EIGENES-POSTFACH.md): geprüfte gemeinsame Sichtbarkeit, private OAuth-/App-Passwort-Verbindungen, explizite Empfänger-/Anhangsprüfung, Grenzen und Anbieterregistrierung. Keine neuen Konten oder Zugangsänderungen beim Import. Hausverwaltung erhält keinen Zugang. Original-PDF und private Import-CSV gehören nicht ins Repository. `SECRET_KEY` für verschlüsselte Postfachdaten erhalten; Trennen löscht lokale Verbindung, Anbieterfreigaben separat widerrufen. Kein Live-Anbietertest.

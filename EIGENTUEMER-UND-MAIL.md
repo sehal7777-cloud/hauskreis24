@@ -78,3 +78,8 @@ Ohne Worker bleiben bestätigte Nachrichten in der Warteschlange. Die Konfigurat
 ## Tests
 
 `python test_contacts.py`: 8 zusätzliche Integrationstests zu Rechten, Importbestätigung, fehlenden/doppelten Adressen, Header-Validierung, Versandfreigabe, Idempotenz und simuliertem SMTP. Kein Test versendet echte Nachrichten. Zusammen mit den bisherigen Tests: 33 Integrationstests.
+
+
+## Persönliche Postfächer und gemeinsames Adressbuch
+
+Neue Funktion getrennt vom bestehenden Portal-/Resend-Versand. Siehe [STARTLOGO-UND-EIGENES-POSTFACH.md](STARTLOGO-UND-EIGENES-POSTFACH.md): geprüfte gemeinsame Sichtbarkeit, private OAuth-/App-Passwort-Verbindungen, explizite Empfänger-/Anhangsprüfung, Grenzen und Anbieterregistrierung. Keine neuen Konten oder Zugangsänderungen beim Import. Hausverwaltung erhält keinen Zugang. Original-PDF und private Import-CSV gehören nicht ins Repository. `SECRET_KEY` für verschlüsselte Postfachdaten erhalten; Trennen löscht lokale Verbindung, Anbieterfreigaben separat widerrufen. Kein Live-Anbietertest.

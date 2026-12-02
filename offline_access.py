@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS account_deletions(user_id INTEGER PRIMARY KEY,deleted
         if j.get('identity_checked') is not True:abort(400,description='Identität und Eigentümerberechtigung vor persönlicher Übergabe prüfen.')
         cid=secrets.token_urlsafe(18);code=secrets.token_urlsafe(24);expires=time.time()+72*3600
         with db() as c:
-            c.execute('BEGIN IMMEDIATE');owner=c.execute('SELECT * FROM owners WHERE id=?',(oid,)).fetchone()
+            c.execute('BEGIN IMMEDIATE');owner=c.execute('SELECT * FROM owners WHERE id=? AND id NOT IN (SELECT owner_id FROM retired_owners)',(oid,)).fetchone()
             if not owner:abort(404)
             if owner['email'] or c.execute('SELECT owner_id FROM owner_access WHERE owner_id=? AND active=1',(oid,)).fetchone():abort(400,description='E-Mail-Zugang vorhanden. Diesen prüfen bzw. wiederherstellen; nicht umgehen.')
             r=c.execute('SELECT * FROM offline_owners WHERE owner_id=?',(oid,)).fetchone()
@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS account_deletions(user_id INTEGER PRIMARY KEY,deleted
         with db() as c:
             u=c.execute('SELECT * FROM users WHERE id=?',(uid,)).fetchone()
             if not u:abort(404)
+            if c.execute('SELECT owner_id FROM retired_owners WHERE owner_id=?',(u['owner_id'],)).fetchone():abort(403)
             if u['role']!='member' or c.execute('SELECT user_id FROM account_deletions WHERE user_id=?',(uid,)).fetchone():abort(403)
             if c.execute('SELECT owner_id FROM offline_owners WHERE user_id=?',(uid,)).fetchone():abort(400,description='Ohne E-Mail bitte nach Prüfung einen neuen Einmalcode ausgeben.')
             if not c.execute('SELECT owner_id FROM owner_access WHERE owner_id=? AND lower(email)=lower(?) AND active=1',(u['owner_id'],u['email'])).fetchone():abort(400,description='Zuerst geprüfte E-Mail-Adresse wieder zulassen.')

@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS mail_items(id INTEGER PRIMARY KEY,batch_id TEXT NOT N
     @auth(True)
     def contact_status():
         with db() as c:
-            totals=dict(c.execute("SELECT count(*) AS parties,sum(CASE WHEN email!='' THEN 1 ELSE 0 END) AS with_email FROM owners").fetchone())
+            totals=dict(c.execute("SELECT count(*) AS parties,sum(CASE WHEN email!='' THEN 1 ELSE 0 END) AS with_email FROM owners WHERE id NOT IN (SELECT owner_id FROM retired_owners)").fetchone())
             batches=[dict(r) for r in c.execute('SELECT b.id,b.subject,b.created,b.confirmed,count(i.id) AS recipients,sum(i.status=\'accepted\') AS accepted,sum(i.status=\'queued\') AS queued,sum(i.status IN (\'failed\',\'unknown\')) AS failed FROM mail_batches b JOIN mail_items i ON i.batch_id=b.id GROUP BY b.id ORDER BY b.created DESC LIMIT 10')]
         return jsonify(preview=preview,can_send=not preview and smtp_ready(),smtp_configured=smtp_ready(),totals=totals,batches=batches)
 
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS mail_items(id INTEGER PRIMARY KEY,batch_id TEXT NOT N
         except ValueError as e:fail(e)
         if preview and email and not email.lower().endswith(('.test','.invalid','@example.com','@example.org')):abort(400,description='In der öffentlichen Vorschau nur fiktive Testadressen verwenden.')
         with db() as c:
-            if not c.execute('SELECT id FROM owners WHERE id=?',(oid,)).fetchone():abort(404)
+            if not c.execute('SELECT id FROM owners WHERE id=? AND id NOT IN (SELECT owner_id FROM retired_owners)',(oid,)).fetchone():abort(404)
             c.execute('UPDATE owners SET email=? WHERE id=?',(email,oid));audit(c,'owner_contact_updated',f'Partei {oid}; E-Mail aktualisiert')
         return jsonify(ok=True)
 
@@ -141,7 +141,7 @@ CREATE TABLE IF NOT EXISTS mail_items(id INTEGER PRIMARY KEY,batch_id TEXT NOT N
         changes=[];unmatched=[];unchanged=0;missing=0
         def namekey(label):return ' '.join(label.casefold().split())
         with db() as c:
-            owners=[dict(r) for r in c.execute('SELECT * FROM owners')]
+            owners=[dict(r) for r in c.execute('SELECT * FROM owners WHERE id NOT IN (SELECT owner_id FROM retired_owners)')]
             for row in data:
                 if not row['email']:missing+=1;continue
                 units=set(re.findall(r'254/\d{3}',row['units']))
@@ -186,11 +186,11 @@ CREATE TABLE IF NOT EXISTS mail_items(id INTEGER PRIMARY KEY,batch_id TEXT NOT N
         if not isinstance(subject,str) or not subject.strip() or len(subject)>180 or '\n' in subject or '\r' in subject:abort(400,description='Bitte einen gültigen Betreff eingeben (max. 180 Zeichen).')
         if not isinstance(body,str) or not body.strip() or len(body)>20000:abort(400,description='Bitte Nachricht mit 1 bis 20.000 Zeichen eingeben.')
         with db() as c:
-            if j.get('all') is True:owners=[dict(r) for r in c.execute('SELECT id,label,email FROM owners ORDER BY id')]
+            if j.get('all') is True:owners=[dict(r) for r in c.execute('SELECT id,label,email FROM owners WHERE id NOT IN (SELECT owner_id FROM retired_owners) ORDER BY id')]
             else:
                 ids=j.get('owner_ids')
                 if not isinstance(ids,list) or not ids or len(ids)>300 or any(type(x)!=int for x in ids):abort(400,description='Bitte Eigentümer auswählen.')
-                owners=[dict(r) for r in c.execute('SELECT id,label,email FROM owners WHERE id IN ('+','.join('?' for _ in ids)+')',ids)]
+                owners=[dict(r) for r in c.execute('SELECT id,label,email FROM owners WHERE id NOT IN (SELECT owner_id FROM retired_owners) AND id IN ('+','.join('?' for _ in ids)+')',ids)]
                 if len(owners)!=len(set(ids)):abort(400,description='Eigentümerauswahl nicht mehr aktuell.')
             unique={};missing=[]
             for row in owners:

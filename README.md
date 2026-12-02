@@ -6,6 +6,18 @@ Deutschsprachiges Eigentümerportal mit geschütztem Zugang, Dokumentenverwaltun
 
 > **Keine privaten Dateien auf GitHub hochladen.** Dieses Paket enthält keine Eigentümerliste, persönlichen Originale, Datenbanken, produktiven Konten oder Zugangsschlüssel. Bereinigte, ausdrücklich freigegebene WEG-Gesamtdaten und die Haus-/Wohnungsstruktur sind enthalten. Ein **privates Repository** wird trotzdem empfohlen. Die vertraulichen `Hauskreis-…-PRIVAT.zip`-Pakete gehören weder ins Repository noch in Releases oder Issues.
 
+## Neu: Startlogo und persönliche Postfächer
+
+Eigenes Startlogo, gemeinsames geprüftes Eigentümer-Adressbuch, Empfängerauswahl und Versand mit Anhängen aus dem jeweils eigenen Gmail-/Hotmail-/WEB.DE-Postfach. Unter Zugangsschutz verwaltbar, keine Kontenerzeugung aus Kontaktadressen. Gmail/Microsoft benötigen eine einmalige Anbieter-App-Registrierung; WEB.DE ein persönliches App-Passwort. **[Installation und Einrichtung ohne Terminal](STARTLOGO-UND-EIGENES-POSTFACH.md)**. Private Import-CSV niemals ins Repository laden. Anbieterflüsse synthetisch geprüft, kein Live-Versandtest und noch kein Deployment dieser Version.
+
+## Neu: Premium-Feinschliff mit Sprachnachrichten und Abfallkalender
+
+Kompakter Themenchat mit echter Aufnahme/Vorschau/Versand, Emojis, funktionierende Dokumentensuche mit Filtern, fünf Wohnungsbereiche als Boxen, geschützte Diagrammbeschriftungen, linker Menüzug, lokaler Dropdown-Rechner und je Hausadresse geprüfter amtlicher Abfallkalender für Dezember 2026/2027. Sammelfreigabe nur bestehender eindeutig geprüfter Eigentümerkonten im Adminbereich. Eigentümerstammdaten bearbeitbar und aus aktivem Verzeichnis entfernbar, historische Referenzen bleiben geschützt erhalten. **Anleitung: [PREMIUM-FEINSCHLIFF-UPDATE.md](PREMIUM-FEINSCHLIFF-UPDATE.md)**. Keine automatische Live-Freischaltung; Konten, Datenbank und Volume bleiben erhalten.
+
+## Hausverwaltung ohne Terminal einrichten
+
+Nach dem Dateiaustausch als Administration **Zugangsschutz → Hausverwaltung hinzufügen** öffnen. Geprüfte Adresse für sieben Tage freigeben; die Verwaltung setzt ihr eigenes Passwort und bestätigt ihr Postfach per E-Mail-Code. Bestehende Konten werden niemals überschrieben. Anleitung: **[EINFACH-ERSETZEN-VERWALTUNGSZUGANG.md](EINFACH-ERSETZEN-VERWALTUNGSZUGANG.md)**. Keine echten Anmeldeadressen oder Passwörter im Quellcode.
+
 ## Neues Premium-Update
 
 Themenchat mit Papierflieger-Sendetaste, drei einheitliche Anmeldeeingänge und ein serverseitig auf PDF-Rechnungen beschränktes Hausverwaltungsportal. Unter **Dokumente → Rechnungsprüfung** werden Belege manuell Jahreskostenpositionen zugeordnet, ohne Kosten doppelt zu buchen. Maßgebliche Anleitung: **[PREMIUM-PORTALE-UND-RECHNUNGEN.md](PREMIUM-PORTALE-UND-RECHNUNGEN.md)**. Keine Live-Bereitstellung durch dieses Paket.

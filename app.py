@@ -95,7 +95,7 @@ def security():
 def headers(r):
     r.headers['X-Content-Type-Options']='nosniff'
     if not PREVIEW: r.headers['X-Frame-Options']='DENY'
-    r.headers['Referrer-Policy']='same-origin'
+    r.headers['Referrer-Policy']='no-referrer' if request.path.startswith('/api/mailbox/oauth/') else 'same-origin'
     if PREVIEW and request.headers.get('Origin')=='null':
         # Public preview may be embedded in an opaque, cookie-blocking sandbox.
         r.headers['Access-Control-Allow-Origin']='null'
@@ -103,9 +103,9 @@ def headers(r):
         r.headers['Access-Control-Allow-Headers']='Content-Type, X-CSRF-Token, X-Hauskreis-Preview-Session'
         r.headers['Access-Control-Expose-Headers']='X-Hauskreis-Preview-Session, Content-Disposition'
         r.headers.add('Vary','Origin')
-    r.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    r.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob:; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
     if request.path.startswith('/api/') or request.path=='/': r.headers['Cache-Control']='no-store'
-    r.headers['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
+    r.headers['Permissions-Policy']='camera=(), microphone=(self), geolocation=()'
     if not PREVIEW:r.headers['Content-Security-Policy']+="; frame-ancestors 'none'"
     if not PREVIEW: r.headers['Strict-Transport-Security']='max-age=31536000'
     return r
@@ -118,6 +118,8 @@ def bad(e): return jsonify(error=str(e.description)),400
 def forbidden(e): return jsonify(error='Keine Berechtigung.'),403
 @app.errorhandler(404)
 def missing(e): return jsonify(error='Nicht gefunden.'),404
+@app.errorhandler(409)
+def conflict(e):return jsonify(error=str(e.description)),409
 
 def auth(admin=False):
     def deco(fn):
@@ -260,9 +262,9 @@ def state():
         topics=rows(c,'SELECT t.*,u.name,(SELECT COUNT(*) FROM comments WHERE topic_id=t.id) AS replies FROM topics t JOIN users u ON t.user_id=u.id ORDER BY t.id DESC')
         docs=[d for d in rows(c,'SELECT * FROM documents ORDER BY id DESC') if visible(d,u)]
         members=rows(c,'SELECT id,name,email,address,role,approved,owner_id,can_vote,created FROM users ORDER BY approved,name') if u['role']=='admin' else rows(c,'SELECT id,name,role FROM users WHERE approved=1 ORDER BY name')
-        owners=rows(c,'SELECT * FROM owners ORDER BY id') if u['role']=='admin' else []
+        owners=rows(c,'SELECT * FROM owners WHERE id NOT IN (SELECT owner_id FROM retired_owners) ORDER BY id') if u['role']=='admin' else []
         logs=rows(c,'SELECT a.*,u.name FROM audit a LEFT JOIN users u ON a.user_id=u.id ORDER BY a.id DESC LIMIT 80') if u['role']=='admin' else []
-        n=c.execute('SELECT COUNT(*) FROM owners WHERE verified=1').fetchone()[0]
+        n=c.execute('SELECT COUNT(*) FROM owners WHERE verified=1 AND id NOT IN (SELECT owner_id FROM retired_owners)').fetchone()[0]
         prop=property_state(c,u)
         prop.update(housing_state(c,prop,u))
         compare_context=comparison_context(c,u,prop,docs,general_state())
@@ -281,7 +283,7 @@ def create_poll():
     except ValueError: abort(400,description='Ungültiges Datum.')
     if deadline<=now(): abort(400,description='Die Frist muss in der Zukunft liegen.')
     with db() as c:
-        owners=rows(c,'SELECT * FROM owners WHERE verified=1 ORDER BY id')
+        owners=rows(c,'SELECT * FROM owners WHERE verified=1 AND id NOT IN (SELECT owner_id FROM retired_owners) ORDER BY id')
         if not owners: abort(400,description='Bitte zuerst geprüfte Stimmrechtseinheiten anlegen.')
         if j['kind']=='formal':
             if PREVIEW: abort(400,description='Formelle Verfahren sind in der öffentlichen Vorschau gesperrt. Nutze ein Meinungsbild.')
@@ -378,7 +380,7 @@ def topic_get(tid):
     with db() as c:
         t=c.execute('SELECT t.*,u.name FROM topics t JOIN users u ON t.user_id=u.id WHERE t.id=?',(tid,)).fetchone()
         if not t: abort(404)
-        comments=rows(c,'SELECT c.*,u.name FROM comments c JOIN users u ON c.user_id=u.id WHERE topic_id=? ORDER BY c.id',(tid,))
+        comments=rows(c,'SELECT c.*,u.name,EXISTS(SELECT 1 FROM chat_audio a WHERE a.comment_id=c.id) AS has_audio FROM comments c JOIN users u ON c.user_id=u.id WHERE topic_id=? ORDER BY c.id',(tid,))
     return jsonify(topic=dict(t),comments=comments)
 
 @app.post('/api/topics/<int:tid>/comments')
@@ -409,7 +411,7 @@ def topic_delete(tid):
         if not topic:abort(404)
         if request.user['role']!='admin' and topic['user_id']!=request.user['id']:abort(403,description='Nur eigene Themen oder als Administrator loeschen.')
         count=c.execute('SELECT count(*) FROM comments WHERE topic_id=?',(tid,)).fetchone()[0]
-        c.execute('DELETE FROM comments WHERE topic_id=?',(tid,));c.execute('DELETE FROM topics WHERE id=?',(tid,))
+        c.execute('DELETE FROM chat_audio WHERE comment_id IN (SELECT id FROM comments WHERE topic_id=?)',(tid,));c.execute('DELETE FROM comments WHERE topic_id=?',(tid,));c.execute('DELETE FROM topics WHERE id=?',(tid,))
         audit(c,'topic_deleted',f'Thema {tid}; {count} Antworten entfernt; keine Nachrichtentexte im Loeschprotokoll.')
     return jsonify(ok=True)
 
@@ -493,7 +495,7 @@ def approve(uid):
     with db() as c:
         c.execute('BEGIN IMMEDIATE')
         if not c.execute('SELECT id FROM users WHERE id=?',(uid,)).fetchone(): abort(404)
-        if oid and not c.execute('SELECT id FROM owners WHERE id=?',(oid,)).fetchone(): abort(400,description='Ungültige Stimmrechtseinheit.')
+        if oid and not c.execute('SELECT id FROM owners WHERE id=? AND id NOT IN (SELECT owner_id FROM retired_owners)',(oid,)).fetchone(): abort(400,description='Ungültige Stimmrechtseinheit.')
         if can and not oid: abort(400,description='Für Stimmabgabe ist eine Stimmrechtseinheit erforderlich.')
         if can and c.execute('SELECT id FROM users WHERE owner_id=? AND can_vote=1 AND id!=?',(oid,uid)).fetchone(): abort(400,description='Diese Einheit hat bereits ein Stimmkonto. Gemeinsames Eigentum darf nur einheitlich abstimmen.')
         if c.execute("SELECT id FROM polls WHERE kind='formal' AND status='open'").fetchone(): abort(400,description='Stimmkonten während laufender formeller Verfahren gesperrt.')
@@ -548,6 +550,15 @@ install_evidence(app,db,auth,audit,now,DATA,property_document_access)
 
 from invoice_portal import install_invoice_portal
 install_invoice_portal(app,db,auth,audit,now,general_state,property_document_access)
+
+from premium_refinement import install_refinement
+install_refinement(app,db,auth,audit,now,PREVIEW,limited)
+
+from waste_module import install_waste
+install_waste(app,auth)
+
+from mailbox_module import install_mailboxes
+install_mailboxes(app,db,auth,audit,now,PREVIEW,limited)
 
 from legal_module import install_legal
 install_legal(app)

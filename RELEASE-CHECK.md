@@ -23,3 +23,8 @@ Neuer root-eigener Entrypoint korrigiert Volume-Rechte zur Laufzeit und startet 
 ## Ergaenzung: HTTPS-Mail auf Railway Hobby
 
 Gemeinsamer Resend-/TLS-SMTP-Transport, explizite Freigaben, ein Empfaenger je Aufruf, kein Redirect/SMTP-Fallback oder automatischer Retry bei unklarer Annahme. 115 Tests mit simuliertem Mailtransport bestanden, darunter echter App-OTP-Ablauf gegen HTTPS-Mock und Mailfehler ohne Session-Freigabe. Synthetischer Browsercheck bestanden. Kein echter API-Key, Versand, Admin-Konto oder Produktionszugriff. Echte Domainverifizierung, Zustellung und Build noch durchzufuehren.
+
+
+## Persönliche Postfächer und gemeinsames Adressbuch
+
+Neue Funktion getrennt vom bestehenden Portal-/Resend-Versand. Siehe [STARTLOGO-UND-EIGENES-POSTFACH.md](STARTLOGO-UND-EIGENES-POSTFACH.md): geprüfte gemeinsame Sichtbarkeit, private OAuth-/App-Passwort-Verbindungen, explizite Empfänger-/Anhangsprüfung, Grenzen und Anbieterregistrierung. Keine neuen Konten oder Zugangsänderungen beim Import. Hausverwaltung erhält keinen Zugang. Original-PDF und private Import-CSV gehören nicht ins Repository. `SECRET_KEY` für verschlüsselte Postfachdaten erhalten; Trennen löscht lokale Verbindung, Anbieterfreigaben separat widerrufen. Kein Live-Anbietertest.

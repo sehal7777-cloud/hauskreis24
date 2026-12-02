@@ -1,3 +1,7 @@
+> **Premium-Feinschliff:** Sammelfreigabe ausschließlich bestehender geprüfter Eigentümerkonten sowie Bearbeiten/Entfernen von Eigentümerstammdaten: `PREMIUM-FEINSCHLIFF-UPDATE.md`. Historische Referenzen bleiben geschützt; keine Kontoanlage aus Kontakt-E-Mails.
+
+> **Ohne Terminal:** Hausverwaltung jetzt direkt unter **Zugangsschutz → Hausverwaltung hinzufügen** freigeben. Die Verwaltung setzt ihr Passwort selbst mit E-Mail-Code. Siehe `EINFACH-ERSETZEN-VERWALTUNGSZUGANG.md`. Bestehende Konten werden nicht ersetzt.
+
 > **Aktuelle Ergänzung:** `PREMIUM-PORTALE-UND-RECHNUNGEN.md`. Hausverwaltung jetzt nur PDF-Rechnungseingang, keine Löschung eigener Dateien und kein Zugang zu anderen Bereichen.
 
 # Dein Adminzugang und die Dateirechte
@@ -87,3 +91,8 @@ Dein eigenes Admin-Konto lässt sich über diese Oberfläche weder sperren noch 
 Sitzungen enden nach höchstens 8 Stunden bzw. 30 Minuten ohne authentifizierte Aktivität. Zugänge werden serverseitig geprüft; versteckte Knöpfe allein sind nicht der Schutz.
 
 Die Änderungen wurden mit synthetischen Konten und simuliertem Mailtransport getestet. **Keine echten Eigentümerkonten, Einladungscodes oder E-Mails erzeugt/verschickt. Kein Hostingstart im Internet.** Vor Echtbetrieb sind weiterhin TLS/SMTP, Backups und Wiederherstellung, Malware-Prüfung, Rechtsgrundlagen und ein unabhängiger Sicherheitscheck erforderlich. Das private ZIP enthält vertrauliche Originale und ist **unverschlüsselt**.
+
+
+## Persönliche Postfächer und gemeinsames Adressbuch
+
+Neue Funktion getrennt vom bestehenden Portal-/Resend-Versand. Siehe [STARTLOGO-UND-EIGENES-POSTFACH.md](STARTLOGO-UND-EIGENES-POSTFACH.md): geprüfte gemeinsame Sichtbarkeit, private OAuth-/App-Passwort-Verbindungen, explizite Empfänger-/Anhangsprüfung, Grenzen und Anbieterregistrierung. Keine neuen Konten oder Zugangsänderungen beim Import. Hausverwaltung erhält keinen Zugang. Original-PDF und private Import-CSV gehören nicht ins Repository. `SECRET_KEY` für verschlüsselte Postfachdaten erhalten; Trennen löscht lokale Verbindung, Anbieterfreigaben separat widerrufen. Kein Live-Anbietertest.

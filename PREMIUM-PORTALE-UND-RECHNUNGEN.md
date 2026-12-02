@@ -50,7 +50,7 @@ Nach der Anmeldung sieht die Hausverwaltung nur ihren Rechnungseingang, ihre Ein
 
 Korrekturen oder Löschungen erfolgen über die Eigentümer-Administration. Diese strengere Regel ersetzt ältere Anleitungen, die der Hausverwaltung noch Lesen allgemeiner Daten oder Löschen eigener Uploads zugestanden haben. Eigentümer behalten ihre bisherigen Rechte an eigenen Dateien.
 
-**Verwaltungskonto:** Ein bereits vorhandenes Konto mit Rolle `management` funktioniert weiter. Falls noch keines existiert, muss der technische Betreiber es nach Prüfung über `manage.py create-management --email <geprüfte-Adresse> --name <Name>` auf dem Server anlegen. Die Platzhalter durch echte, geprüfte Angaben ersetzen. Das Passwort wird verdeckt abgefragt, nicht in Chat, Dateien oder Befehlsargumente schreiben. Nicht `create-admin` für die Hausverwaltung verwenden. Nur der Betreiber führt diesen Schritt aus; dieses Quellcodepaket legt keinen echten Zugang an.
+**Verwaltungskonto ohne Terminal:** Als Administration **Zugangsschutz → Hausverwaltung hinzufügen** öffnen und Namen sowie geprüfte E-Mail-Adresse freigeben. Die Freigabe gilt sieben Tage. Die Verwaltung aktiviert danach ihren Zugang über **Hausverwaltung → Hausverwaltungszugang aktivieren**, setzt ihr eigenes Passwort und bestätigt den E-Mail-Code. Bestehende Konten werden nicht überschrieben. Genaue Schritte: `EINFACH-ERSETZEN-VERWALTUNGSZUGANG.md`. Die frühere Einrichtung über `manage.py create-management` bleibt als optionaler technischer Weg bestehen, ist aber nicht mehr erforderlich.
 
 ### 4. Dokumente → Rechnungsprüfung
 
