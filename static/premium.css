@@ -2,8 +2,8 @@
 :root{--green:#141414;--ink:#141414;--muted:#141414;--bg:#f7f7f5}
 html,body{background:#f7f7f5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #app *,#modal-root *,#toasts *{color:#141414!important}
-#app .btn.primary,#modal-root .btn.primary{background:#171717!important;border-color:#171717!important;color:#fff!important}
-#app .btn.primary *,#modal-root .btn.primary *{color:#fff!important}
+#app .btn.primary,#modal-root .btn.primary{background:#e6eee8!important;border-color:#bacfc1!important;color:#141414!important}
+#app .btn.primary *,#modal-root .btn.primary *{color:#141414!important}
 #app .general-hero{background:#eeefea!important;border-color:#e2e4dd!important}
 #app .general-hero-art{opacity:.18}
 #app .general-plan-hero,#app .welcome{background:#efefeb!important;border-color:#e0e0da!important}

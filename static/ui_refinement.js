@@ -12,7 +12,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')uiSetMenu(false,true
 let uiSwipe=null;
 document.addEventListener('touchstart',e=>{if(!e.target.closest('.sidebar.open')||e.touches.length!==1){uiSwipe=null;return}const t=e.touches[0];uiSwipe={x:t.clientX,y:t.clientY}},{passive:true});
 document.addEventListener('touchend',e=>{if(!uiSwipe)return;const t=e.changedTouches[0];if(t&&uiSwipe.x-t.clientX>65&&Math.abs(t.clientY-uiSwipe.y)<65)uiSetMenu(false,true);uiSwipe=null},{passive:true});
-addEventListener('resize',()=>{if(!uiMobile())uiSetMenu(false)});
+addEventListener('resize',()=>{if(!uiMobile()||!$('.sidebar')?.classList.contains('open'))uiSetMenu(false)});
 // Beim Wechsel zu Eigentuemern immer die Liste statt eines alten Kontenfilters anzeigen.
 document.addEventListener('click',e=>{if(e.target.closest('[data-page="members"]')){contactsMode='owners';contactsSearch=''}},true);
 
