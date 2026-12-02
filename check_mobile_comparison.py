@@ -30,7 +30,7 @@ with sync_playwright() as p:
         if width==390:
             pg.locator('.comparison-chart-card').screenshot(path='artifacts/mobil-vergleich-390-synthetisch.png')
         # Fehlende Kennzahl: kompakter, im Plot begrenzter Hinweis statt Nullwerten.
-        pg.evaluate("comparisonMetric='cost_doors';comparisonResult=null;render()")
+        pg.evaluate("comparisonMetric='cost_doors';comparisonYear='2035';comparisonResult=null;render()")
         pg.wait_for_function("() => comparisonResult?.metric==='cost_doors' && !!document.querySelector('.xy-svg')")
         assert_fit();assert pg.locator('.xy-svg').get_by_text('Keine vollständigen Werte',exact=True).count()==1
         # Vergroesserte Beschriftung darf die Exporttasten nicht aus dem Bild druecken.

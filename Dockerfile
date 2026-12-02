@@ -8,7 +8,7 @@ COPY container_start.py ./
 RUN chown root:root /app/container_start.py && chmod 644 /app/container_start.py
 COPY --chown=hauskreis:hauskreis templates ./templates
 COPY --chown=hauskreis:hauskreis static ./static
-COPY --chown=hauskreis:hauskreis freigegebene_daten/hausstruktur.json ./freigegebene_daten/hausstruktur.json
+COPY --chown=hauskreis:hauskreis freigegebene_daten ./freigegebene_daten
 # Nur der Entrypoint beginnt als root. Vor App-Import wechselt er fest zu UID/GID 10001.
 USER root
 ENV DATA_DIR=/data APP_PREVIEW=0

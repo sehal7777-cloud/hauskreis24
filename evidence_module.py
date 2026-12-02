@@ -1,5 +1,6 @@
 """Gemeinsames, bereinigtes Prüfbuch. Kein automatischer Betrugsvorwurf."""
 import json,hashlib
+from pathlib import Path
 from flask import request,jsonify,abort
 from property_module import cents
 
@@ -11,6 +12,7 @@ CREATE TABLE IF NOT EXISTS evidence_history(id INTEGER PRIMARY KEY,entry_key TEX
 ''')
     def load():
         p=data_dir/'maintenance_archive.json'
+        if not p.exists():p=Path(__file__).parent/'freigegebene_daten'/'massnahmen_gesamt.json'
         return json.loads(p.read_text()) if p.exists() else {'entries':[],'note':'Noch keine bereinigten Quellbuchungen hinterlegt.'}
     def state(c,user):
         data=load();reviews={r['entry_key']:dict(r) for r in c.execute('SELECT * FROM evidence_reviews')}

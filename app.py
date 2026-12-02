@@ -256,8 +256,9 @@ def state():
         prop=property_state(c,u)
         prop.update(housing_state(c,prop,u))
         compare_context=comparison_context(c,u,prop,docs,general_state())
+        finance_documents=[dict(r) for r in c.execute("SELECT d.id,MAX(h.created) AS confirmed_at,MAX(h.year) AS imported_year FROM documents d LEFT JOIN pdf_import_history h ON h.document_id=d.id GROUP BY d.id")] if u['role']=='admin' else []
         evidence=app.extensions['evidence_state'](c,u) if app.extensions.get('evidence_state') else None
-    return jsonify(polls=polls,topics=topics,documents=docs,members=members,owners=owners,audit=logs,verified=n,property=prop,general=general_state(),comparison=compare_context,evidence=evidence)
+    return jsonify(polls=polls,topics=topics,documents=docs,members=members,owners=owners,audit=logs,verified=n,property=prop,general=general_state(),comparison=compare_context,evidence=evidence,finance_documents=finance_documents)
 
 @app.post('/api/polls')
 @auth(True)
@@ -404,7 +405,7 @@ def upload():
         if not set(recipients).issubset(ids): abort(400,description='Unbekannte Empfänger.')
         stored=secrets.token_hex(24)+Path(name).suffix.lower(); f.save(UPLOAD/stored)
         cur=c.execute('INSERT INTO documents(name,stored,size,audience,recipients,created,user_id,unit_id,record_id,document_year,category) VALUES(?,?,?,?,?,?,?,?,?,?,?)',(name,stored,(UPLOAD/stored).stat().st_size,audience,json.dumps(recipients),now(),request.user['id'],unit_id,record_id,document_year,category));c.execute('INSERT INTO document_fingerprints VALUES(?,?)',(sha,cur.lastrowid)); audit(c,'document_shared',name+' / '+audience)
-    return jsonify(ok=True)
+    return jsonify(ok=True,id=cur.lastrowid,needs_finance_review=Path(name).suffix.lower()=='.pdf')
 
 @app.get('/api/documents/<int:did>/download')
 @auth()

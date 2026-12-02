@@ -1,14 +1,22 @@
 """Explizit freigegebene, bereinigte WEG-Gesamtzahlen. Keine Original-PDF-Auslieferung."""
 import json,io,csv
+from pathlib import Path
 from flask import jsonify,send_file,abort,request
 from plan_archive import get_plan
+from cost_catalog import category_key,metric_key
 
 
 def install_general(app,db,auth,audit,now,pdf_doc,data_dir):
     def load():
         file=data_dir/'weg_general.json'
+        if not file.exists():file=Path(__file__).parent/'freigegebene_daten'/'weg_gesamt.json'
         if not file.exists():return None
-        with file.open(encoding='utf-8') as f:return json.load(f)
+        with file.open(encoding='utf-8') as f:data=json.load(f)
+        for record in [data]+data.get('annual_archive',[]):
+            for e in record.get('annual',{}).get('entries',[]):e['metric']=metric_key(category_key(e['label']),'actual')
+        for record in [data]+data.get('plan_archive',[]):
+            for e in record.get('plan',{}).get('entries',[]):e['metric']=metric_key(category_key(e['label']),'plan')
+        return data
 
     def selected():
         d=load()
