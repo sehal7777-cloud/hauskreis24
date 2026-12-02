@@ -6,6 +6,10 @@ Deutschsprachiges Eigentümerportal mit geschütztem Zugang, Dokumentenverwaltun
 
 > **Keine privaten Dateien auf GitHub hochladen.** Dieses Paket enthält keine Eigentümerliste, persönlichen Originale, Datenbanken, produktiven Konten oder Zugangsschlüssel. Bereinigte, ausdrücklich freigegebene WEG-Gesamtdaten und die Haus-/Wohnungsstruktur sind enthalten. Ein **privates Repository** wird trotzdem empfohlen. Die vertraulichen `Hauskreis-…-PRIVAT.zip`-Pakete gehören weder ins Repository noch in Releases oder Issues.
 
+## Korrektur: übersichtliche Kopfleiste und offenes Eigentümer-Adressbuch
+
+Nur eine Mülltonne mit dem nächsten amtlichen Termin, größerer einzelner Rechner oben mit × und ohne automatisches Öffnen der Gerätetastatur beim Antippen der Rechentasten. Austausch über dasselbe Symbol, ×, freie Kopfleiste oder Escape schließen und zur vorherigen Ansicht zurückkehren. Grüne Zahl zeigt ungelesene fremde Chatbeiträge, pro Konto gespeichert. Das Adressbuch ist für alle freigeschalteten Eigentümer offen, ohne zusätzlichen Freigabeschalter. **[Austausch-Anleitung](KOPFLEISTE-UND-AUSTAUSCH-KORREKTUR.md)**.
+
 ## Neu: Startlogo und persönliche Postfächer
 
 Eigenes Startlogo, gemeinsames geprüftes Eigentümer-Adressbuch, Empfängerauswahl und Versand mit Anhängen aus dem jeweils eigenen Gmail-/Hotmail-/WEB.DE-Postfach. Unter Zugangsschutz verwaltbar, keine Kontenerzeugung aus Kontaktadressen. Gmail/Microsoft benötigen eine einmalige Anbieter-App-Registrierung; WEB.DE ein persönliches App-Passwort. **[Installation und Einrichtung ohne Terminal](STARTLOGO-UND-EIGENES-POSTFACH.md)**. Private Import-CSV niemals ins Repository laden. Anbieterflüsse synthetisch geprüft, kein Live-Versandtest und noch kein Deployment dieser Version.

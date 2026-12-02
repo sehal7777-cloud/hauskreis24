@@ -44,8 +44,7 @@ END;
         c.execute("DELETE FROM mailboxes WHERE user_id IN (SELECT id FROM users WHERE owner_id IN (SELECT owner_id FROM retired_owners))")
     def live():
         if preview:abort(403,description='Postfachverbindungen, private Importe und echter Versand sind in der öffentlichen Vorschau gesperrt.')
-    def enabled(c):
-        r=c.execute("SELECT value FROM mailbox_preferences WHERE key='shared'").fetchone();return bool(r and r['value']=='1')
+    def enabled(c):return True  # Explicit owner-approved shared book for the closed owner circle.
     def active_rows(c,published=True):
         return [dict(r) for r in c.execute("SELECT id,label,units,email,owner_id,crossed,published,note FROM mail_book WHERE (owner_id IS NULL OR owner_id NOT IN (SELECT owner_id FROM retired_owners))"+(' AND published=1' if published else '')+' ORDER BY label,email')]
     def own(c):return c.execute('SELECT * FROM mailboxes WHERE user_id=?',(request.user['id'],)).fetchone()
@@ -74,6 +73,7 @@ END;
     def book_sharing():
         live();j=request.get_json(silent=True) or {}
         if not isinstance(j.get('enabled'),bool) or j.get('disclosure_checked') is not True:abort(400,description='Sichtbarkeit und Berechtigung zur Offenlegung ausdrücklich bestätigen.')
+        if j['enabled'] is not True:abort(400,description='Das Adressbuch ist für alle freigeschalteten Eigentümer geöffnet. Einzelne falsche/veraltete Kontakte administrativ korrigieren oder entfernen.')
         with db() as c:c.execute("INSERT OR REPLACE INTO mailbox_preferences VALUES('shared',?)",('1' if j['enabled'] else '0',));audit(c,'mail_book_sharing_changed',str(j['enabled']))
         return jsonify(ok=True)
     def normalize_contact(j):

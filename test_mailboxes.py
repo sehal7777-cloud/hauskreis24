@@ -62,8 +62,8 @@ class MailboxesTest(unittest.TestCase):
         with patch('personal_mail_transport.webde_check',side_effect=remove_during_connection):
             self.assertEqual(self.post('/api/mailbox/webde',{'email':'synthetic@web.de','app_password':'SYNTHETIC-PASSWORD','consent':True}).status_code,403)
         with db() as c:self.assertEqual(c.execute('SELECT count(*) FROM mailboxes').fetchone()[0],0)
-    def test_private_by_default_and_no_new_accounts(self):
-        self.assertFalse(self.get('/api/mailbox').json['shared']);r=self.import_rows();self.post('/api/admin/mailbox/contacts/commit',{'id':r.json['id'],'confirm':True});self.login('member@example.test');self.assertEqual(self.get('/api/mailbox').json['contacts'],[])
+    def test_shared_by_default_and_no_new_accounts(self):
+        self.assertTrue(self.get('/api/mailbox').json['shared']);r=self.import_rows();self.post('/api/admin/mailbox/contacts/commit',{'id':r.json['id'],'confirm':True});self.login('member@example.test');self.assertEqual(len(self.get('/api/mailbox').json['contacts']),2)
         with db() as c:self.assertEqual(c.execute('SELECT count(*) FROM users').fetchone()[0],3)
     def test_shared_contacts_visible_members_not_management_guests(self):
         ids=self.contacts();self.login('member@example.test');r=self.get('/api/mailbox');self.assertEqual(len(r.json['contacts']),2);self.assertEqual(r.json['contacts'][0]['label'],'SYNTHETIC A');self.assertEqual(self.post('/api/admin/mailbox/contacts/commit',{}).status_code,403)

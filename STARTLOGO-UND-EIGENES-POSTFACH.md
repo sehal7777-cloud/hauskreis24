@@ -1,6 +1,6 @@
 # Startlogo, gemeinsames Adressbuch und eigenes E-Mail-Postfach
 
-Stand: 01.12.2026 · Release `mailbox-start-1`. Aufbauend auf dem vollständigen Premium-Feinschliff. Programmupdate, kein bereits ausgeführtes Live-Deployment. Keine echten Nachrichten oder Verbindungen wurden für diese Veröffentlichung ausgelöst.
+Stand: 01.12.2026 · Release `header-community-2`. Aufbauend auf dem vollständigen Premium-Feinschliff. Programmupdate, kein bereits ausgeführtes Live-Deployment. Keine echten Nachrichten oder Verbindungen wurden für diese Veröffentlichung ausgelöst.
 
 ## 1. Ohne Terminal aktualisieren
 
@@ -21,8 +21,8 @@ Die separat gelieferte **PRIVAT-Adressbuch-aus-PDF-Pruefen.csv** gehört **nicht
 1. Als Administration **Zugangsschutz → E-Mail & Adressbuch** öffnen; den Verwaltungsabschnitt aufklappen.
 2. Private CSV auswählen und Vorschau prüfen. Gleiche Partei kann mehrere Adressen haben; es wird keine Adresse automatisch zur Anmeldeadresse.
 3. Quelle, Zuständigkeit und Offenlegungsberechtigung prüfen. In der Quelle gestrichene Einträge sind markiert und benötigen eine **zusätzliche bewusste Bestätigung**. Lesbarkeit belegt nicht, dass eine alte Adresse noch gültig ist.
-4. Import bestätigen. Anschließend gemeinsame Sichtbarkeit nach Prüfung ausdrücklich einschalten. Anfangs ist sie aus.
-5. Alle freigeschalteten Eigentümerkonten können das gemeinsame Adressbuch dann unter **E-Mail & Adressbuch** sehen und Empfänger auswählen. Gäste und eingeschränkte Hausverwaltung nicht.
+4. Import bestätigen. Das Adressbuch ist entsprechend der ausdrücklichen Betreiberentscheidung für alle freigeschalteten Eigentümer geöffnet; kein zusätzlicher Sichtbarkeitsschalter.
+5. Alle freigeschalteten Eigentümerkonten können das gemeinsame Adressbuch unter **E-Mail & Adressbuch** sehen und Empfänger auswählen. Gäste und eingeschränkte Hausverwaltung nicht.
 
 Die Administration kann einzelne Adressen über **Bearbeiten**, **Entfernen** oder **Neue Adresse prüfen** pflegen. Änderungen betreffen nur das Adressbuch, nicht Login, Konten oder Stimmrecht. Zuordnung zu einer bestehenden Partei erfolgt nur bei eindeutig übereinstimmenden Einheitenkennungen. Nicht zugeordnete Kontakte müssen bei Eigentümerwechsel zusätzlich manuell überprüft werden.
 
@@ -69,7 +69,7 @@ Die App verwendet nur Versand, liest weder IMAP noch Posteingang. Ein WEB.DE-App
 
 ## 7. Datenschutz, Aufbewahrung und Betrieb
 
-Sichtbarkeit gilt für alle geprüften Eigentümerkonten und Administration, nicht öffentlich. Kontaktweitergabe, Rechtsgrundlage, Informationspflichten und aktuelle Zuständigkeit muss der Betreiber prüfen; die Freigabebox ersetzt keine rechtliche Prüfung.
+Sichtbarkeit gilt für alle geprüften Eigentümerkonten und Administration, nicht öffentlich. Kontaktweitergabe, Rechtsgrundlage, Informationspflichten und aktuelle Zuständigkeit muss der Betreiber prüfen; die Importbestätigung ersetzt keine rechtliche Prüfung.
 
 OAuth-Token, Client-Secrets, WEB.DE-App-Passwörter und serverseitige Nachrichtenvorschauen werden mit einem aus dem bestehenden `SECRET_KEY` abgeleiteten Schlüssel verschlüsselt. Im UI erscheinen keine gespeicherten Geheimnisse. Das ist keine Ende-zu-Ende-Verschlüsselung: technisch befugter Server-/Schlüsselzugriff kann Inhalte entschlüsseln. Ausgehende Nachrichten und Anhänge werden dem gewählten Anbieter übergeben; Empfänger können Kopien speichern.
 

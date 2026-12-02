@@ -378,10 +378,12 @@ def topic_create():
 @auth()
 def topic_get(tid):
     with db() as c:
+        c.execute('BEGIN')  # One snapshot for displayed messages and the read cursor.
         t=c.execute('SELECT t.*,u.name FROM topics t JOIN users u ON t.user_id=u.id WHERE t.id=?',(tid,)).fetchone()
         if not t: abort(404)
         comments=rows(c,'SELECT c.*,u.name,EXISTS(SELECT 1 FROM chat_audio a WHERE a.comment_id=c.id) AS has_audio FROM comments c JOIN users u ON c.user_id=u.id WHERE topic_id=? ORDER BY c.id',(tid,))
-    return jsonify(topic=dict(t),comments=comments)
+        read_cursor=c.execute('SELECT COALESCE(MAX(seq),0) FROM chat_notice_events WHERE topic_id=?',(tid,)).fetchone()[0]
+    return jsonify(topic=dict(t),comments=comments,read_cursor=read_cursor)
 
 @app.post('/api/topics/<int:tid>/comments')
 @auth()
@@ -559,6 +561,9 @@ install_waste(app,auth)
 
 from mailbox_module import install_mailboxes
 install_mailboxes(app,db,auth,audit,now,PREVIEW,limited)
+
+from header_module import install_header
+install_header(app,db,auth)
 
 from legal_module import install_legal
 install_legal(app)
