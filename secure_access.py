@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS owner_access(owner_id INTEGER PRIMARY KEY REFERENCES 
 CREATE TABLE IF NOT EXISTS access_otps(id TEXT PRIMARY KEY,purpose TEXT NOT NULL,email TEXT NOT NULL,owner_id INTEGER,user_id INTEGER,payload TEXT NOT NULL DEFAULT '{}',code_hash TEXT NOT NULL,binding TEXT NOT NULL,expires REAL NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,used INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS access_sessions(id_hash TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),created REAL NOT NULL,last_seen REAL NOT NULL,expires REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS access_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,until REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS management_access(email TEXT PRIMARY KEY COLLATE NOCASE,name TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,checked_by INTEGER NOT NULL,checked_at TEXT NOT NULL,expires REAL NOT NULL);
 ''')
     secret=app.secret_key.encode() if isinstance(app.secret_key,str) else app.secret_key
     def digest(value):return hmac.new(secret,value.encode(),hashlib.sha256).hexdigest()
@@ -63,6 +64,36 @@ CREATE TABLE IF NOT EXISTS access_limits(key TEXT PRIMARY KEY,count INTEGER NOT 
     app.extensions['access_check']=access_check
     app.extensions['legacy_auth']={k:app.view_functions[k] for k in ['register','login','forgot','logout']}
 
+    @app.post('/api/admin/access/management')
+    @auth(True)
+    def authorize_management():
+        if preview:abort(403,description='Echte Freigaben sind in der öffentlichen Vorschau gesperrt.')
+        j=request.get_json(silent=True) or {};email=address();name=j.get('name','')
+        if not isinstance(name,str) or not 1<=len(name.strip())<=200 or any(ord(ch)<32 for ch in name):abort(400,description='Bitte einen gültigen Namen der Hausverwaltung angeben.')
+        if j.get('identity_checked') is not True or not email:abort(400,description='Verwaltungsberechtigung und Kontrolle über das Postfach außerhalb der App prüfen und bestätigen.')
+        with db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            if c.execute('SELECT id FROM users WHERE lower(email)=?',(email,)).fetchone():abort(409,description='Diese E-Mail gehört bereits zu einem Konto. Nichts wurde ersetzt. Bestehenden Admin-/Eigentümerzugang behalten und eine separate geprüfte Adresse für die Hausverwaltung verwenden. Bei bestehendem Verwaltungskonto direkt anmelden.')
+            if c.execute('SELECT owner_id FROM owner_access WHERE lower(email)=? AND active=1',(email,)).fetchone():abort(409,description='Diese Adresse ist bereits für einen Eigentümerzugang freigegeben. Bitte eine separate geprüfte Adresse verwenden.')
+            expires=time.time()+7*86400
+            c.execute('INSERT INTO management_access VALUES(?,?,1,?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,active=1,checked_by=excluded.checked_by,checked_at=excluded.checked_at,expires=excluded.expires',(email,name.strip(),request.user['id'],now(),expires))
+            c.execute("UPDATE access_otps SET used=1,payload='{}' WHERE lower(email)=? AND purpose='management_register'",(email,))
+            audit(c,'management_access_authorized','Hausverwaltungs-Aktivierung für 7 Tage freigegeben; keine bestehende Rolle geändert; kein Passwort gesetzt')
+        return jsonify(ok=True,expires=expires,message='Hausverwaltungszugang für 7 Tage zur Aktivierung freigegeben. Noch kein Konto und kein Passwort erstellt; keine E-Mail versendet.')
+
+    @app.post('/api/admin/access/management/revoke')
+    @auth(True)
+    def revoke_management_invitation():
+        if preview:abort(403)
+        j=request.get_json(silent=True) or {};email=address()
+        if j.get('confirm') is not True or not email:abort(400,description='Rücknahme ausdrücklich bestätigen.')
+        with db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            if c.execute('SELECT id FROM users WHERE lower(email)=?',(email,)).fetchone():abort(409,description='Konto bereits vorhanden. Bestehendes Konto über die Kontenverwaltung sperren.')
+            c.execute('UPDATE management_access SET active=0 WHERE lower(email)=?',(email,))
+            c.execute("UPDATE access_otps SET used=1,payload='{}' WHERE lower(email)=? AND purpose='management_register'",(email,));audit(c,'management_invitation_revoked','Noch nicht aktivierte Hausverwaltungsfreigabe zurückgenommen')
+        return jsonify(ok=True)
+
     @app.post('/api/admin/access/owners/<int:oid>')
     @auth(True)
     def authorize_owner(oid):
@@ -70,7 +101,9 @@ CREATE TABLE IF NOT EXISTS access_limits(key TEXT PRIMARY KEY,count INTEGER NOT 
         j=request.get_json(silent=True) or {};email=address()
         if j.get('identity_checked') is not True or not email:abort(400,description='Eigentümeridentität und E-Mail außerhalb der App prüfen und ausdrücklich bestätigen.')
         with db() as c:
-            if not c.execute('SELECT id FROM owners WHERE id=?',(oid,)).fetchone():abort(404)
+            c.execute('BEGIN IMMEDIATE')
+            if c.execute('SELECT email FROM management_access WHERE lower(email)=? AND active=1 AND expires>?',(email,time.time())).fetchone():abort(409,description='Adresse bereits für eine Hausverwaltung freigegeben. Bitte eine separate Eigentümeradresse verwenden.')
+            if not c.execute('SELECT id FROM owners WHERE id=? AND id NOT IN (SELECT owner_id FROM retired_owners)',(oid,)).fetchone():abort(404)
             if c.execute('SELECT owner_id FROM owner_access WHERE lower(email)=? AND owner_id!=?',(email,oid)).fetchone():abort(400,description='E-Mail ist bereits einer anderen Eigentümerpartei zugeordnet. Gemeinsamkeit zuerst prüfen.')
             if c.execute('SELECT id FROM users WHERE lower(email)=? AND (owner_id IS NULL OR owner_id!=?)',(email,oid)).fetchone():abort(400,description='Adresse gehört bereits zu einem anderen Konto.')
             c.execute('INSERT INTO owner_access VALUES(?,?,1,?,?) ON CONFLICT(owner_id) DO UPDATE SET email=excluded.email,active=1,checked_by=excluded.checked_by,checked_at=excluded.checked_at',(oid,email,request.user['id'],now()))
@@ -88,7 +121,7 @@ CREATE TABLE IF NOT EXISTS access_limits(key TEXT PRIMARY KEY,count INTEGER NOT 
     @app.get('/api/admin/access')
     @auth(True)
     def list_access():
-        with db() as c:return jsonify(owners=[dict(r) for r in c.execute('SELECT o.id,o.label,o.house,o.units,o.email,MAX(COALESCE(a.active,0),COALESCE(f.active,0)) AS active,a.checked_at,f.login_name,f.user_id AS offline_user_id FROM owners o LEFT JOIN owner_access a ON a.owner_id=o.id LEFT JOIN offline_owners f ON f.owner_id=o.id ORDER BY o.id')],accounts=[dict(r) for r in c.execute('SELECT u.id,u.name,CASE WHEN f.user_id IS NOT NULL THEN "" ELSE u.email END AS email,u.role,u.approved,f.login_name FROM users u LEFT JOIN offline_owners f ON f.user_id=u.id WHERE u.id NOT IN (SELECT user_id FROM account_deletions) ORDER BY u.id')])
+        with db() as c:return jsonify(owners=[dict(r) for r in c.execute('SELECT o.id,o.label,o.house,o.units,o.email,MAX(COALESCE(a.active,0),COALESCE(f.active,0)) AS active,a.checked_at,f.login_name,f.user_id AS offline_user_id FROM owners o LEFT JOIN owner_access a ON a.owner_id=o.id LEFT JOIN offline_owners f ON f.owner_id=o.id WHERE o.id NOT IN (SELECT owner_id FROM retired_owners) ORDER BY o.id')],accounts=[dict(r) for r in c.execute('SELECT u.id,u.name,CASE WHEN f.user_id IS NOT NULL THEN "" ELSE u.email END AS email,u.role,u.approved,f.login_name FROM users u LEFT JOIN offline_owners f ON f.user_id=u.id WHERE u.id NOT IN (SELECT user_id FROM account_deletions) ORDER BY u.id')],management_invitations=[dict(r) for r in c.execute('SELECT email,name,expires,checked_at FROM management_access a WHERE active=1 AND NOT EXISTS (SELECT 1 FROM users u WHERE lower(u.email)=lower(a.email)) ORDER BY checked_at DESC')])
 
     @app.post('/api/admin/access/accounts/<int:uid>/disable')
     @auth(True)
@@ -126,6 +159,11 @@ CREATE TABLE IF NOT EXISTS access_limits(key TEXT PRIMARY KEY,count INTEGER NOT 
         if j.get('terms') is not True:abort(400,description='Nutzungsbedingungen und Datenschutzhinweise bitte lesen und bestätigen.')
         with db() as c:r=c.execute('SELECT a.*,o.label,o.address FROM owner_access a JOIN owners o ON o.id=a.owner_id WHERE lower(a.email)=? AND a.active=1',(email,)).fetchone();exists=c.execute('SELECT id FROM users WHERE lower(email)=?',(email,)).fetchone()
         hashed=generate_password_hash(password)
+        portal=j.get('portal','owner')
+        if portal not in ['owner','management']:abort(400,description='Für diesen Bereich ist keine öffentliche Aktivierung vorgesehen.')
+        if portal=='management':
+            with db() as c:a=c.execute('SELECT email FROM management_access WHERE lower(email)=? AND active=1 AND expires>?',(email,time.time())).fetchone()
+            return issue('management_register',email,payload={'password':hashed,'terms':'2026-12-01'},real=bool(a and not exists))
         return issue('register',email,owner_id=r['owner_id'] if r else None,payload={'password':hashed,'terms':'2026-12-01'},real=bool(r and not exists))
 
     def login_secure():
@@ -157,7 +195,17 @@ CREATE TABLE IF NOT EXISTS access_limits(key TEXT PRIMARY KEY,count INTEGER NOT 
             if r and not r['used'] and r['attempts']<5 and r['expires']>time.time() and hmac.compare_digest(r['binding'],binding()):
                 c.execute('UPDATE access_otps SET attempts=attempts+1 WHERE id=?',(cid,));valid=hmac.compare_digest(r['code_hash'],digest(cid+':'+code))
                 if valid:
-                    if r['purpose']=='register':
+                    if r['purpose']=='management_register':
+                        a=c.execute('SELECT * FROM management_access WHERE lower(email)=? AND active=1 AND expires>?',(r['email'],time.time())).fetchone()
+                        valid=bool(a and not c.execute('SELECT id FROM users WHERE lower(email)=?',(r['email'],)).fetchone())
+                        if valid:
+                            payload=json.loads(r['payload'])
+                            cur=c.execute("INSERT INTO users(name,email,address,password,role,approved,owner_id,can_vote,created) VALUES(?,?,?,?,'management',1,NULL,0,?)",(a['name'],r['email'],'Hausverwaltung',payload['password'],now()))
+                            u=c.execute('SELECT * FROM users WHERE id=?',(cur.lastrowid,)).fetchone()
+                            c.execute('UPDATE management_access SET active=0 WHERE lower(email)=?',(r['email'],))
+                            c.execute("UPDATE access_otps SET used=1,payload='{}' WHERE lower(email)=? AND purpose='management_register'",(r['email'],))
+                            audit(c,'management_account_activated',f'Konto {u["id"]}; Passwort selbst gesetzt; Bedingungen {payload["terms"]}; E-Mail-OTP bestätigt; nur PDF-Rechnungseingang')
+                    elif r['purpose']=='register':
                         a=c.execute('SELECT a.*,o.label,o.address FROM owner_access a JOIN owners o ON o.id=a.owner_id WHERE a.owner_id=? AND lower(a.email)=? AND a.active=1',(r['owner_id'],r['email'])).fetchone()
                         valid=bool(a and not c.execute('SELECT id FROM users WHERE lower(email)=?',(r['email'],)).fetchone())
                         if valid:

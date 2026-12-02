@@ -9,7 +9,7 @@ from werkzeug.security import generate_password_hash
 class SecureAccessTest(unittest.TestCase):
     def setUp(self):
         with db() as c:
-            for t in ['offline_invites','offline_owners','account_deletions','document_fingerprints','document_removals','evidence_history','evidence_reviews','documents','access_sessions','access_otps','access_limits','owner_access','audit','resets','users','property_financials','property_comparison_values','property_statements','property_units','owners']:c.execute('DELETE FROM '+t)
+            for t in ['management_access','offline_invites','offline_owners','account_deletions','document_fingerprints','document_removals','evidence_history','evidence_reviews','documents','access_sessions','access_otps','access_limits','owner_access','audit','resets','users','property_financials','property_comparison_values','property_statements','property_units','owners']:c.execute('DELETE FROM '+t)
             for i in [1,2]:c.execute('INSERT INTO owners(id,label,address,house,units,verified,email) VALUES(?,?,?,?,?,0,?)',(i,'Testpartei '+str(i),'Testanschrift','Testhaus',str(i),'member@example.test' if i==1 else 'invite@example.test'))
             for i,role,email,oid in [(1,'admin','admin@example.test',None),(2,'management','management@example.test',None),(3,'member','member@example.test',1)]:c.execute('INSERT INTO users(id,name,email,address,password,role,approved,owner_id,created) VALUES(?,?,?,?,?,?,1,?,?)',(i,'Test '+role,email,'Test',generate_password_hash('Testpassword-1234'),role,oid,now()))
             for oid,email in [(1,'member@example.test'),(2,'invite@example.test')]:c.execute('INSERT INTO owner_access VALUES(?,?,1,1,?)',(oid,email,now()))
