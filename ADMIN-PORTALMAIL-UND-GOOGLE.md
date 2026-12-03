@@ -1,6 +1,8 @@
 # Zentrale Portaladresse nur für Admins – Google-Anbindung erklären
 
-Programmstand `admin-portal-google-1`. Diese aktuelle Berechtigungsentscheidung ersetzt ausdrücklich die frühere Freigabe des Portalversands für alle Eigentümer. Kein bereits ausgeführtes Live-Deployment und keine Google-Cloud-Einrichtung durch diese Lieferung.
+**Aktuelle Bedienung:** [Anbieter zentral einrichten](MAIL-ANBIETER-ZENTRAL-EINRICHTEN.md). Seit `mail-setup-center-1` ist die obere Portalversand-Box entfernt; zentraler Versand bleibt nur im Admin-Sendeformular. Die Provider-Einrichtung erfolgt jetzt unter **Anbieter einrichten**. Die folgenden Berechtigungsregeln gelten weiterhin.
+
+Vorheriger Programmstand `admin-portal-google-1`. Diese aktuelle Berechtigungsentscheidung ersetzt ausdrücklich die frühere Freigabe des Portalversands für alle Eigentümer. Kein bereits ausgeführtes Live-Deployment und keine Google-Cloud-Einrichtung durch diese Lieferung.
 
 ## Endgültige Mailrechte dieses Updates
 

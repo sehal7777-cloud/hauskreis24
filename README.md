@@ -1,3 +1,7 @@
+# Aktuelle E-Mail-Einrichtung
+
+[Anbieter zentral als Admin einrichten – Google, Outlook und WEB.DE](MAIL-ANBIETER-ZENTRAL-EINRICHTEN.md). Zentraler Hauskreis-Versand ausschließlich für Admins; Eigentümer nutzen private Postfächer.
+
 ## Aktuelle Mailrechte: zentraler Portalversand nur Admin
 
 Die frühere Freigabe für alle Eigentümer wurde ausdrücklich zurückgenommen. Seit `admin-portal-google-1` darf nur die Administration über die zentrale Portaladresse senden – auch ältere offene Eigentümer-Vorschauen sind gesperrt. Eigentümer behalten das gemeinsame Adressbuch und senden nur mit einem eigenen verbundenen Postfach. Fehlende Google-/Microsoft-Einrichtung wird neben den deaktivierten Knöpfen erklärt. [Aktuelle Rechte, Google-Einrichtung und Update](ADMIN-PORTALMAIL-UND-GOOGLE.md). Keine Live-Einrichtung oder Bereitstellung durch diese Lieferung.

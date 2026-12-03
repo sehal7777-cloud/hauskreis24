@@ -34,12 +34,13 @@ def identity(provider,token):
     data=http('https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName',headers=headers)
     return data.get('mail') or data.get('userPrincipalName','')
 
-def webde_check(email,password):
+def webde_check(email,password,mode='ssl465'):
+    if mode not in ['ssl465','starttls587']:raise ProviderError('Unzulässiger WEB.DE-Verbindungsmodus.')
     # Socket timeouts alone do not bound DNS resolution or the whole SMTP exchange.
     # subprocess.run kills/reaps the isolated checker on timeout; no late DB save.
     import subprocess,sys
     try:
-        result=subprocess.run([sys.executable,'-c','from personal_mail_transport import _webde_check_worker; _webde_check_worker()'],input=json.dumps({'email':email,'password':password}).encode(),stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=18,check=False)
+        result=subprocess.run([sys.executable,'-c','from personal_mail_transport import _webde_check_worker; _webde_check_worker()'],input=json.dumps({'email':email,'password':password,'mode':mode}).encode(),stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=18,check=False)
     except subprocess.TimeoutExpired:
         raise ProviderError('WEB.DE antwortet nicht rechtzeitig (18 Sekunden). Die Verbindung wurde nicht gespeichert. Eine gesperrte SMTP-Verbindung beim Hosting oder eine Anbieter-Störung ist möglich. Bitte die Administration um Prüfung der Hosting-/Anbieterfreigabe bitten.') from None
     except Exception:
@@ -48,7 +49,7 @@ def webde_check(email,password):
     if result.returncode==0 and status=='ok':return
     if status=='auth':raise ProviderError('WEB.DE hat die Anmeldung abgelehnt. Bitte die eigene WEB.DE-Adresse und ein aktuelles App-Passwort für externe Anwendungen prüfen, nicht das normale Hauptpasswort. Nichts gespeichert.')
     if status=='tls':raise ProviderError('Die sichere TLS-Verbindung zu WEB.DE konnte nicht bestätigt werden. Nichts gespeichert. Administration kontaktieren.')
-    raise ProviderError('WEB.DE ist vom Portalserver nicht sicher erreichbar oder hat den Verbindungstest abgelehnt. SMTP-Port 465 beim Hosting und die WEB.DE-Freigabe für externe Anwendungen prüfen lassen. Nichts gespeichert. Administration kontaktieren.')
+    raise ProviderError('WEB.DE ist vom Portalserver nicht sicher erreichbar oder hat den Verbindungstest abgelehnt. Den gewählten SMTP-Port 465/587 beim Hosting und die WEB.DE-Freigabe für externe Anwendungen prüfen lassen. Nichts gespeichert. Administration kontaktieren.')
 
 
 def mime_message(sender,payload):
@@ -61,9 +62,14 @@ def send(provider,sender,credential,payload):
     """One confirmed submission; caller must never automatically retry ambiguous results."""
     try:
         if provider=='webde':
-            msg=mime_message(sender,payload)
-            with smtplib.SMTP_SSL('smtp.web.de',465,timeout=12,context=ssl.create_default_context()) as s:
-                s.login(sender,credential);refused=s.send_message(msg,from_addr=sender,to_addrs=[x['email'] for x in payload['recipients']])
+            msg=mime_message(sender,payload);settings=credential if isinstance(credential,dict) else {'app_password':credential,'smtp_mode':'ssl465'}
+            mode=settings.get('smtp_mode','ssl465')
+            if mode not in ['ssl465','starttls587']:raise ProviderError('Unzulässiger WEB.DE-Modus.')
+            context=ssl.create_default_context()
+            client=smtplib.SMTP_SSL('smtp.web.de',465,timeout=12,context=context) if mode=='ssl465' else smtplib.SMTP('smtp.web.de',587,timeout=12)
+            with client as smtp:
+                if mode=='starttls587':smtp.ehlo();smtp.starttls(context=context);smtp.ehlo()
+                smtp.login(sender,settings['app_password']);refused=smtp.send_message(msg,from_addr=sender,to_addrs=[x['email'] for x in payload['recipients']])
                 if refused:raise SendUncertain('Annahme für mindestens einen Empfänger unklar. Nicht automatisch erneut senden.')
         elif provider=='google':
             msg=mime_message(sender,payload)
@@ -76,15 +82,37 @@ def send(provider,sender,credential,payload):
 
 
 def _webde_check_worker():
-    """Separate process: credentials only over stdin, no arguments/logging/files."""
+    """Fixed host/ports only. Optional admin probe uses no authentication or mail."""
     import sys,socket
     try:
-        data=json.loads(sys.stdin.buffer.read(4097))
-        if not isinstance(data,dict) or not isinstance(data.get('email'),str) or not data['email'].lower().endswith('@web.de') or not isinstance(data.get('password'),str):raise ValueError()
-        with smtplib.SMTP_SSL('smtp.web.de',465,timeout=8,context=ssl.create_default_context()) as smtp:smtp.login(data['email'],data['password'])
+        data=json.loads(sys.stdin.buffer.read(4097));probe=data.get('probe') is True;mode=data.get('mode','ssl465')
+        if mode not in ['ssl465','starttls587']:raise ValueError()
+        if not probe and (not isinstance(data.get('email'),str) or not data['email'].lower().endswith('@web.de') or not isinstance(data.get('password'),str)):raise ValueError()
+        context=ssl.create_default_context()
+        client=smtplib.SMTP_SSL('smtp.web.de',465,timeout=8,context=context) if mode=='ssl465' else smtplib.SMTP('smtp.web.de',587,timeout=8)
+        with client as smtp:
+            if mode=='starttls587':smtp.ehlo();smtp.starttls(context=context);smtp.ehlo()
+            if probe:
+                code,_=smtp.ehlo()
+                if code!=250:raise smtplib.SMTPException('Greeting failed')
+            else:smtp.login(data['email'],data['password'])
         result='ok'
     except smtplib.SMTPAuthenticationError:result='auth'
+    except socket.gaierror:result='dns'
     except ssl.SSLError:result='tls'
     except (OSError,smtplib.SMTPException):result='network'
     except Exception:result='failed'
     sys.stdout.write(result)
+
+
+def webde_probe(mode='ssl465'):
+    import subprocess,sys
+    if mode not in ['ssl465','starttls587']:raise ProviderError('Unzulässiger WEB.DE-Modus.')
+    try:
+        result=subprocess.run([sys.executable,'-c','from personal_mail_transport import _webde_check_worker; _webde_check_worker()'],input=json.dumps({'probe':True,'mode':mode}).encode(),stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=18,check=False)
+        status=result.stdout.decode('ascii',errors='ignore').strip() if result.returncode==0 else 'failed'
+    except subprocess.TimeoutExpired:status='timeout'
+    except Exception:status='failed'
+    messages={'ok':'SMTP und TLS vom Portalserver erreichbar. Noch keine Anmeldung oder Versandprüfung. Jeder Eigentümer braucht die eigene WEB.DE-Freigabe und ein eigenes App-Passwort.','dns':'Der Portalserver kann smtp.web.de nicht auflösen. DNS beim Hosting prüfen lassen.','tls':'Die sichere TLS-Verbindung konnte nicht bestätigt werden. Zertifikatsprüfung nicht abschalten.','network':'SMTP/TLS vom Portalserver nicht erfolgreich erreichbar. Hosting-Portfreigabe, Verbindung und Anbieterstatus prüfen. Dies beweist allein keine bestimmte Firewall-Sperre.','timeout':'Keine Bestätigung innerhalb von 18 Sekunden. Gewählten SMTP-Port beim Hosting prüfen; gegebenenfalls den anderen sicheren Modus testen.','failed':'Erreichbarkeitstest nicht bestätigt. Administration muss die Hostingumgebung prüfen.'}
+    if status not in messages:status='failed'
+    return dict(status=status,message=messages[status],mode=mode,host='smtp.web.de',port=465 if mode=='ssl465' else 587)

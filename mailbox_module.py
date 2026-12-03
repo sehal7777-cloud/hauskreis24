@@ -57,6 +57,35 @@ END;
         if not user or not user['approved'] or user['password']!=request.user['password'] or c.execute('SELECT user_id FROM account_deletions WHERE user_id=?',(user['id'],)).fetchone() or (user['owner_id'] and c.execute('SELECT owner_id FROM retired_owners WHERE owner_id=?',(user['owner_id'],)).fetchone()):abort(403,description='Zugang während der Anfrage geändert; Vorgang abgebrochen.')
         if app.extensions.get('access_check') and not app.extensions['access_check'](c,user):abort(403,description='Zugang zwischenzeitlich widerrufen.')
 
+    def webde_configuration(c):
+        r=c.execute("SELECT value FROM mailbox_preferences WHERE key='webde_mode'").fetchone();mode=r['value'] if r and r['value'] in ['ssl465','starttls587'] else 'ssl465'
+        checked=c.execute("SELECT value FROM mailbox_preferences WHERE key='webde_probe'").fetchone()
+        try:last=json.loads(checked['value']) if checked else None
+        except (ValueError,TypeError):last=None
+        return dict(mode=mode,last_check=last)
+
+    @app.post('/api/admin/mailbox/webde/settings')
+    @auth(True)
+    def webde_settings():
+        live();j=request.get_json(silent=True) or {}
+        if not isinstance(j,dict) or j.get('mode') not in ['ssl465','starttls587']:abort(400,description='Nur 465/TLS oder 587/STARTTLS erlaubt.')
+        with db() as c:
+            c.execute("INSERT OR REPLACE INTO mailbox_preferences VALUES('webde_mode',?)",(j['mode'],));audit(c,'webde_mode_selected',j['mode'])
+        return jsonify(ok=True,mode=j['mode'],message='Modus für neue Verbindungen gespeichert. Bestehende private Verbindungen behalten ihren geprüften Modus; zum Wechseln neu verbinden.')
+
+    @app.post('/api/admin/mailbox/webde/probe')
+    @auth(True)
+    def webde_probe():
+        live();limited('mailbox-network-probe:'+str(request.user['id']),10,3600)
+        j=request.get_json(silent=True) or {}
+        if not isinstance(j,dict) or j.get('mode') not in ['ssl465','starttls587']:abort(400,description='Nur feste sichere WEB.DE-Modi erlaubt.')
+        result=transport.webde_probe(j['mode']);result['checked_at']=now()
+        with db() as c:
+            still_authorized(c)
+            if c.execute('SELECT role FROM users WHERE id=?',(request.user['id'],)).fetchone()['role']!='admin':abort(403,description='Administrationsrecht zwischenzeitlich widerrufen.')
+            c.execute("INSERT OR REPLACE INTO mailbox_preferences VALUES('webde_probe',?)",(json.dumps(result),));audit(c,'webde_network_probe',result['status']+'; '+result['mode'])
+        return jsonify(**result)
+
     def configuration(c):
         out=[]
         public=os.environ.get('PUBLIC_URL','').rstrip('/');good=urlsplit(public).scheme=='https' and bool(urlsplit(public).netloc) and not urlsplit(public).query and not urlsplit(public).fragment
@@ -71,9 +100,10 @@ END;
             cleanup(c);box=own(c);shared=enabled(c);rows=active_rows(c,request.user['role']!='admin') if shared or request.user['role']=='admin' else [];configs=configuration(c)
             if request.user['role']!='admin':rows=[{k:r[k] for k in ['id','label','units','email','crossed']} for r in rows]
             history=[dict(r) for r in c.execute("SELECT id,status,created FROM mailbox_previews WHERE user_id=? AND kind='send' AND status!='draft' ORDER BY created DESC LIMIT 10",(request.user['id'],))]
+        with db() as c:webde=webde_configuration(c)
         portal=portal_transport.configuration();portal['allowed']=request.user['role']=='admin'
         if not portal['allowed']:portal.update(ready=False,sender='',reason='Über die zentrale Hauskreis-Adresse darf nur die Administration senden. Bitte eigenes Postfach verbinden.')
-        return jsonify(portal=portal,shared=shared,contacts=rows,mailbox=dict(provider=box['provider'],email=box['email']) if box else None,providers=configs,preview=preview,history=history,max_attachment_bytes=MAX_ATTACH)
+        return jsonify(webde=webde if request.user['role']=='admin' else {'mode':webde['mode']},portal=portal,shared=shared,contacts=rows,mailbox=dict(provider=box['provider'],email=box['email']) if box else None,providers=configs,preview=preview,history=history,max_attachment_bytes=MAX_ATTACH)
     @app.post('/api/admin/mailbox/sharing')
     @auth(True)
     def book_sharing():
@@ -200,11 +230,14 @@ END;
         except ValueError:abort(400)
         password=j.get('app_password','')
         if not address.lower().endswith('@web.de') or not isinstance(password,str) or not 8<=len(password)<=256 or j.get('consent') is not True:abort(400,description='WEB.DE-Adresse, Anwendungspasswort und bewusste Verbindungsfreigabe erforderlich.')
-        try:transport.webde_check(address,password)
+        with db() as c:mode=webde_configuration(c)['mode']
+        try:
+            if mode=='ssl465':transport.webde_check(address,password)
+            else:transport.webde_check(address,password,mode)
         except transport.ProviderError as e:abort(400,description=str(e))
         with db() as c:
             c.execute('BEGIN IMMEDIATE');still_authorized(c)
-            c.execute('INSERT OR REPLACE INTO mailboxes VALUES(?,?,?,?,?,?)',(request.user['id'],'webde',address,enc({'app_password':password}),secrets.token_urlsafe(24),now()));audit(c,'personal_mailbox_connected','webde')
+            c.execute('INSERT OR REPLACE INTO mailboxes VALUES(?,?,?,?,?,?)',(request.user['id'],'webde',address,enc({'app_password':password,'smtp_mode':mode}),secrets.token_urlsafe(24),now()));audit(c,'personal_mailbox_connected','webde')
         return jsonify(ok=True)
     @app.post('/api/mailbox/disconnect')
     @auth()
@@ -340,7 +373,7 @@ END;
             credentials=dec(box['secret']);config=c.execute('SELECT * FROM mailbox_clients WHERE provider=?',(box['provider'],)).fetchone()
             c.execute("UPDATE mailbox_previews SET status='sending' WHERE id=?",(token,))
         try:
-            if box['provider']=='webde':credential=credentials['app_password']
+            if box['provider']=='webde':credential=credentials if credentials.get('smtp_mode')=='starttls587' else credentials['app_password']
             else:
                 if credentials.get('expires_at',0)<=time.time():
                     fresh=transport.token_request(box['provider'],dict(grant_type='refresh_token',refresh_token=credentials['refresh_token'],client_id=config['client_id'],client_secret=dec(config['secret'])))
