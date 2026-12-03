@@ -8,6 +8,7 @@ from flask import request,jsonify,abort,redirect,session
 from cryptography.fernet import Fernet,InvalidToken
 from contacts_module import email_value
 import personal_mail_transport as transport
+import portal_mail_transport as portal_transport
 
 MAX_ATTACH=2500000
 
@@ -25,6 +26,8 @@ CREATE TABLE IF NOT EXISTS mailbox_clients(provider TEXT PRIMARY KEY,client_id T
 CREATE TABLE IF NOT EXISTS mailboxes(user_id INTEGER PRIMARY KEY REFERENCES users(id),provider TEXT NOT NULL,email TEXT NOT NULL,secret TEXT NOT NULL,version TEXT NOT NULL,updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS mailbox_oauth(state_hash TEXT PRIMARY KEY,user_id INTEGER NOT NULL,provider TEXT NOT NULL,verifier TEXT NOT NULL,binding TEXT NOT NULL,expires REAL NOT NULL,used INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS mailbox_previews(id TEXT PRIMARY KEY,user_id INTEGER NOT NULL,payload TEXT NOT NULL,expires REAL NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'draft',created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS portal_mail_submissions(token TEXT PRIMARY KEY,user_id INTEGER NOT NULL,status TEXT NOT NULL,recipient_count INTEGER NOT NULL,result TEXT NOT NULL,created_ts REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS portal_mail_submissions_time ON portal_mail_submissions(created_ts);
 CREATE TRIGGER IF NOT EXISTS mailbox_account_deleted AFTER INSERT ON account_deletions BEGIN
 DELETE FROM mailboxes WHERE user_id=NEW.user_id;
 DELETE FROM mailbox_oauth WHERE user_id=NEW.user_id;
@@ -39,6 +42,7 @@ END;
 
 ''')
     def cleanup(c):
+        c.execute('DELETE FROM portal_mail_submissions WHERE created_ts<?',(time.time()-30*86400,))
         c.execute('DELETE FROM mailbox_oauth WHERE expires<?',(time.time(),));c.execute("DELETE FROM mailbox_previews WHERE expires<? AND status='draft'",(time.time(),));c.execute("UPDATE mailbox_previews SET payload='' WHERE expires<? AND status!='draft'",(time.time(),))
         c.execute("DELETE FROM mailboxes WHERE user_id IN (SELECT user_id FROM account_deletions)")
         c.execute("DELETE FROM mailboxes WHERE user_id IN (SELECT id FROM users WHERE owner_id IN (SELECT owner_id FROM retired_owners))")
@@ -67,7 +71,7 @@ END;
             cleanup(c);box=own(c);shared=enabled(c);rows=active_rows(c,request.user['role']!='admin') if shared or request.user['role']=='admin' else [];configs=configuration(c)
             if request.user['role']!='admin':rows=[{k:r[k] for k in ['id','label','units','email','crossed']} for r in rows]
             history=[dict(r) for r in c.execute("SELECT id,status,created FROM mailbox_previews WHERE user_id=? AND kind='send' AND status!='draft' ORDER BY created DESC LIMIT 10",(request.user['id'],))]
-        return jsonify(shared=shared,contacts=rows,mailbox=dict(provider=box['provider'],email=box['email']) if box else None,providers=configs,preview=preview,history=history,max_attachment_bytes=MAX_ATTACH)
+        return jsonify(portal=portal_transport.configuration(),shared=shared,contacts=rows,mailbox=dict(provider=box['provider'],email=box['email']) if box else None,providers=configs,preview=preview,history=history,max_attachment_bytes=MAX_ATTACH)
     @app.post('/api/admin/mailbox/sharing')
     @auth(True)
     def book_sharing():
@@ -232,6 +236,9 @@ END;
     @auth()
     def send_preview():
         live();limited('mailbox-preview:'+str(request.user['id']),30,3600)
+        mode=request.form.get('delivery_mode','personal')
+        if mode=='portal' and request.user['role'] not in ['admin','member']:abort(403)
+        if mode not in ['portal','personal']:abort(400,description='Unbekannter Versandweg.')
         subject=request.form.get('subject','').strip();body=request.form.get('body','').strip()
         try:ids=json.loads(request.form.get('recipients','[]'))
         except ValueError:abort(400)
@@ -240,21 +247,81 @@ END;
             cleanup(c)
             if not enabled(c):abort(403,description='Gemeinsames Adressbuch noch nicht freigegeben.')
             box=own(c)
-            if not box:abort(409,description='Zuerst eigenes Postfach verbinden.')
+            if mode=='personal' and not box:abort(409,description='Zuerst eigenes Postfach verbinden oder Portalversand wählen.')
+            if mode=='portal' and not portal_transport.configuration()['ready']:abort(409,description=portal_transport.configuration()['reason'])
             contacts={x['id']:x for x in active_rows(c)}
             if any(i not in contacts for i in ids):abort(400,description='Empfänger nicht mehr freigegeben. Auswahl aktualisieren.')
             selected=[];seen=set()
             for i in ids:
                 row=contacts[i]
                 if row['email'].lower() not in seen:seen.add(row['email'].lower());selected.append({k:row[k] for k in ['id','label','email']})
-        payload=dict(subject=subject,body=body,recipients=selected,attachments=attachments(),from_email=box['email'],mailbox_version=box['version'],message_id='<'+secrets.token_hex(20)+'@hauskreis24.local>');token=secrets.token_urlsafe(32)
+        reply_to=''
+        if mode=='portal':
+            with db() as c:
+                offline=c.execute('SELECT 1 FROM offline_owners WHERE user_id=?',(request.user['id'],)).fetchone()
+            if not offline:
+                try:reply_to=email_value(request.user['email'])
+                except ValueError:pass
+            cfg=portal_transport.configuration();sender=cfg['sender']
+            author=' '.join(str(request.user['name']).split())[:200]
+            subject='[Hauskreis · Eigentümernachricht] '+subject
+            body='Nachricht von Eigentümerkonto: '+author+'\n'+('Antworten an: '+reply_to if reply_to else 'Keine persönliche Antwortadresse hinterlegt; Antworten gehen an die Portaladresse.')+'\nVersendet über das Eigentümerportal. Keine offizielle Mitteilung der Verwaltung.\n\n'+body
+        else:sender=box['email']
+        payload=dict(subject=subject,body=body,recipients=selected,attachments=attachments(),from_email=sender,mailbox_version=box['version'] if mode=='personal' else '',delivery_mode=mode,reply_to=reply_to,portal_version=portal_transport.fingerprint() if mode=='portal' else '',message_id='<'+secrets.token_hex(20)+'@hauskreis24.local>');token=secrets.token_urlsafe(32)
         with db() as c:c.execute('INSERT INTO mailbox_previews(id,user_id,payload,expires,kind,created) VALUES(?,?,?,?,?,?)',(token,request.user['id'],enc(payload),time.time()+1800,'send',now()))
-        return jsonify(id=token,subject=subject,body=body,recipients=selected,from_email=box['email'],attachments=[{k:f[k] for k in ['name','size']} for f in payload['attachments']])
+        return jsonify(id=token,subject=subject,body=body,recipients=selected,from_email=sender,delivery_mode=mode,reply_to=reply_to,attachments=[{k:f[k] for k in ['name','size']} for f in payload['attachments']])
+
+    def portal_response(result):
+        status=result['status'];message=(f"Vom Maildienst für {result['accepted']} ausgewählte Empfänger angenommen; keine Zustellbestätigung." if status=='accepted' else f"Versandstatus: {status}. Angenommen: {result['accepted']}, abgelehnt: {result['rejected']}, unklar/nicht mehr versucht: {result['unknown']}. Administration soll den Anbieterstatus prüfen; nicht unbesehen erneut senden.")
+        return jsonify(ok=status=='accepted',**result,message=message)
+
+    def portal_confirm(token):
+        with db() as c:
+            c.execute('BEGIN IMMEDIATE');r=c.execute("SELECT * FROM mailbox_previews WHERE id=? AND user_id=? AND kind='send'",(token,request.user['id'])).fetchone()
+            if not r:abort(404)
+            prior=c.execute('SELECT result FROM portal_mail_submissions WHERE token=? AND user_id=?',(token,request.user['id'])).fetchone()
+            if prior:return portal_response(json.loads(prior['result']))
+            if r['status']!='draft':abort(409,description='Auftrag bereits bearbeitet. Nicht erneut senden.')
+            if r['expires']<time.time():abort(400,description='Vorschau abgelaufen; neu prüfen.')
+            still_authorized(c)
+            if request.user['role'] not in ['admin','member']:abort(403)
+            payload=dec(r['payload']);cfg=portal_transport.configuration()
+            if payload.get('delivery_mode')!='portal' or not cfg['ready'] or payload.get('portal_version')!=portal_transport.fingerprint():abort(409,description='Portalversand seit der Vorschau geändert oder nicht bereit. Neu prüfen.')
+            offline=c.execute('SELECT 1 FROM offline_owners WHERE user_id=?',(request.user['id'],)).fetchone()
+            current_reply=''
+            if not offline:
+                try:current_reply=email_value(request.user['email'])
+                except ValueError:pass
+            if payload.get('reply_to','')!=current_reply:abort(409,description='Antwortadresse seit Vorschau geändert. Neu prüfen.')
+            current={x['id']:x for x in active_rows(c)}
+            if any(x['id'] not in current or current[x['id']]['email'].lower()!=x['email'].lower() for x in payload['recipients']):abort(409,description='Empfänger seit Vorschau geändert. Neu prüfen.')
+            count=len(payload['recipients']);t=time.time();uid=request.user['id']
+            day=c.execute('SELECT count(*) AS n,COALESCE(sum(recipient_count),0) AS recipients FROM portal_mail_submissions WHERE created_ts>?',(t-86400,)).fetchone()
+            hour=c.execute('SELECT count(*) FROM portal_mail_submissions WHERE created_ts>?',(t-3600,)).fetchone()[0]
+            own_day=c.execute('SELECT count(*) FROM portal_mail_submissions WHERE user_id=? AND created_ts>?',(uid,t-86400)).fetchone()[0]
+            own_hour=c.execute('SELECT count(*) FROM portal_mail_submissions WHERE user_id=? AND created_ts>?',(uid,t-3600)).fetchone()[0]
+            if own_hour>=5 or own_day>=20 or hour>=30 or day['n']>=100 or day['recipients']+count>3000:abort(429,description='Portal-Versandlimit erreicht. Später versuchen oder Administration kontaktieren. Anbieterlimits gelten zusätzlich.')
+            pending=dict(status='sending',accepted=0,rejected=0,unknown=count,total=count)
+            c.execute('INSERT INTO portal_mail_submissions VALUES(?,?,?,?,?,?)',(token,uid,'sending',count,json.dumps(pending),t))
+            c.execute("UPDATE mailbox_previews SET status='sending' WHERE id=?",(token,))
+        try:result=portal_transport.send(payload)
+        except Exception:result=dict(status='unknown',accepted=0,rejected=0,unknown=count,total=count)
+        with db() as c:
+            c.execute('UPDATE portal_mail_submissions SET status=?,result=? WHERE token=?',(result['status'],json.dumps(result),token))
+            c.execute("UPDATE mailbox_previews SET status=?,payload='' WHERE id=?",(result['status'],token))
+            audit(c,'portal_mail_submission',f"{result['status']}; {count} Empfänger; angenommen {result['accepted']}; abgelehnt {result['rejected']}; unklar {result['unknown']}; Auftrag {token}")
+        return portal_response(result)
+
     @app.post('/api/mailbox/send/<token>')
     @auth()
     def send_confirm(token):
         live()
         if (request.get_json(silent=True) or {}).get('confirm') is not True:abort(400)
+        with db() as c:
+            probe=c.execute("SELECT payload,status FROM mailbox_previews WHERE id=? AND user_id=? AND kind='send'",(token,request.user['id'])).fetchone()
+            prior=c.execute('SELECT result FROM portal_mail_submissions WHERE token=? AND user_id=?',(token,request.user['id'])).fetchone()
+            is_portal=bool(prior or (probe and probe['status']=='draft' and dec(probe['payload']).get('delivery_mode')=='portal'))
+        if is_portal:return portal_confirm(token)
         limited('personal-mail:'+str(request.user['id']),10,3600)
         with db() as c:
             c.execute('BEGIN IMMEDIATE');r=c.execute("SELECT * FROM mailbox_previews WHERE id=? AND user_id=? AND kind='send'",(token,request.user['id'])).fetchone()
@@ -265,6 +332,7 @@ END;
             if not box or not enabled(c):abort(409,description='Postfach oder Adressbuch nicht mehr freigegeben.')
             payload=dec(r['payload']);current={x['id']:x for x in active_rows(c)}
             if box['version']!=payload['mailbox_version'] or any(x['id'] not in current or current[x['id']]['email'].lower()!=x['email'].lower() for x in payload['recipients']):abort(409,description='Postfach oder Empfänger seit Vorschau geändert. Neu prüfen.')
+            still_authorized(c)
             credentials=dec(box['secret']);config=c.execute('SELECT * FROM mailbox_clients WHERE provider=?',(box['provider'],)).fetchone()
             c.execute("UPDATE mailbox_previews SET status='sending' WHERE id=?",(token,))
         try:

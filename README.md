@@ -1,3 +1,7 @@
+## E-Mail für alle ohne privates Postfach
+
+Alle freigeschalteten Eigentümer können über den vorhandenen bereiten Portal-Maildienst senden: veröffentlichte Kontakte wählen, Vorschau prüfen, ausdrücklich bestätigen. BCC, nachvollziehbare Eigentümerkennzeichnung, eigene Antwortadresse und offen erklärte Kopie an die Portaladresse; Versandlimits und kein automatischer Neuversand. Private Verbindungen bleiben optional. [Anleitung, Voraussetzungen und Not-Aus](PORTALVERSAND-FUER-ALLE.md). Version `owner-portal-mail-1`, kein bereits erfolgtes Live-Deployment.
+
 ## Admin: Abstimmungen löschen
 
 Nur Admins können beliebige Abstimmungen mit Löschgrund und Bestätigung aus der normalen Ansicht entfernen. Frage und Stimmen bleiben im geschützten Adminarchiv erhalten; keine rechtliche Beschlussaufhebung. [Bedienung und Update](ADMIN-ABSTIMMUNGEN-LOESCHEN.md). Programmstand `admin-poll-delete-1`.
