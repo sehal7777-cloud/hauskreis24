@@ -13,19 +13,19 @@ class PortalMailTest(unittest.TestCase):
         self.env=patch.dict(os.environ,ENV);self.env.start();self.addCleanup(self.env.stop)
         mailbox_fixture.MailboxesTest.setUp(self)
         with db() as c:c.execute('DELETE FROM portal_mail_submissions')
-        self.ids=self.contacts();self.login('member@example.test')
+        self.ids=self.contacts();self.login()
     def preview(self,**kw):
         data=dict(subject='SYNTHETIC subject',body='SYNTHETIC body',recipients=json.dumps(self.ids),delivery_mode='portal');data.update(kw)
         return self.c.post('/api/mailbox/preview',data=data,headers={'X-CSRF-Token':self.csrf},base_url='https://localhost')
     def accepted(self,p):return dict(status='accepted',accepted=len(p['recipients']),rejected=0,unknown=0,total=len(p['recipients']))
-    def test_01_owner_without_mailbox_preview_explicit_send_idempotent(self):
-        state=self.get('/api/mailbox').json;self.assertTrue(state['portal']['ready']);self.assertIsNone(state['mailbox']);r=self.preview();self.assertEqual(r.status_code,200,r.json);token=r.json['id'];self.assertEqual(r.json['reply_to'],'member@example.test');self.assertEqual(r.json['from_email'],'portal@example.test');self.assertIn('Eigentümernachricht',r.json['subject'])
+    def test_01_admin_without_mailbox_preview_explicit_send_idempotent(self):
+        state=self.get('/api/mailbox').json;self.assertTrue(state['portal']['ready']);self.assertIsNone(state['mailbox']);r=self.preview();self.assertEqual(r.status_code,200,r.json);token=r.json['id'];self.assertEqual(r.json['reply_to'],'admin@example.test');self.assertEqual(r.json['from_email'],'portal@example.test');self.assertIn('Eigentümernachricht',r.json['subject'])
         with patch('portal_mail_transport.send',side_effect=self.accepted) as sender:
             self.assertEqual(self.post('/api/mailbox/send/'+token,{'confirm':'true'}).status_code,400);sender.assert_not_called()
             result=self.post('/api/mailbox/send/'+token,{'confirm':True});self.assertEqual(result.json['status'],'accepted');self.assertEqual(self.post('/api/mailbox/send/'+token,{'confirm':True}).json['accepted'],2);sender.assert_called_once()
         with db() as c:self.assertEqual(c.execute('SELECT payload FROM mailbox_previews WHERE id=?',(token,)).fetchone()[0],'')
     def test_02_only_self_can_confirm_and_no_management_or_guest(self):
-        token=self.preview().json['id'];self.login();self.assertEqual(self.post('/api/mailbox/send/'+token,{'confirm':True}).status_code,404)
+        token=self.preview().json['id'];self.login('member@example.test');self.assertEqual(self.post('/api/mailbox/send/'+token,{'confirm':True}).status_code,404)
         self.login('management@example.test');self.assertEqual(self.preview().status_code,403);self.assertEqual(self.get('/api/mailbox').status_code,403)
         self.post('/api/logout',{});self.csrf=self.get('/api/session').json['csrf'];self.assertEqual(self.preview().status_code,401)
     def test_03_disabled_unconfigured_and_preview_blocked(self):
@@ -42,8 +42,8 @@ class PortalMailTest(unittest.TestCase):
     def test_05_configuration_and_revoked_access_fail(self):
         token=self.preview().json['id']
         with patch.dict(os.environ,{'MAIL_FROM':'other@example.test'}):self.assertEqual(self.post('/api/mailbox/send/'+token,{'confirm':True}).status_code,409)
-        with db() as c:c.execute('UPDATE owner_access SET active=0 WHERE owner_id=1')
-        self.assertEqual(self.post('/api/mailbox/send/'+token,{'confirm':True}).status_code,401)
+        with db() as c:c.execute('UPDATE users SET approved=0 WHERE id=1')
+        self.assertIn(self.post('/api/mailbox/send/'+token,{'confirm':True}).status_code,[401,403])
     def test_06_only_published_ids_no_arbitrary_addresses_or_mode(self):
         self.assertEqual(self.preview(recipients=json.dumps(['attacker@example.test'])).status_code,400);self.assertEqual(self.preview(recipients=json.dumps([999999])).status_code,400);self.assertEqual(self.preview(delivery_mode='forged').status_code,400);self.assertEqual(self.preview(subject='HEADER\nInjection').status_code,400)
         with db() as c:c.execute('UPDATE mail_book SET published=0 WHERE id=?',(self.ids[0],))
@@ -74,17 +74,31 @@ class PortalMailTest(unittest.TestCase):
     def test_12_confirm_rechecks_authorization_and_dedupes(self):
         self.ids=self.ids*2;r=self.preview();self.assertEqual(len(r.json['recipients']),2)
         token=r.json['id']
-        with db() as c:c.execute('UPDATE users SET approved=0 WHERE id=3')
+        with db() as c:c.execute('UPDATE users SET approved=0 WHERE id=1')
         self.assertIn(self.post('/api/mailbox/send/'+token,{'confirm':True}).status_code,[401,403])
 
-    def test_13_offline_account_has_no_personal_reply_address(self):
-        from test_secure_access import now
-        with db() as c:c.execute("INSERT INTO offline_owners VALUES(1,'HK-SYNTHETIC',3,1,1,?)",(now(),))
-        r=self.preview();self.assertEqual(r.status_code,200);self.assertEqual(r.json['reply_to'],'');self.assertIn('Antworten gehen an die Portaladresse',r.json['body'])
+    def test_13_owner_portal_denied_personal_book_preserved(self):
+        self.login('member@example.test');state=self.get('/api/mailbox').json;self.assertFalse(state['portal']['allowed']);self.assertFalse(state['portal']['ready']);self.assertEqual(len(state['contacts']),2)
+        with patch('portal_mail_transport.send') as send:self.assertEqual(self.preview().status_code,403);send.assert_not_called()
+        self.assertEqual(self.preview(delivery_mode='personal').status_code,409)
     def test_14_daily_recipient_budget_and_admin_same_limits(self):
         with db() as c:c.execute('INSERT INTO portal_mail_submissions VALUES(?,1,?,2999,?,?)',('SYNTHETIC-LARGE','accepted','{}',time.time()-7200))
         self.login();r=self.preview();self.assertEqual(r.status_code,200)
         with patch('portal_mail_transport.send') as send:self.assertEqual(self.post('/api/mailbox/send/'+r.json['id'],{'confirm':True}).status_code,429);send.assert_not_called()
+
+    def test_15_old_draft_cannot_send_after_admin_role_removed(self):
+        self.login('member@example.test')
+        # Simulate an owner draft created before this admin-only update, using same account.
+        with db() as c:c.execute("UPDATE users SET role='admin' WHERE id=3")
+        token=self.preview().json['id']
+        with db() as c:c.execute("UPDATE users SET role='member' WHERE id=3")
+        with patch('portal_mail_transport.send') as send:self.assertEqual(self.post('/api/mailbox/send/'+token,{'confirm':True}).status_code,403);send.assert_not_called()
+    def test_16_google_diagnostics_and_no_ui_only_auth(self):
+        state=self.get('/api/mailbox').json;google=next(p for p in state['providers'] if p['provider']=='google');self.assertFalse(google['configured']);self.assertIn('Anbieter-App',google['setup_reason'])
+        self.assertEqual(self.post('/api/admin/mailbox/providers/google',{'client_id':'SYNTHETIC-ID','client_secret':'SYNTHETIC-SECRET'}).status_code,200)
+        google=next(p for p in self.get('/api/mailbox').json['providers'] if p['provider']=='google');self.assertTrue(google['configured']);self.assertEqual(google['setup_reason'],'')
+        with patch.dict(os.environ,{'PUBLIC_URL':'http://localhost'}):google=next(p for p in self.get('/api/mailbox').json['providers'] if p['provider']=='google');self.assertFalse(google['configured']);self.assertIn('PUBLIC_URL',google['setup_reason'])
+        self.login('member@example.test');google=next(p for p in self.get('/api/mailbox').json['providers'] if p['provider']=='google');self.assertTrue(google['configured']);self.assertEqual(google['client_id'],'');self.assertEqual(self.post('/api/admin/mailbox/providers/google',{'client_id':'SYNTHETIC','client_secret':'SYNTHETIC'}).status_code,403)
 
 class PortalTransportTest(unittest.TestCase):
     def setUp(self):self.env=patch.dict(os.environ,ENV);self.env.start();self.addCleanup(self.env.stop)
@@ -112,5 +126,38 @@ class PortalTransportTest(unittest.TestCase):
         with patch.dict(os.environ,{'PORTAL_MAIL_ENABLED':'0'}):self.assertFalse(portal.configuration()['ready'])
         bad=self.payload();bad['subject']='Header\nattack'
         with self.assertRaises(ValueError):portal.send(bad)
+
+class WebdeDeadlineTest(unittest.TestCase):
+    def test_01_checker_credentials_only_stdin_and_deadline(self):
+        import subprocess
+        from personal_mail_transport import webde_check
+        with patch('subprocess.run',return_value=subprocess.CompletedProcess([],0,b'ok')) as run:
+            webde_check('synthetic@web.de','SYNTHETIC-APP-PASSWORD')
+        args=run.call_args;self.assertNotIn('synthetic@web.de',str(args.args));self.assertNotIn('SYNTHETIC-APP-PASSWORD',str(args.args));self.assertEqual(json.loads(args.kwargs['input'])['password'],'SYNTHETIC-APP-PASSWORD');self.assertEqual(args.kwargs['timeout'],18)
+    def test_02_timeout_and_classified_errors_no_secrets(self):
+        import subprocess
+        from personal_mail_transport import webde_check,ProviderError
+        with patch('subprocess.run',side_effect=subprocess.TimeoutExpired('SYNTHETIC',18)):
+            with self.assertRaisesRegex(ProviderError,'18 Sekunden'):webde_check('synthetic@web.de','SYNTHETIC-APP-PASSWORD')
+        for code,expected in [(b'auth','App-Passwort'),(b'tls','TLS'),(b'network','465'),(b'failed','nicht sicher erreichbar')]:
+            with patch('subprocess.run',return_value=subprocess.CompletedProcess([],0,code)):
+                with self.assertRaisesRegex(ProviderError,expected) as raised:webde_check('synthetic@web.de','SYNTHETIC-APP-PASSWORD')
+                self.assertNotIn('SYNTHETIC-APP-PASSWORD',str(raised.exception))
+    def test_03_worker_success_and_auth_failure_no_provider_calls(self):
+        import personal_mail_transport as t
+        import smtplib
+        for rejected in [False,True]:
+            stdin=MagicMock();stdin.buffer.read.return_value=json.dumps({'email':'synthetic@web.de','password':'SYNTHETIC'}).encode()
+            with patch('sys.stdin',stdin),patch('sys.stdout',new_callable=io.StringIO) as out,patch('personal_mail_transport.smtplib.SMTP_SSL') as smtp:
+                if rejected:smtp.return_value.__enter__.return_value.login.side_effect=smtplib.SMTPAuthenticationError(535,b'SYNTHETIC')
+                t._webde_check_worker();self.assertEqual(out.getvalue(),'auth' if rejected else 'ok')
+    def test_04_no_background_save_after_timeout(self):
+        f=PortalMailTest();f.setUp()
+        try:
+            import subprocess
+            with patch('subprocess.run',side_effect=subprocess.TimeoutExpired('SYNTHETIC',18)):
+                result=f.post('/api/mailbox/webde',dict(email='synthetic@web.de',app_password='SYNTHETIC-APP-PASSWORD',consent=True));self.assertEqual(result.status_code,400);self.assertIn('18 Sekunden',result.json['error'])
+            self.assertIsNone(f.get('/api/mailbox').json['mailbox'])
+        finally:f.doCleanups()
 
 if __name__=='__main__':unittest.main(verbosity=2)

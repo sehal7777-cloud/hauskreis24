@@ -1,3 +1,5 @@
+> **Überholt:** Die Freigabe für alle Eigentümer wurde ausdrücklich zurückgenommen. Seit `admin-portal-google-1` darf nur die Administration über die zentrale Portaladresse senden. Eigentümer verwenden eigene Postfächer. Aktuelle Anleitung: [ADMIN-PORTALMAIL-UND-GOOGLE.md](ADMIN-PORTALMAIL-UND-GOOGLE.md). Die folgende frühere Anleitung ist kein aktueller Berechtigungsnachweis.
+
 # E-Mail für alle freigeschalteten Eigentümer – ohne privates Postfach
 
 Programmstand `owner-portal-mail-1`. Echte Programm-Erweiterung des bestehenden Hauskreis, keine Premium-Designvorschau. Noch nicht durch diese Lieferung live installiert oder mit echten Empfängern getestet.

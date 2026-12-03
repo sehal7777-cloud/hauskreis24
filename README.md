@@ -1,3 +1,11 @@
+## Aktuelle Mailrechte: zentraler Portalversand nur Admin
+
+Die frühere Freigabe für alle Eigentümer wurde ausdrücklich zurückgenommen. Seit `admin-portal-google-1` darf nur die Administration über die zentrale Portaladresse senden – auch ältere offene Eigentümer-Vorschauen sind gesperrt. Eigentümer behalten das gemeinsame Adressbuch und senden nur mit einem eigenen verbundenen Postfach. Fehlende Google-/Microsoft-Einrichtung wird neben den deaktivierten Knöpfen erklärt. [Aktuelle Rechte, Google-Einrichtung und Update](ADMIN-PORTALMAIL-UND-GOOGLE.md). Keine Live-Einrichtung oder Bereitstellung durch diese Lieferung.
+
+## WEB.DE-Verbindungsdialog: feste Wartezeit und klare Rückmeldung
+
+Programmstand `webde-timeout-1`: isolierter Verbindungstest mit 18 Sekunden Gesamtfrist und Browser-Wartegrenze von 28 Sekunden, dauerhafte Fehlermeldung, Statusabfrage und direkter Wechsel zum Portalversand. Keine Garantie gegen Hosting-/Anbietersperren. [Korrektur und Installation](WEBDE-VERBINDUNG-ZEITLIMIT.md). Noch nicht durch diese Lieferung live installiert.
+
 ## E-Mail für alle ohne privates Postfach
 
 Alle freigeschalteten Eigentümer können über den vorhandenen bereiten Portal-Maildienst senden: veröffentlichte Kontakte wählen, Vorschau prüfen, ausdrücklich bestätigen. BCC, nachvollziehbare Eigentümerkennzeichnung, eigene Antwortadresse und offen erklärte Kopie an die Portaladresse; Versandlimits und kein automatischer Neuversand. Private Verbindungen bleiben optional. [Anleitung, Voraussetzungen und Not-Aus](PORTALVERSAND-FUER-ALLE.md). Version `owner-portal-mail-1`, kein bereits erfolgtes Live-Deployment.

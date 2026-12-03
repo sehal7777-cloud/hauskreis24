@@ -35,9 +35,21 @@ def identity(provider,token):
     return data.get('mail') or data.get('userPrincipalName','')
 
 def webde_check(email,password):
+    # Socket timeouts alone do not bound DNS resolution or the whole SMTP exchange.
+    # subprocess.run kills/reaps the isolated checker on timeout; no late DB save.
+    import subprocess,sys
     try:
-        with smtplib.SMTP_SSL('smtp.web.de',465,timeout=12,context=ssl.create_default_context()) as s:s.login(email,password)
-    except Exception:raise ProviderError('WEB.DE-Verbindung nicht bestätigt. Anwendungspasswort und Freigabe externer Programme prüfen.') from None
+        result=subprocess.run([sys.executable,'-c','from personal_mail_transport import _webde_check_worker; _webde_check_worker()'],input=json.dumps({'email':email,'password':password}).encode(),stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=18,check=False)
+    except subprocess.TimeoutExpired:
+        raise ProviderError('WEB.DE antwortet nicht rechtzeitig (18 Sekunden). Die Verbindung wurde nicht gespeichert. Eine gesperrte SMTP-Verbindung beim Hosting oder eine Anbieter-Störung ist möglich. Bitte die Administration um Prüfung der Hosting-/Anbieterfreigabe bitten.') from None
+    except Exception:
+        raise ProviderError('Der sichere WEB.DE-Verbindungstest konnte nicht gestartet werden. Administration kontaktieren.') from None
+    status=result.stdout.decode('ascii',errors='ignore').strip()
+    if result.returncode==0 and status=='ok':return
+    if status=='auth':raise ProviderError('WEB.DE hat die Anmeldung abgelehnt. Bitte die eigene WEB.DE-Adresse und ein aktuelles App-Passwort für externe Anwendungen prüfen, nicht das normale Hauptpasswort. Nichts gespeichert.')
+    if status=='tls':raise ProviderError('Die sichere TLS-Verbindung zu WEB.DE konnte nicht bestätigt werden. Nichts gespeichert. Administration kontaktieren.')
+    raise ProviderError('WEB.DE ist vom Portalserver nicht sicher erreichbar oder hat den Verbindungstest abgelehnt. SMTP-Port 465 beim Hosting und die WEB.DE-Freigabe für externe Anwendungen prüfen lassen. Nichts gespeichert. Administration kontaktieren.')
+
 
 def mime_message(sender,payload):
     msg=EmailMessage();msg['From']=sender;msg['To']=sender;msg['Bcc']=', '.join(x['email'] for x in payload['recipients']);msg['Subject']=payload['subject'];msg['Date']=formatdate(localtime=False);msg['Message-ID']=payload['message_id'];msg.set_content(payload['body'])
@@ -61,3 +73,18 @@ def send(provider,sender,credential,payload):
             message={'subject':payload['subject'],'body':{'contentType':'Text','content':payload['body']},'toRecipients':[{'emailAddress':{'address':sender}}],'bccRecipients':[{'emailAddress':{'address':x['email']}} for x in payload['recipients']],'internetMessageHeaders':[{'name':'x-hauskreis-message-id','value':payload['message_id']}],'attachments':[{'@odata.type':'#microsoft.graph.fileAttachment','name':f['name'],'contentType':f['mime'],'contentBytes':f['content']} for f in payload['attachments']]}
             http('https://graph.microsoft.com/v1.0/me/sendMail','POST',json.dumps({'message':message,'saveToSentItems':True}).encode(),{'Content-Type':'application/json','Authorization':'Bearer '+credential})
     except Exception:raise SendUncertain('Versandstatus unklar. Im eigenen Postfach prüfen; kein automatischer Neuversand.') from None
+
+
+def _webde_check_worker():
+    """Separate process: credentials only over stdin, no arguments/logging/files."""
+    import sys,socket
+    try:
+        data=json.loads(sys.stdin.buffer.read(4097))
+        if not isinstance(data,dict) or not isinstance(data.get('email'),str) or not data['email'].lower().endswith('@web.de') or not isinstance(data.get('password'),str):raise ValueError()
+        with smtplib.SMTP_SSL('smtp.web.de',465,timeout=8,context=ssl.create_default_context()) as smtp:smtp.login(data['email'],data['password'])
+        result='ok'
+    except smtplib.SMTPAuthenticationError:result='auth'
+    except ssl.SSLError:result='tls'
+    except (OSError,smtplib.SMTPException):result='network'
+    except Exception:result='failed'
+    sys.stdout.write(result)

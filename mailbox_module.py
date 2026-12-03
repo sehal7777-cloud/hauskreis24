@@ -62,7 +62,7 @@ END;
         public=os.environ.get('PUBLIC_URL','').rstrip('/');good=urlsplit(public).scheme=='https' and bool(urlsplit(public).netloc) and not urlsplit(public).query and not urlsplit(public).fragment
         for provider in ['google','microsoft']:
             r=c.execute('SELECT client_id FROM mailbox_clients WHERE provider=?',(provider,)).fetchone()
-            out.append(dict(provider=provider,configured=bool(r and good),client_id=r['client_id'] if r and request.user['role']=='admin' else '',redirect_uri=public+'/api/mailbox/oauth/'+provider+'/callback' if good else '',public_url_ready=good))
+            out.append(dict(provider=provider,configured=bool(r and good),setup_reason=('Anbieter-App noch nicht eingerichtet. Administration muss Client-ID und App-Geheimnis hinterlegen.' if not r else 'PUBLIC_URL muss die gültige HTTPS-Adresse dieser Website sein.' if not good else ''),client_id=r['client_id'] if r and request.user['role']=='admin' else '',redirect_uri=public+'/api/mailbox/oauth/'+provider+'/callback' if good else '',public_url_ready=good))
         return out
     @app.get('/api/mailbox')
     @auth()
@@ -71,7 +71,9 @@ END;
             cleanup(c);box=own(c);shared=enabled(c);rows=active_rows(c,request.user['role']!='admin') if shared or request.user['role']=='admin' else [];configs=configuration(c)
             if request.user['role']!='admin':rows=[{k:r[k] for k in ['id','label','units','email','crossed']} for r in rows]
             history=[dict(r) for r in c.execute("SELECT id,status,created FROM mailbox_previews WHERE user_id=? AND kind='send' AND status!='draft' ORDER BY created DESC LIMIT 10",(request.user['id'],))]
-        return jsonify(portal=portal_transport.configuration(),shared=shared,contacts=rows,mailbox=dict(provider=box['provider'],email=box['email']) if box else None,providers=configs,preview=preview,history=history,max_attachment_bytes=MAX_ATTACH)
+        portal=portal_transport.configuration();portal['allowed']=request.user['role']=='admin'
+        if not portal['allowed']:portal.update(ready=False,sender='',reason='Über die zentrale Hauskreis-Adresse darf nur die Administration senden. Bitte eigenes Postfach verbinden.')
+        return jsonify(portal=portal,shared=shared,contacts=rows,mailbox=dict(provider=box['provider'],email=box['email']) if box else None,providers=configs,preview=preview,history=history,max_attachment_bytes=MAX_ATTACH)
     @app.post('/api/admin/mailbox/sharing')
     @auth(True)
     def book_sharing():
@@ -193,6 +195,7 @@ END;
     @auth()
     def webde_connect():
         live();limited('mailbox-connect:'+str(request.user['id']),10,3600);j=request.get_json(silent=True) or {}
+        if not isinstance(j,dict):abort(400,description='Gültige Verbindungsangaben erforderlich.')
         try:address=email_value(j.get('email',''))
         except ValueError:abort(400)
         password=j.get('app_password','')
@@ -237,7 +240,7 @@ END;
     def send_preview():
         live();limited('mailbox-preview:'+str(request.user['id']),30,3600)
         mode=request.form.get('delivery_mode','personal')
-        if mode=='portal' and request.user['role'] not in ['admin','member']:abort(403)
+        if mode=='portal' and request.user['role']!='admin':abort(403,description='Portalversand ist nur für die Administration erlaubt. Bitte eigenes Postfach verwenden.')
         if mode not in ['portal','personal']:abort(400,description='Unbekannter Versandweg.')
         subject=request.form.get('subject','').strip();body=request.form.get('body','').strip()
         try:ids=json.loads(request.form.get('recipients','[]'))
@@ -276,6 +279,7 @@ END;
         return jsonify(ok=status=='accepted',**result,message=message)
 
     def portal_confirm(token):
+        if request.user['role']!='admin':abort(403,description='Portalversand ist nur für die Administration erlaubt, auch für ältere Vorschauen.')
         with db() as c:
             c.execute('BEGIN IMMEDIATE');r=c.execute("SELECT * FROM mailbox_previews WHERE id=? AND user_id=? AND kind='send'",(token,request.user['id'])).fetchone()
             if not r:abort(404)
@@ -284,7 +288,7 @@ END;
             if r['status']!='draft':abort(409,description='Auftrag bereits bearbeitet. Nicht erneut senden.')
             if r['expires']<time.time():abort(400,description='Vorschau abgelaufen; neu prüfen.')
             still_authorized(c)
-            if request.user['role'] not in ['admin','member']:abort(403)
+            if request.user['role']!='admin':abort(403)
             payload=dec(r['payload']);cfg=portal_transport.configuration()
             if payload.get('delivery_mode')!='portal' or not cfg['ready'] or payload.get('portal_version')!=portal_transport.fingerprint():abort(409,description='Portalversand seit der Vorschau geändert oder nicht bereit. Neu prüfen.')
             offline=c.execute('SELECT 1 FROM offline_owners WHERE user_id=?',(request.user['id'],)).fetchone()
