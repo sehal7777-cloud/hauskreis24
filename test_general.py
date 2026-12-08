@@ -57,7 +57,7 @@ class GeneralTest(unittest.TestCase):
         self.assertEqual(len(list(csv.reader(io.StringIO(r.data.decode('utf-8-sig')),delimiter=';'))),47)
         r=self.get('/api/general/report?year=2024');self.assertEqual(r.status_code,200);self.assertTrue(r.data.startswith(b'%PDF'))
         self.assertIn('2024',r.headers['Content-Disposition'])
-        self.assertEqual(self.get('/api/general/report?year=2023').status_code,404)
+        self.assertEqual(self.get('/api/general/report?year=2021').status_code,404)
         self.assertEqual(self.get('/api/general/report?year=nope').status_code,400)
 
     def test_07_all_source_costs_comparable(self):
@@ -130,5 +130,41 @@ class GeneralTest(unittest.TestCase):
         r=self.c.options('/api/demo',headers={'Origin':'null','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'X-CSRF-Token,X-Hauskreis-Preview-Session'})
         self.assertEqual(r.headers['Access-Control-Allow-Origin'],'null')
         r=self.c.get('/api/session',headers={'Origin':'null','X-Hauskreis-Preview-Session':self.token});self.assertEqual(r.json['user']['role'],'admin');self.assertIn('X-Hauskreis-Preview-Session',r.headers['Access-Control-Expose-Headers'])
+
+    def test_15_archive_2022_2023_reconciles_and_is_complete(self):
+        g=self.get('/api/state').json['general'];records={r['annual']['year']:r for r in g['annual_archive']}
+        for year,total in [(2022,28497092),(2023,28160711)]:
+            r=records[year];a=r['annual'];self.assertEqual(a['statement_total_cents'],total)
+            self.assertEqual(sum(e['cents'] for e in a['entries']),a['costs_cents'])
+            self.assertEqual(a['non_recoverable_cents']+a['recoverable_cents']+a['income_cents'],a['costs_cents'])
+            self.assertEqual(a['costs_cents']+a['reserve_net_cents'],total)
+            self.assertEqual(sum(e['cents'] for e in a['reserve_paid_entries']),a['reserve_paid_closing_cents'])
+            self.assertFalse(r['repairs']['detail_available']);self.assertEqual(r['repairs']['entries'],[])
+            self.assertEqual(self.get('/api/general/repairs.csv?year='+str(year)).status_code,409)
+        self.assertEqual(records[2023]['annual']['income_cents'],-5445)
+        self.assertEqual(next(e['cents'] for e in records[2022]['annual']['entries'] if e['label']=='Rechts-u.Beratungskosten'),-458951)
+
+    def test_16_all_years_and_new_categories_comparable(self):
+        g=self.get('/api/state').json['general']
+        for record in g['annual_archive']:
+            if record['annual']['year'] not in [2022,2023]:continue
+            a=record['annual']
+            for e in a['entries']:
+                r=self.get(f'/api/comparison?view=years&year={a["year"]}&metric={e["metric"]}').json
+                self.assertEqual(r['rows'][0]['value_cents'],e['cents'])
+        self.assertEqual(self.get('/api/comparison?year=2023&metric=income').json['rows'][0]['value_cents'],-5445)
+        rows=self.get('/api/comparison?view=years').json['rows']
+        self.assertTrue({2022,2023,2024,2025}.issubset({r['year'] for r in rows}))
+        self.assertTrue(all(r['value_cents'] is None for r in self.get('/api/comparison?year=2022&view=units').json['rows']))
+
+    def test_17_new_year_reports_and_no_private_fields(self):
+        from pypdf import PdfReader
+        for year in [2022,2023]:
+            r=self.get('/api/general/report?year='+str(year));self.assertEqual(r.status_code,200)
+            text=' '.join(p.extract_text() for p in PdfReader(io.BytesIO(r.data)).pages)
+            self.assertIn(str(year),text);self.assertIn('Einzelbuchungen nicht vorgelegt',text)
+            self.assertNotRegex(text,r'IBAN\s+DE[0-9]')
+            self.assertNotIn('DE74',text)
+        self.assertIn('-54,45',text)
 
 if __name__=='__main__':unittest.main(verbosity=2)

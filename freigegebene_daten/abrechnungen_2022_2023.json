@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "data_kind": "real_approved_aggregate",
+  "privacy": "Ausschließlich WEG-Gesamtspalten; keine Namen, persönlichen Anteile, Wohnungszuordnungen, Bankdaten oder Originaldateien.",
+  "annual_archive": [
+    {
+      "annual": {
+        "year": 2022,
+        "costs_cents": 27352665,
+        "non_recoverable_cents": 6055693,
+        "recoverable_cents": 21296972,
+        "income_cents": 0,
+        "reserve_contribution_cents": 5000016,
+        "reserve_withdrawal_cents": 3855589,
+        "statement_total_cents": 28497092,
+        "reserve_net_cents": 1144427,
+        "heat_water_cents": 14302820,
+        "entries": [
+          {
+            "label": "Glasfaseranschluss",
+            "cents": 3089110,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Fenster+Whg.türtausch",
+            "cents": 766479,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Reparaturen",
+            "cents": 674261,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rechts-u.Beratungskosten",
+            "cents": -458951,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Nebenkosten Geldverkehr",
+            "cents": 35775,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rauchwarnmeldermiete",
+            "cents": 98174,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Verwaltervergütung",
+            "cents": 1633188,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rücklastschriftgebühren",
+            "cents": 2057,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Nichtteilnahme Lastschrift",
+            "cents": 12376,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Mietverwaltung",
+            "cents": 34272,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Mahngebühren",
+            "cents": 1428,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Auslagen Eigentümer",
+            "cents": 167524,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Hausmeister-/Gartenpflege",
+            "cents": 3538448,
+            "group": "recoverable"
+          },
+          {
+            "label": "Hausreinigung",
+            "cents": 1252725,
+            "group": "recoverable"
+          },
+          {
+            "label": "Glasreinigung",
+            "cents": 153414,
+            "group": "recoverable"
+          },
+          {
+            "label": "Heiz- und Wasserkosten",
+            "cents": 14302820,
+            "group": "recoverable"
+          },
+          {
+            "label": "Niederschlagswasser",
+            "cents": 225420,
+            "group": "recoverable"
+          },
+          {
+            "label": "Kosten der Beleuchtung",
+            "cents": 227901,
+            "group": "recoverable"
+          },
+          {
+            "label": "Müllgebühr Hausmeistertonne",
+            "cents": 38880,
+            "group": "recoverable"
+          },
+          {
+            "label": "Dachrinnenreinigung",
+            "cents": 310590,
+            "group": "recoverable"
+          },
+          {
+            "label": "Versicherung Gebäude",
+            "cents": 1194640,
+            "group": "recoverable"
+          },
+          {
+            "label": "Haftpflichtversicherung",
+            "cents": 31273,
+            "group": "recoverable"
+          },
+          {
+            "label": "Geräteversicherung",
+            "cents": 9639,
+            "group": "recoverable"
+          },
+          {
+            "label": "Auslagen Bewohner",
+            "cents": 5177,
+            "group": "recoverable"
+          },
+          {
+            "label": "Deichgebühr",
+            "cents": 6045,
+            "group": "recoverable"
+          }
+        ],
+        "reserve_paid_entries": [
+          {
+            "label": "Anfangsstand",
+            "cents": 18507136
+          },
+          {
+            "label": "Nachschüsse aus Vorjahren",
+            "cents": 15000
+          },
+          {
+            "label": "Beitragsverpflichtung laut Wirtschaftsplan · Spalte Bezahlt",
+            "cents": 5000016
+          },
+          {
+            "label": "Entnahme",
+            "cents": -3855589
+          }
+        ],
+        "reserve_paid_closing_cents": 19666563,
+        "reserve_note": "Buchmäßige Entwicklung laut Spalte „Bezahlt“, kein unabhängiger Banknachweis. Beiträge dieser Spalte und Zuführung in der Abrechnungsbrücke getrennt beachten."
+      },
+      "repairs": {
+        "count": 0,
+        "total_cents": 674261,
+        "entries": [],
+        "detail_available": false,
+        "note": "Nur der Gesamtbetrag aus der Jahresabrechnung liegt vor. Keine Reparatur-Einzelbuchungen für dieses Jahr geliefert; fehlende Buchungsliste ist kein Nachweis für null Maßnahmen."
+      },
+      "reserve_repairs": null,
+      "sources": [
+        {
+          "id": "A",
+          "label": "Hausgeldabrechnung 2022 – ausschließlich WEG-Gesamtspalte",
+          "pages": "1–2",
+          "date": "2023-10-09"
+        }
+      ]
+    },
+    {
+      "annual": {
+        "year": 2023,
+        "costs_cents": 34365486,
+        "non_recoverable_cents": 16214657,
+        "recoverable_cents": 18156274,
+        "income_cents": -5445,
+        "reserve_contribution_cents": 5000016,
+        "reserve_withdrawal_cents": 11204791,
+        "statement_total_cents": 28160711,
+        "reserve_net_cents": -6204775,
+        "heat_water_cents": 11813914,
+        "entries": [
+          {
+            "label": "Fenster+Whg.türtausch",
+            "cents": 11204791,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Reparaturen",
+            "cents": 1027687,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rechts-u.Beratungskosten",
+            "cents": 1962068,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Nebenkosten Geldverkehr",
+            "cents": 14370,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rauchwarnmeldermiete",
+            "cents": 102300,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Verwaltervergütung",
+            "cents": 1668457,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Rücklastschriftgebühren",
+            "cents": 1368,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Nichtteilnahme Lastschrift",
+            "cents": 2618,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Mietverwaltung",
+            "cents": 34272,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Mahngebühren",
+            "cents": 3213,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Auslagen Eigentümer",
+            "cents": 192085,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Haushaltsnahe",
+            "cents": 1428,
+            "group": "non_recoverable"
+          },
+          {
+            "label": "Hausmeister-/Gartenpflege",
+            "cents": 2797303,
+            "group": "recoverable"
+          },
+          {
+            "label": "Hausreinigung",
+            "cents": 1414908,
+            "group": "recoverable"
+          },
+          {
+            "label": "Glasreinigung",
+            "cents": 83910,
+            "group": "recoverable"
+          },
+          {
+            "label": "Heiz- und Wasserkosten",
+            "cents": 11813914,
+            "group": "recoverable"
+          },
+          {
+            "label": "Niederschlagswasser",
+            "cents": 225420,
+            "group": "recoverable"
+          },
+          {
+            "label": "Kosten der Beleuchtung",
+            "cents": 204501,
+            "group": "recoverable"
+          },
+          {
+            "label": "Müllgebühr Hausmeistertonne",
+            "cents": 39010,
+            "group": "recoverable"
+          },
+          {
+            "label": "Versicherung Gebäude",
+            "cents": 1527831,
+            "group": "recoverable"
+          },
+          {
+            "label": "Haftpflichtversicherung",
+            "cents": 31273,
+            "group": "recoverable"
+          },
+          {
+            "label": "Geräteversicherung",
+            "cents": 9639,
+            "group": "recoverable"
+          },
+          {
+            "label": "Deichgebühr",
+            "cents": 8565,
+            "group": "recoverable"
+          },
+          {
+            "label": "Erlöse Zigarettenautomat",
+            "cents": -5445,
+            "group": "income"
+          }
+        ],
+        "reserve_paid_entries": [
+          {
+            "label": "Anfangsstand",
+            "cents": 19666563
+          },
+          {
+            "label": "Nachschüsse aus Vorjahren",
+            "cents": 15000
+          },
+          {
+            "label": "Beitragsverpflichtung laut Wirtschaftsplan · Spalte Bezahlt",
+            "cents": 5005016
+          },
+          {
+            "label": "Rechnungsabgrenzung",
+            "cents": -28388
+          },
+          {
+            "label": "Entnahme",
+            "cents": -11204791
+          }
+        ],
+        "reserve_paid_closing_cents": 13453400,
+        "reserve_note": "Buchmäßige Entwicklung laut Spalte „Bezahlt“, kein unabhängiger Banknachweis. Beiträge dieser Spalte und Zuführung in der Abrechnungsbrücke getrennt beachten."
+      },
+      "repairs": {
+        "count": 0,
+        "total_cents": 1027687,
+        "entries": [],
+        "detail_available": false,
+        "note": "Nur der Gesamtbetrag aus der Jahresabrechnung liegt vor. Keine Reparatur-Einzelbuchungen für dieses Jahr geliefert; fehlende Buchungsliste ist kein Nachweis für null Maßnahmen."
+      },
+      "reserve_repairs": null,
+      "sources": [
+        {
+          "id": "A",
+          "label": "Hausgeldabrechnung 2023 – ausschließlich WEG-Gesamtspalte",
+          "pages": "1–2",
+          "date": "2024-10-07"
+        }
+      ]
+    }
+  ]
+}

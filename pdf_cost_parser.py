@@ -37,9 +37,10 @@ def parse_pages(pages):
             if ended:continue
             if 'nichtzurumlage' in compact and ('kosten' in compact):group='non_recoverable'
             elif compact.startswith('zurumlageaufbewohnerbestimmtekosten') or compact=='umlagebewohner':group='recoverable'
+            elif compact=='ertrage' and kind=='actual':group='income'
             elif compact=='rucklagen' and kind=='plan':group='reserve'
             if compact.startswith('erhaltungsrucklage'):group='reserve'
-            if len(amounts)==2 and group in ['non_recoverable','recoverable']:
+            if len(amounts)==2 and group in ['non_recoverable','recoverable','income']:
                 parts=re.split(r'\s{2,}',line.strip());label=parts[1] if re.match(r'^\d',parts[0]) and len(parts)>1 else parts[0]
                 cat=category_key(label)
                 if cat in CATS:
@@ -50,6 +51,7 @@ def parse_pages(pages):
             if len(amounts)==2:
                 if compact.startswith('zwischensummenichtumlagefahigekosten'):unique(subtotals,'non_recoverable',amounts,page_num)
                 elif compact.startswith('zwischensummeumlagefahigekosten'):unique(subtotals,'recoverable',amounts,page_num)
+                elif compact.startswith('zwischensummeertrage'):unique(subtotals,'income',amounts,page_num)
                 elif kind=='actual' and compact.startswith('zufuhrungltwirtschaftsplan'):unique(aggregates,'reserve_contribution',amounts,page_num)
                 elif kind=='actual' and compact.startswith('entnahmen'):unique(aggregates,'reserve_withdrawal',[abs(v) for v in amounts],page_num)
                 elif kind=='actual' and compact.startswith('abrechnungssumme'):unique(aggregates,'annual_costs',amounts,page_num)
@@ -60,8 +62,9 @@ def parse_pages(pages):
                 elif compact.startswith('summeausgabensonstigeeinnahmenrucklagenihranteil'):
                     if 'plan_total' in aggregates:aggregates['plan_total']['share']=amounts[0]
     if len(entries)<3:result['errors'].append('Zu wenige sicher erkannte Kostenpositionen.')
-    for group_name,metric in [('non_recoverable','non_recoverable'),('recoverable','recoverable')]:
+    for group_name,metric in [('non_recoverable','non_recoverable'),('recoverable','recoverable'),('income','income')]:
         members=[e for e in entries.values() if e['group']==group_name]
+        if group_name=='income' and not members and 'income' not in subtotals:continue
         pair=[sum(e[col] for e in members) for col in ['total','share']]
         if not members:result['errors'].append('Ein Kostenblock fehlt.')
         if kind=='actual' and (group_name not in subtotals or any(pair[i]!=subtotals[group_name][col] for i,col in enumerate(['total','share']))):
@@ -77,7 +80,7 @@ def parse_pages(pages):
             if kind=='actual':calculated-=aggregates['reserve_withdrawal'][col]
             stated=aggregates['plan_total' if kind=='plan' else 'annual_costs'][col]
             if stated is None or calculated!=stated:result['errors'].append('Ausgaben plus/minus Ruecklage stimmen nicht mit der ausgewiesenen Gesamt-/Anteilsumme ueberein.')
-    aggregate_labels={'annual_costs':'Abrechnungssumme inkl. Netto-Ruecklage','operating_costs':'Kosten ohne Netto-Ruecklage','non_recoverable':'Nicht zur Bewohnerumlage bestimmte Kosten','recoverable':'Zur Bewohnerumlage bestimmte Kosten','reserve_contribution':'Ruecklagenzufuehrung','reserve_withdrawal':'Ruecklagenentnahmen','plan_total':'Gesamtplan inkl. Ruecklage','plan_expenses':'Geplante Ausgaben ohne Ruecklage','plan_reserve':'Geplante Ruecklagenzufuehrung','plan_non_recoverable':'Geplante nicht zur Bewohnerumlage bestimmte Kosten','plan_recoverable':'Geplante zur Bewohnerumlage bestimmte Kosten'}
+    aggregate_labels={'income':'Erträge · kostenmindernd laut Vorlage','annual_costs':'Abrechnungssumme inkl. Netto-Ruecklage','operating_costs':'Kosten ohne Netto-Ruecklage','non_recoverable':'Nicht zur Bewohnerumlage bestimmte Kosten','recoverable':'Zur Bewohnerumlage bestimmte Kosten','reserve_contribution':'Ruecklagenzufuehrung','reserve_withdrawal':'Ruecklagenentnahmen','plan_total':'Gesamtplan inkl. Ruecklage','plan_expenses':'Geplante Ausgaben ohne Ruecklage','plan_reserve':'Geplante Ruecklagenzufuehrung','plan_non_recoverable':'Geplante nicht zur Bewohnerumlage bestimmte Kosten','plan_recoverable':'Geplante zur Bewohnerumlage bestimmte Kosten'}
     result['rows']=list(entries.values())+[{'metric':key,'label':aggregate_labels[key],'group':'aggregate',**value} for key,value in aggregates.items()]
     result['errors']=list(dict.fromkeys(result['errors']));result['ready']=not result['errors'];return result
 

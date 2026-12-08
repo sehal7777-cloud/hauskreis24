@@ -10,6 +10,11 @@ def normalize(label):
 
 # Schlüssel, Anzeigename, Gruppe, belegte Bezeichnungen
 COSTS=[
+ ('fiber','Glasfaseranschluss','Reparaturen & Investitionen',['Glasfaseranschluss']),
+ ('rental_management','Mietverwaltung · Gesamtsumme','Verwaltung & Gebühren',['Mietverwaltung']),
+ ('resident_outlays','Auslagen Bewohner · Gesamtsumme','Bewirtschaftung',['Auslagen Bewohner']),
+ ('household_services','Haushaltsnahe · laut Vorlage','Verwaltung & Gebühren',['Haushaltsnahe']),
+ ('cigarette_income','Erlöse Zigarettenautomat','Erträge',['Erlöse Zigarettenautomat']),
  ('caretaker','Hausmeister / Gartenpflege','Bewirtschaftung',['Hausmeister-/Gartenpflege','Hausmeister- und Gartenpflege']),
  ('cleaning','Hausreinigung','Bewirtschaftung',['Hausreinigung']),
  ('glass_cleaning','Glasreinigung','Bewirtschaftung',['Glasreinigung']),
@@ -57,6 +62,7 @@ def add_cost_metrics(metrics,general):
             if key in metrics:metrics[key].update(category=cat,group=group)
             else:metrics[key]={'label':label,'kind':kind,'field':None,'category':cat,'group':group}
     for key,label,kind,field in [
+      ('income','Erträge · kostenmindernd laut Vorlage','actual','income_cents'),
       ('non_recoverable','Nicht zur Bewohnerumlage bestimmte Kosten','actual','non_recoverable_cents'),
       ('recoverable','Zur Bewohnerumlage bestimmte Kosten','actual','recoverable_cents'),
       ('reserve_contribution','Rücklagenzuführung laut Abrechnung','actual','reserve_contribution_cents'),

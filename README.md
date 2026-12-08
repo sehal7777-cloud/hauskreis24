@@ -1,3 +1,11 @@
+# Aktuell: Jahre 2022 bis 2027
+
+[Abrechnungen 2022–2025 und Wirtschaftspläne 2026–2027](ABRECHNUNGEN-2022-BIS-2027.md), Programmstand `archive-2022-2027-1`. Die beiden zusätzlichen Gesamtspalten sind enthalten, ohne persönliche Anteile oder Originaldateien.
+
+# Aktuell: Rechnungen und Ladezeiten
+
+[Weitere Gesamtabrechnungen hochladen und vergleichen – Ladefix](RECHNUNGEN-UPLOAD-UND-LADEZEIT.md), Programmstand `upload-performance-1`. Enthält weiterhin die zentrale Admin-Anbieter-Einrichtung und sämtliche bestehenden Mailrechte.
+
 # Aktuelle E-Mail-Einrichtung
 
 [Anbieter zentral als Admin einrichten – Google, Outlook und WEB.DE](MAIL-ANBIETER-ZENTRAL-EINRICHTEN.md). Zentraler Hauskreis-Versand ausschließlich für Admins; Eigentümer nutzen private Postfächer.

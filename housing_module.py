@@ -20,9 +20,8 @@ FINANCIAL_FIELDS={
 def ensure_source_hierarchy(c,layout,now):
     """Nur belegte leere/kanonische Teilstruktur ergaenzen. IDs und Nutzdaten bleiben.
     Unbekannte oder widerspruechliche Akten sperren jede automatische Aenderung.
-    Aufruf nur innerhalb der Admin-State-Transaktion, nie zur Rechtefreigabe.
+    Admin-Strukturpruefung ohne Schreibsperre, solange keine Ergaenzung noetig ist.
     """
-    if not c.in_transaction:c.execute('BEGIN IMMEDIATE')
     rows=[dict(r) for r in c.execute('SELECT * FROM property_units')]
     addresses={h['address']:h for h in layout}
     expected={u['unit_number']:(h['address'],u) for h in layout for u in h['units']}
@@ -50,6 +49,11 @@ def ensure_source_hierarchy(c,layout,now):
         if address not in houses and address in codes:return blocked('Gebaeudebezeichnung ist bereits als andere Akte vergeben.')
     for number,(address,definition) in expected.items():
         if number not in units and definition['label'] in codes:return blocked('Wohnungsbezeichnung ist bereits anderweitig vergeben.')
+    needs_write=len(houses)!=9 or len(units)!=72 or any(r['parent_id'] is None or r['unit_number'] is None for r in units.values())
+    if needs_write and not c.in_transaction:
+        c.execute('BEGIN IMMEDIATE')
+        # Recheck after obtaining the lock: another request may have completed it.
+        return ensure_source_hierarchy(c,layout,now)
     added=0;linked=0
     for address in addresses:
         if address not in houses:
@@ -105,9 +109,10 @@ CREATE TABLE IF NOT EXISTS property_financials(id INTEGER PRIMARY KEY,unit_id IN
             stored=d.get('stored','')
             if not re.fullmatch(r'[a-f0-9]{48}\.pdf',stored):continue
             if c.execute('SELECT stored FROM document_removals WHERE stored=?',(stored,)).fetchone():continue
+            # Existing records need no re-import: never rehash every original on each /state.
+            if c.execute('SELECT id FROM documents WHERE stored=?',(stored,)).fetchone():continue
             path=data_dir/'uploads'/stored
             if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=d.get('sha256'):continue
-            if c.execute('SELECT id FROM documents WHERE stored=?',(stored,)).fetchone():continue
             unit=c.execute("SELECT id FROM property_units WHERE unit_number=? AND kind='unit'",(d.get('unit_number'),)).fetchone() if d.get('unit_number') else None
             if d.get('unit_number') and not unit:continue
             cur=c.execute('INSERT INTO documents(name,stored,size,audience,recipients,created,user_id,unit_id,document_year,category) VALUES(?,?,?,?,?,?,?,?,?,?)',(d['name'],stored,path.stat().st_size,'unit' if unit else 'selected','[]',now(),user['id'],unit['id'] if unit else None,d.get('year'),d.get('category','report')))

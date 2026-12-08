@@ -276,11 +276,13 @@ def state():
         n=c.execute('SELECT COUNT(*) FROM owners WHERE verified=1 AND id NOT IN (SELECT owner_id FROM retired_owners)').fetchone()[0]
         prop=property_state(c,u)
         prop.update(housing_state(c,prop,u))
-        compare_context=comparison_context(c,u,prop,docs,general_state())
-        finance_documents=[dict(r) for r in c.execute("SELECT d.id,MAX(h.created) AS confirmed_at,MAX(h.year) AS imported_year FROM documents d LEFT JOIN pdf_import_history h ON h.document_id=d.id GROUP BY d.id") if any(d['id']==r['id'] for d in docs)] if u['role'] in ['admin','member'] else []
+        general=general_state()
+        compare_context=comparison_context(c,u,prop,docs,general)
+        visible_ids={d['id'] for d in docs}
+        finance_documents=[dict(r) for r in c.execute("SELECT d.id,MAX(h.created) AS confirmed_at,MAX(h.year) AS imported_year FROM documents d LEFT JOIN pdf_import_history h ON h.document_id=d.id GROUP BY d.id") if r['id'] in visible_ids] if u['role'] in ['admin','member'] else []
         evidence=app.extensions['evidence_state'](c,u) if app.extensions.get('evidence_state') else None
         invoice_hub=app.extensions['invoice_state'](c,u)
-    return jsonify(polls=polls,topics=topics,documents=docs,members=members,owners=owners,audit=logs,verified=n,property=prop,general=general_state(),comparison=compare_context,evidence=evidence,finance_documents=finance_documents,housing_structure=housing_structure,invoice_hub=invoice_hub)
+    return jsonify(polls=polls,topics=topics,documents=docs,members=members,owners=owners,audit=logs,verified=n,property=prop,general=general,comparison=compare_context,evidence=evidence,finance_documents=finance_documents,housing_structure=housing_structure,invoice_hub=invoice_hub)
 
 @app.post('/api/polls')
 @auth()
@@ -490,12 +492,12 @@ def upload():
     try: recipients=[int(x) for x in json.loads(request.form.get('recipients','[]'))]
     except (ValueError,TypeError): abort(400,description='Ungültige Empfänger.')
     if audience not in ['all','selected','unit']: abort(400,description='Bitte gültige Freigabe und Empfänger wählen.')
+    sha=hashlib.sha256(f.read()).hexdigest();f.stream.seek(0)
     with db() as c:
         c.execute('BEGIN IMMEDIATE')
         unit_id,record_id,document_year,category,audience,recipients=property_upload_metadata(c,audience,recipients)
         app.extensions['personal_plan_upload_guard'](c,unit_id,document_year,category,f)
         if audience=='all' and request.form.get('privacy_checked')!='on':abort(400,description='Gemeinschaftsfreigabe und erforderliche Schwärzungen bitte bestätigen. Keine persönlichen Angaben öffentlich teilen.')
-        sha=hashlib.sha256(f.read()).hexdigest();f.stream.seek(0)
         if c.execute('SELECT sha256 FROM document_fingerprints WHERE sha256=?',(sha,)).fetchone():return jsonify(error='Diese Datei ist bereits hinterlegt. Keine zweite Kopie gespeichert. Bestehende Freigaben bleiben unverändert.'),409
         if audience=='unit' and unit_id is None: abort(400,description='Bitte eine Wohnung zuordnen.')
         if audience=='selected' and not recipients: abort(400,description='Bitte Empfänger wählen.')

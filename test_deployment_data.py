@@ -38,6 +38,15 @@ class DeploymentDataTest(unittest.TestCase):
         value={'annual':{'year':2030,'entries':[]},'plan':{'year':2032,'entries':[]},'unit_count':72}
         p=Path(TMP.name,'weg_general.json');p.write_text(json.dumps(value));before=p.read_bytes()
         self.assertEqual(general_state()['annual']['year'],2030);self.assertEqual(p.read_bytes(),before)
+    def test_supplement_keeps_local_year_and_file_unchanged(self):
+        value=general_state();row=next(r for r in value['annual_archive'] if r['annual']['year']==2022);row['annual']['statement_total_cents']=12345
+        p=Path(TMP.name,'weg_general.json');p.write_text(json.dumps(value));before=p.read_bytes()
+        result=general_state();self.assertEqual(next(r for r in result['annual_archive'] if r['annual']['year']==2022)['annual']['statement_total_cents'],12345)
+        self.assertEqual(sum(r['annual']['year']==2022 for r in result['annual_archive']),1);self.assertEqual(p.read_bytes(),before)
+    def test_supplement_not_mixed_into_unrelated_local_dataset(self):
+        value={'unit_count':4,'annual':{'year':2030,'entries':[]},'plan':{'year':2032,'entries':[]}}
+        Path(TMP.name,'weg_general.json').write_text(json.dumps(value));result=general_state();self.assertNotIn('annual_archive',result)
+
     def test_local_ledger_has_priority(self):
         value={'entries':[],'note':'Synthetischer lokaler Quellstand'};Path(TMP.name,'maintenance_archive.json').write_text(json.dumps(value))
         self.login();self.assertEqual(self.get('/api/state').json['evidence']['entries'],[])
@@ -46,7 +55,7 @@ class DeploymentDataTest(unittest.TestCase):
     def test_reports_and_comparison_ready(self):
         self.login();self.assertEqual(self.get('/api/general/report?year=2024&plan_year=2026').status_code,200)
         result=self.get('/api/comparison?view=years&scope=weg&kind=actual&metric=cost_caretaker').json
-        self.assertEqual({r['year']:r['value_cents'] for r in result['rows'] if r['value_cents'] is not None},{2024:2697064,2025:5191057})
+        self.assertEqual({r['year']:r['value_cents'] for r in result['rows'] if r['value_cents'] is not None},{2022:3538448,2023:2797303,2024:2697064,2025:5191057})
     def test_docker_includes_released_archives(self):
         text=Path(__file__).with_name('Dockerfile').read_text();self.assertIn('freigegebene_daten ./freigegebene_daten',text);self.assertIn('invoice_portal.py',text)
 

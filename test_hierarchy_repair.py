@@ -48,4 +48,14 @@ CREATE TABLE property_financials(unit_id INTEGER REFERENCES property_units(id),y
         self.repair();r=self.c.execute("SELECT u.house,u.floor,u.position,p.house AS parent FROM property_units u JOIN property_units p ON p.id=u.parent_id WHERE u.unit_number=16").fetchone()
         self.assertEqual((r['house'],r['parent'],r['floor'],r['position']),('Friedrichstraße 22','Friedrichstraße 22','3. Obergeschoss','rechts'))
 
+    def test_09_complete_structure_reads_without_write_transaction(self):
+        self.repair();self.c.commit();statements=[];self.c.set_trace_callback(statements.append)
+        self.assertEqual(self.repair()['added'],0);self.assertFalse(self.c.in_transaction)
+        self.assertFalse(any(s.upper().startswith(('BEGIN','UPDATE','INSERT','DELETE')) for s in statements))
+    def test_10_missing_structure_rechecked_under_write_lock(self):
+        statements=[];self.c.set_trace_callback(statements.append)
+        self.assertEqual(self.repair()['added'],81)
+        self.assertEqual(sum(s.upper().startswith('BEGIN IMMEDIATE') for s in statements),1)
+        self.assertGreaterEqual(sum(s.startswith('SELECT * FROM property_units') for s in statements),2)
+
 if __name__=='__main__':unittest.main(verbosity=2)

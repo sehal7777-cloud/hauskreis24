@@ -6,11 +6,12 @@ from flask import request,jsonify,abort
 def install_document_control(app,db,auth,audit,now,upload_dir):
     with db() as c:
         c.executescript('''
+CREATE INDEX IF NOT EXISTS documents_stored_lookup ON documents(stored);
 CREATE TABLE IF NOT EXISTS document_fingerprints(sha256 TEXT PRIMARY KEY,document_id INTEGER UNIQUE);
 CREATE TABLE IF NOT EXISTS document_removals(stored TEXT PRIMARY KEY,sha256 TEXT NOT NULL,removed TEXT NOT NULL,removed_by INTEGER NOT NULL);
 ''')
         # Auch vorhandene Dateien und noch nicht registrierte private Originale reservieren.
-        for d in c.execute('SELECT id,stored FROM documents').fetchall():
+        for d in c.execute('SELECT id,stored FROM documents WHERE id NOT IN (SELECT document_id FROM document_fingerprints WHERE document_id IS NOT NULL)').fetchall():
             path=upload_dir/d['stored']
             if path.is_file():c.execute('INSERT OR IGNORE INTO document_fingerprints VALUES(?,?)',(hashlib.sha256(path.read_bytes()).hexdigest(),d['id']))
         manifest=upload_dir.parent/'private_documents.json'

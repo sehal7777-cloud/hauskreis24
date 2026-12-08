@@ -61,6 +61,13 @@ class ParserTests(unittest.TestCase):
     def test_checksum_and_unsupported(self):
         for text in [ACTUAL.replace('1.080,00','1.090,00'),ACTUAL.replace('108,00','109,00'),'Heizkostenabrechnung 2025 Gesamt Ihr Anteil 1.000,00 EUR','']:
             self.assertFalse(parse_pages([text])['ready'])
+    def test_income_block_strict_checksum_and_negative_credit(self):
+        source=ACTUAL.replace('Erhaltungsrücklage\n50,','Erträge\nErlöse Zigarettenautomat     MEA     -10,00 EUR     -1,00 EUR\nZwischensumme Erträge:     -10,00 EUR     -1,00 EUR\nErhaltungsrücklage\n50,').replace('1.080,00 EUR     108,00 EUR','1.070,00 EUR     107,00 EUR')
+        p=parse_pages([source]);self.assertTrue(p['ready'],p['errors']);self.assertEqual(next(r['total'] for r in p['rows'] if r['metric']=='income'),-1000)
+        self.assertFalse(parse_pages([source.replace('Zwischensumme Erträge:     -10,00','Zwischensumme Erträge:     -11,00')])['ready'])
+        self.assertFalse(parse_pages([source.replace('Erlöse Zigarettenautomat','Unbekannter Ertrag')])['ready'])
+        self.assertFalse(parse_pages([source.replace('Zwischensumme Erträge:     -10,00 EUR     -1,00 EUR','')])['ready'])
+
     def test_pdf_engine(self):
         p=Path(TEMP.name)/'engine.pdf';make_pdf(p,ACTUAL);self.assertTrue(parse_pdf(p)['ready'])
 
@@ -75,7 +82,7 @@ class ImportTests(unittest.TestCase):
             for uid,oid in [(1,1),(2,None)]:c.execute("INSERT INTO property_units(id,code,house,kind,parent_id,owner_id,unit_number,created) VALUES(?,?,?,'unit',100,?,?,?)",(uid,'Wohnung '+str(uid),'Testhaus',oid,uid,now()))
     def setUp(self):
         with db() as c:
-            for table in ['documents','pdf_import_drafts','pdf_import_sources','pdf_import_history','property_comparison_values','property_financials','property_years','limits']:c.execute('DELETE FROM '+table)
+            for table in ['document_fingerprints','document_removals','documents','pdf_import_drafts','pdf_import_sources','pdf_import_history','property_comparison_values','property_financials','property_years','limits']:c.execute('DELETE FROM '+table)
         self.c=app.test_client();self.csrf=self.get('/api/session').json['csrf'];self.login('admin')
         self.did=self.document(ACTUAL)
     def document(self,text,unit=None):
@@ -137,5 +144,71 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(self.confirm(self.preview()).status_code,200)
         self.assertEqual(self.post('/api/comparison/values',{'year':2025,'scope':'weg','kind':'actual','metric':'annual_costs','value':'1.00','source_label':'PRIVATE','coverage_confirmed':True}).status_code,200)
         self.login('member');self.assertIn('PRIVATE',json.dumps(self.get('/api/state').json))
+
+    def test_several_actual_uploads_years_compare_without_loss(self):
+        import io
+        values={}
+        for year in [2022,2023,2026]:
+            path=Path(TEMP.name)/('multi-'+str(year)+'.pdf');make_pdf(path,ACTUAL.replace('2025',str(year)))
+            r=self.c.post('/api/documents',data={'file':(io.BytesIO(path.read_bytes()),'year-'+str(year)+'.pdf'),'audience':'all','privacy_checked':'on','category':'report','document_year':str(year)},headers={'X-CSRF-Token':self.csrf},base_url='https://localhost')
+            self.assertEqual(r.status_code,200,r.data);self.did=r.json['id'];self.assertTrue(r.json['needs_finance_review'])
+            self.assertEqual(self.confirm(self.preview(),personal=False).status_code,200)
+            self.assertEqual(self.get('/api/state').status_code,200)
+            values[year]=108000
+        result=self.get('/api/comparison?view=years&scope=weg&kind=actual&metric=annual_costs').json
+        actual={r['year']:r['value_cents'] for r in result['rows']}
+        for year,value in values.items():self.assertEqual(actual[year],value)
+        with db() as c:self.assertEqual(c.execute('SELECT count(*) FROM documents').fetchone()[0],4)
+
+    def test_import_timeout_releases_lock_and_existing_documents_survive(self):
+        from unittest.mock import patch
+        import subprocess
+        with patch('pdf_import_module.subprocess.run',side_effect=subprocess.TimeoutExpired('SYNTHETIC',25)):
+            r=self.post(f'/api/documents/{self.did}/cost-preview',{});self.assertEqual(r.status_code,200);self.assertFalse(r.json['ready'])
+        self.assertEqual(self.get('/api/state').status_code,200)
+        self.assertTrue(self.preview()['ready'])
+
+    def test_busy_parser_does_not_block_state_or_queue_more_parsers(self):
+        from pdf_import_module import _LOCK
+        self.assertTrue(_LOCK.acquire(blocking=False))
+        try:
+            self.assertEqual(self.post(f'/api/documents/{self.did}/cost-preview',{}).status_code,429)
+            self.assertEqual(self.get('/api/state').status_code,200)
+        finally:_LOCK.release()
+        self.assertTrue(self.preview()['ready'])
+
+    def test_existing_manifest_documents_not_rehashed_on_refresh(self):
+        from unittest.mock import patch
+        manifest=Path(TEMP.name)/'private_documents.json';stored='a'*48+'.pdf'
+        original=UPLOAD/stored;make_pdf(original,ACTUAL)
+        sha=hashlib.sha256(original.read_bytes()).hexdigest()
+        manifest.write_text(json.dumps([dict(stored=stored,sha256=sha,name='synthetic-legacy.pdf',year=2025)]))
+        try:
+            self.assertEqual(self.get('/api/state').status_code,200)
+            read_bytes=Path.read_bytes
+            def checked_read(path):
+                if path==original:raise AssertionError('Existing source must not be rehashed')
+                return read_bytes(path)
+            with patch.object(Path,'read_bytes',checked_read):
+                for _ in range(3):self.assertEqual(self.get('/api/state').status_code,200)
+            with db() as c:self.assertEqual(c.execute('SELECT count(*) FROM documents WHERE stored=?',(stored,)).fetchone()[0],1)
+        finally:manifest.unlink(missing_ok=True)
+
+    def test_unregistered_manifest_source_still_requires_hash(self):
+        manifest=Path(TEMP.name)/'private_documents.json';stored='b'*48+'.pdf';make_pdf(UPLOAD/stored,ACTUAL)
+        manifest.write_text(json.dumps([dict(stored=stored,sha256='0'*64,name='invalid-source.pdf',year=2025)]))
+        try:
+            self.assertEqual(self.get('/api/state').status_code,200)
+            with db() as c:self.assertIsNone(c.execute('SELECT id FROM documents WHERE stored=?',(stored,)).fetchone())
+        finally:manifest.unlink(missing_ok=True)
+
+    def test_restart_fingerprints_skip_already_indexed_files(self):
+        from unittest.mock import patch
+        from flask import Flask
+        from document_control import install_document_control
+        # First pass builds missing indexes, next startup must not read those PDFs again.
+        install_document_control(Flask('synthetic-first'),db,lambda *a:lambda f:f,lambda *a:None,now,UPLOAD)
+        with patch('document_control.hashlib.sha256',side_effect=AssertionError('Already indexed source re-read')):
+            install_document_control(Flask('synthetic-next'),db,lambda *a:lambda f:f,lambda *a:None,now,UPLOAD)
 
 if __name__=='__main__':unittest.main(verbosity=2)
